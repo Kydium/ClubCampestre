@@ -10,7 +10,7 @@
 <title>Puno · Cartas con amigos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chango&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --R:#ff4f4f; --Y:#ffc62e; --G:#2fd27a; --B:#3f8cff;
@@ -161,6 +161,37 @@ input.pts{width:92px;padding:10px;text-align:center;font-weight:700}
 .locked input.pts{pointer-events:none;opacity:.7}
 .locked .mode,.locked .step button,.locked .seg button,.locked .sw{pointer-events:none}
 .locked .step button{opacity:.3}
+
+/* ===== Identidad Puno · noche en el Titicaca: tejido de aguayo, agua profunda, fichas de colores ===== */
+:root{--font:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--disp:'Chango','Nunito',system-ui,sans-serif;
+  --panel:rgba(255,248,235,.06);--panel2:rgba(255,248,235,.1);--line:rgba(255,236,200,.16);--mut:#b9c6d4}
+body{background-color:#0c1b2e;background-image:
+  radial-gradient(90vmax 55vmax at 50% 110%,rgba(46,120,160,.35),transparent 60%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M18 4 32 18 18 32 4 18z' fill='none' stroke='%23fff2d6' stroke-opacity='.05' stroke-width='2'/%3E%3Cpath d='M18 12 24 18 18 24 12 18z' fill='%23fff2d6' fill-opacity='.04'/%3E%3C/svg%3E"),
+  linear-gradient(180deg,#0f2138,#0a1626)}
+.blobs{display:none}
+/* franja de aguayo arriba y abajo */
+body::before,body::after{content:'';position:fixed;left:0;right:0;height:12px;z-index:3;pointer-events:none;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 12 6 4 12 12 18 4 24 12z' fill='%23ffc62e'/%3E%3Cpath d='M0 12 6 8 12 12 18 8 24 12z' fill='%23d6283a'/%3E%3C/svg%3E") repeat-x bottom/24px 12px,
+  linear-gradient(90deg,#d6283a 0 25%,#ffc62e 0 50%,#18a65c 0 75%,#2a6ee0 0) 0 0/96px 4px repeat-x,#7a1830}
+body::before{top:0}
+body::after{bottom:0;transform:scaleY(-1)}
+.bar h2,.ptitle,h1,h2,h3{font-family:var(--disp);font-weight:400;letter-spacing:.01em}
+.ptitle{text-transform:none;font-size:16px;color:#ffe2a6;letter-spacing:.02em}
+.logo b{font-family:var(--disp);font-weight:400;border-radius:6px;box-shadow:0 6px 0 rgba(0,0,0,.3),inset 0 0 0 3px #fff4dc}
+.logo b.R{background:#d6283a}.logo b.Y{background:#f2a900}.logo b.G{background:#18a65c}.logo b.B{background:#2a6ee0}
+.tag{color:#d9e2ea}
+.panel{border-radius:10px;border:1.5px dashed rgba(255,226,166,.22);background:rgba(255,248,235,.05)}
+.btn{border-radius:10px;font-weight:800;background:linear-gradient(180deg,#e8564a,#b72534);--sh:#6e0f1d}
+.btn.y{background:#ffc62e;color:#3b2100;--sh:#a66e00}
+.btn.r{background:#d6283a;--sh:#7a0f1f}
+.btn.g{background:#18a65c;--sh:#0b5a31}
+.btn.b{background:#2a6ee0;--sh:#123e8a}
+.btn.ghost{border-radius:10px}
+.btn.sm{border-radius:8px}
+.ib{border-radius:8px}
+input.inp{border-radius:8px}
+input.inp:focus{border-color:#ffc62e}
 </style>
 <style>
 /* ---------- MESA DE JUEGO ---------- */
