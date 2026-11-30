@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Club Campestre</title>
-<meta name="theme-color" content="#090514">
+<meta name="theme-color" content="#12281f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,219 +14,131 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Karla:wght@500;600;700&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
+  /* Club Campestre · casa club: paño verde, papel crema, bronce. Cada juego es un "pase" de socio. */
   :root {
-    --bg: #090514;
-    --panel: #150b2e;
-    --text: #ffffff;
-    --soft: #e4dcff;
-    --pink: #ff2e97;
-    --violet: #b26bff;
-    --green: #39ff88;
-    --cyan: #19e6ff;
-    --amber: #ffb020;
-    --display: "Orbitron", "Segoe UI", system-ui, sans-serif;
-    --body: "Rajdhani", "Segoe UI", system-ui, sans-serif;
+    --felt: #12281f; --felt2: #0c1d16; --paper: #f1e8d4; --paper2: #e6dbc2; --ink: #1b1a16;
+    --brass: #c9a24a; --brass2: #8f6f26; --ox: #8c2b2b; --soft: #b9c7b9; --line: rgba(241,232,212,.16);
+    --text: #f1e8d4;
+    --display: "Fraunces", Georgia, "Times New Roman", serif;
+    --body: "Karla", "Segoe UI", system-ui, sans-serif;
+    --mono: "DM Mono", ui-monospace, monospace;
+    /* nombres viejos (los usan scripts del menú) */
+    --pink: var(--ox); --violet: var(--brass); --green: #6fbf73; --cyan: var(--brass); --amber: var(--brass);
   }
   * { box-sizing: border-box; margin: 0; }
-  html { background: var(--bg); }
+  html { background: var(--felt2); }
   body {
-    min-height: 100vh;
-    color: var(--text);
-    font-family: var(--body);
-    font-size: 1.2rem;
-    padding: clamp(20px, 5vw, 56px);
-    display: flex;
-    flex-direction: column;
-    gap: clamp(28px, 5vw, 52px);
+    min-height: 100vh; color: var(--text); font-family: var(--body); font-size: 1.05rem;
+    padding: clamp(18px, 5vw, 56px); display: flex; flex-direction: column; gap: clamp(26px, 5vw, 48px);
     background:
-      linear-gradient(to bottom, transparent 55%, rgba(255,46,151,.18) 100%),
-      repeating-linear-gradient(to right, rgba(25,230,255,.10) 0 1px, transparent 1px 56px),
-      repeating-linear-gradient(to bottom, rgba(25,230,255,.10) 0 1px, transparent 1px 56px),
-      var(--bg);
+      radial-gradient(120vmax 80vmax at 50% -20%, #1d3b2d 0, transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      var(--felt);
   }
+  ::selection { background: var(--brass); color: var(--ink); }
 
-  header { text-align: center; padding-top: clamp(8px, 3vw, 28px); }
+  header { text-align: center; padding-top: clamp(6px, 3vw, 26px); }
+  .crest { width: 66px; height: 66px; margin: 0 auto 14px; color: var(--brass); display: block; }
+  .est { font-family: var(--mono); font-size: .72rem; letter-spacing: .32em; text-transform: uppercase; color: var(--brass); }
   h1 {
-    font-family: var(--display);
-    font-weight: 900;
-    font-size: clamp(2rem, 8.5vw, 5rem);
-    letter-spacing: .06em;
-    line-height: 1.05;
-    color: #fff;
-    text-shadow:
-      0 0 6px #fff,
-      0 0 18px var(--pink),
-      0 0 42px var(--pink);
+    font-family: var(--display); font-weight: 600; font-style: italic; font-optical-sizing: auto;
+    font-size: clamp(2.6rem, 11vw, 5.4rem); line-height: .95; letter-spacing: -.02em; color: var(--paper);
+    margin-top: 6px;
   }
-  .sub {
-    margin-top: 16px;
-    font-size: clamp(1.1rem, 3vw, 1.5rem);
-    font-weight: 600;
-    color: var(--cyan);
-    text-shadow: 0 0 10px rgba(25,230,255,.7);
-  }
-  .bar {
-    height: 4px;
-    width: min(420px, 70%);
-    margin: 22px auto 0;
-    background: linear-gradient(90deg, var(--pink), var(--violet), var(--cyan));
-    box-shadow: 0 0 14px var(--violet);
-    border-radius: 4px;
-  }
+  .sub { margin-top: 14px; font-size: clamp(1rem, 3vw, 1.2rem); font-weight: 500; color: var(--soft); }
+  .bar { width: min(300px, 70%); margin: 20px auto 0; height: 10px;
+    background: linear-gradient(var(--brass), var(--brass)) center/100% 1px no-repeat,
+                radial-gradient(circle, var(--brass) 0 3px, transparent 3.5px) center/10px 10px no-repeat; }
 
-  .games {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: clamp(18px, 3vw, 30px);
-    max-width: 1300px;
-    width: 100%;
-    margin: 0 auto;
-  }
+  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px;
+    max-width: 1200px; width: 100%; margin: 0 auto; counter-reset: pase; }
   .game {
-    --c: var(--pink);
-    background: var(--panel);
-    color: var(--text);
-    text-decoration: none;
-    border: 2px solid var(--c);
-    border-radius: 6px;
-    padding: clamp(22px, 3vw, 30px);
-    min-height: 320px;
-    flex: 1 1 270px;
-    max-width: 310px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 22px;
-    box-shadow: 0 0 18px color-mix(in srgb, var(--c) 55%, transparent),
-                inset 0 0 22px color-mix(in srgb, var(--c) 18%, transparent);
-    transition: transform .15s ease, box-shadow .15s ease;
-    outline-offset: 5px;
+    --c: var(--ox); counter-increment: pase; position: relative;
+    display: grid; grid-template-columns: 74px 1fr; align-items: stretch;
+    background: var(--paper); color: var(--ink); text-decoration: none; border-radius: 3px; min-height: 0;
+    box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 10px 24px rgba(0,0,0,.35);
+    transition: transform .18s ease, box-shadow .18s ease; outline-offset: 4px; overflow: hidden;
   }
-  .game:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 0 34px var(--c),
-                inset 0 0 30px color-mix(in srgb, var(--c) 28%, transparent);
+  /* talón del pase: color del juego + número */
+  .game::before {
+    content: "N.º " counter(pase, decimal-leading-zero); grid-row: 1 / span 2; grid-column: 1;
+    writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: .78rem; letter-spacing: .28em; color: rgba(255,255,255,.85);
+    background: var(--c); border-left: 2px dashed var(--paper);
   }
-  .game:focus-visible { outline: 3px solid #fff; }
-  .game.bingo { --c: var(--pink); }
-  .game.lobos { --c: var(--violet); }
-  .game.monopoly { --c: var(--green); }
-  .game.worms { --c: var(--cyan); }
-  .game.puno { --c: var(--amber); }
-  .game.br2 { --c: #ff3b3b; }
-  .game.rankeo { --c: #ffd54a; }
-
-  .game svg { width: 84px; height: 84px; color: var(--c); filter: drop-shadow(0 0 8px var(--c)); }
-  .game h2 {
-    font-family: var(--display);
-    font-weight: 900;
-    font-size: clamp(1.6rem, 4vw, 2rem);
-    letter-spacing: .04em;
-    color: #fff;
-    text-shadow: 0 0 10px var(--c);
+  .game::after { /* muescas del perforado */
+    content: ""; position: absolute; left: 66px; top: -8px; bottom: -8px; width: 16px; pointer-events: none;
+    background: radial-gradient(circle at 8px 0, var(--felt) 7px, transparent 7.5px) top/16px 100% no-repeat,
+                radial-gradient(circle at 8px 100%, var(--felt) 7px, transparent 7.5px) bottom/16px 100% no-repeat;
   }
-  .game p {
-    margin-top: 10px;
-    font-size: 1.25rem;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--soft);
-  }
-  .play {
-    display: inline-block;
-    margin-top: 20px;
-    background: var(--c);
-    color: #0b0618;
-    font-family: var(--display);
-    font-weight: 900;
-    font-size: 1rem;
-    letter-spacing: .12em;
-    padding: 12px 26px;
-    border-radius: 4px;
-    box-shadow: 0 0 16px var(--c);
-  }
+  .game > svg { grid-column: 2; position: absolute; right: 14px; top: 14px; width: 44px; height: 44px; color: var(--c); opacity: .9; }
+  .game > div { grid-column: 2; padding: 18px 70px 16px 18px; }
+  .game:hover { transform: translateY(-3px) rotate(-.3deg); box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 16px 30px rgba(0,0,0,.45); }
+  .game:focus-visible { outline: 2px solid var(--brass); }
+  .game.bingo { --c: #c8442b; }
+  .game.lobos { --c: #3c4a6b; }
+  .game.monopoly { --c: #2f7a4b; }
+  .game.worms { --c: #6b6a2a; }
+  .game.puno { --c: #d1452f; }
+  .game.br2 { --c: #6e1a1a; }
+  .game.rankeo { --c: #ff4d1f; }
+  .game h2 { font-family: var(--display); font-weight: 700; font-size: 1.55rem; line-height: 1.05; letter-spacing: -.01em; color: var(--ink); }
+  .game p { margin-top: 6px; font-size: 1rem; font-weight: 500; line-height: 1.35; color: #4a463c; }
+  .play { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-family: var(--mono); font-size: .78rem;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--c); border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+  .play::after { content: "→"; letter-spacing: 0; transition: transform .18s; }
+  .game:hover .play::after { transform: translateX(4px); }
 
   /* ---------- Cuenta ---------- */
-  .userbar {
-    position: absolute; top: clamp(12px, 2vw, 22px); right: clamp(12px, 2vw, 22px);
-    display: flex; align-items: center; gap: 12px;
-    font-weight: 700; font-size: 1.15rem; color: #fff;
-  }
+  .userbar { position: absolute; top: clamp(12px, 2vw, 22px); right: clamp(12px, 2vw, 22px);
+    display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 1rem; color: var(--paper); }
   .userbar[hidden], .gate[hidden], .xpwrap[hidden], .field[hidden] { display: none; }
   .xpwrap { width: min(440px, 100%); margin: 26px auto 0; }
   .xpwrap .ccxp-txt { font-size: 1.1rem; font-weight: 700; color: #fff; }
-  .xpsub { margin-top: 8px; text-align: center; font-size: 1.05rem; font-weight: 600; color: var(--soft); }
+  .xpsub { margin-top: 8px; text-align: center; font-size: 1rem; font-weight: 600; color: var(--soft); }
   .avbtn { position: relative; background: none; border: 0; padding: 0; cursor: pointer; border-radius: 50%; line-height: 0; }
-  /* anillo de experiencia: se llena con el % del nivel */
-  /* empieza arriba al centro y avanza hacia la izquierda: baja, sube por la derecha y vuelve arriba */
-  .avbtn { --p: 0; padding: 6px; background: conic-gradient(rgba(255,255,255,.16) 0 calc((100 - var(--p)) * 1%), var(--green) 0);
-    box-shadow: 0 0 14px rgba(57,255,136,.45); transition: background .6s; }
-  .avbtn .avin { display: block; padding: 3px; border-radius: 50%; background: #0b0618; line-height: 0; }
+  /* anillo de experiencia: empieza arriba al centro y avanza hacia la izquierda */
+  .avbtn { --p: 0; padding: 6px; background: conic-gradient(rgba(241,232,212,.16) 0 calc((100 - var(--p)) * 1%), var(--green) 0); transition: background .6s; }
+  .avbtn .avin { display: block; padding: 3px; border-radius: 50%; background: var(--felt2); line-height: 0; }
   .avbtn .avlv { position: absolute; right: -6px; bottom: -6px; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px;
-    background: var(--pink); color: #fff; font: 900 13px/24px var(--display, system-ui), sans-serif; text-align: center; font-style: normal;
-    border: 2px solid #0b0618; box-shadow: 0 0 8px rgba(255,46,151,.7); }
-  .avmsg { position: absolute; top: 100%; right: 0; margin-top: 6px; font-size: .85rem; font-weight: 600; color: var(--pink); white-space: nowrap; }
-  @media (max-width: 700px) { .userbar { position: relative; top: auto; right: auto; justify-content: center; padding: 14px 12px 0; } .avmsg { left: 0; right: 0; text-align: center; } }
-  .userbar .who { color: var(--green); text-shadow: 0 0 8px rgba(57,255,136,.6); }
-  .btn-small {
-    font-family: var(--display); font-weight: 700; font-size: .8rem; letter-spacing: .1em;
-    background: transparent; color: #fff; border: 2px solid var(--pink);
-    border-radius: 4px; padding: 8px 14px; cursor: pointer;
-    box-shadow: 0 0 10px rgba(255,46,151,.5);
-  }
-  .btn-small:hover { background: var(--pink); color: #0b0618; }
+    background: var(--brass); color: var(--ink); font: 500 12px/24px var(--mono); text-align: center; font-style: normal; border: 2px solid var(--felt2); }
+  .avmsg { position: absolute; top: 100%; right: 0; margin-top: 6px; font-size: .85rem; font-weight: 600; color: #e8a0a0; white-space: nowrap; }
+  @media (max-width: 700px) { .userbar { position: relative; top: auto; right: auto; justify-content: center; padding: 6px 0 0; } .avmsg { left: 0; right: 0; text-align: center; } }
+  .userbar .who { color: var(--brass); font-family: var(--display); font-style: italic; font-weight: 600; font-size: 1.15rem; }
+  .btn-small { font-family: var(--mono); font-weight: 500; font-size: .72rem; letter-spacing: .16em; background: transparent; color: var(--paper);
+    border: 1px solid var(--line); border-radius: 2px; padding: 8px 12px; cursor: pointer; }
+  .btn-small:hover { border-color: var(--brass); color: var(--brass); }
 
-  .gate {
-    position: fixed; inset: 0; z-index: 50; overflow-y: auto;
-    display: flex; align-items: center; justify-content: center;
-    padding: 20px; background: rgba(9,5,20,.97);
-  }
-  .card {
-    width: min(420px, 100%); background: var(--panel);
-    border: 2px solid var(--violet); border-radius: 6px;
-    padding: clamp(22px, 5vw, 34px);
-    box-shadow: 0 0 26px rgba(178,107,255,.55), inset 0 0 24px rgba(178,107,255,.15);
-  }
-  .card h2 {
-    font-family: var(--display); font-weight: 900; font-size: 1.5rem; letter-spacing: .06em;
-    text-align: center; color: #fff; text-shadow: 0 0 12px var(--pink);
-  }
-  .card .hint { margin-top: 8px; text-align: center; color: var(--soft); font-weight: 600; }
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 22px 0 18px; }
-  .tab {
-    font-family: var(--display); font-weight: 700; font-size: .85rem; letter-spacing: .08em;
-    padding: 12px 8px; border-radius: 4px; cursor: pointer;
-    background: transparent; color: var(--soft); border: 2px solid #3a2a63;
-  }
-  .tab[aria-selected="true"] { color: #0b0618; background: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 14px var(--cyan); }
+  .gate { position: fixed; inset: 0; z-index: 50; overflow-y: auto; display: flex; align-items: center; justify-content: center;
+    padding: 20px; background: rgba(8,20,15,.96); }
+  .card { width: min(420px, 100%); background: var(--paper); color: var(--ink); border-radius: 3px; padding: clamp(22px, 5vw, 32px);
+    box-shadow: 0 20px 50px rgba(0,0,0,.5); border-top: 6px solid var(--ox); position: relative; }
+  .card h2 { font-family: var(--display); font-weight: 700; font-style: italic; font-size: 1.7rem; letter-spacing: -.01em; text-align: center; color: var(--ink); text-transform: none; }
+  .card .hint { margin-top: 6px; text-align: center; color: #5a5548; font-weight: 500; }
+  .card .who { color: var(--ox); }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 20px 0 14px; border-bottom: 1px solid rgba(27,26,22,.2); }
+  .tab { font-family: var(--mono); font-weight: 500; font-size: .74rem; letter-spacing: .14em; padding: 12px 8px; cursor: pointer;
+    background: transparent; color: #7a7466; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+  .tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ox); }
   .field { display: block; margin-top: 14px; }
-  .field span { display: block; margin-bottom: 6px; font-weight: 700; color: #fff; font-size: 1.1rem; }
-  .field input {
-    width: 100%; font: inherit; font-size: 1.25rem; font-weight: 600;
-    padding: 12px 14px; border-radius: 4px;
-    background: #0b0618; color: #fff; border: 2px solid #5b46a0;
-  }
-  .field input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 12px rgba(25,230,255,.6); }
-  .error { min-height: 1.4em; margin-top: 14px; color: #ff7aa8; font-weight: 700; font-size: 1.1rem; }
-  .submit {
-    width: 100%; margin-top: 8px; cursor: pointer;
-    font-family: var(--display); font-weight: 900; font-size: 1rem; letter-spacing: .12em;
-    padding: 14px; border-radius: 4px; border: 0;
-    background: var(--pink); color: #0b0618; box-shadow: 0 0 16px var(--pink);
-  }
+  .field span { display: block; margin-bottom: 6px; font-weight: 700; color: var(--ink); font-size: .95rem; }
+  .field input { width: 100%; font: inherit; font-size: 1.1rem; font-weight: 500; padding: 11px 12px; border-radius: 2px;
+    background: #fbf6ea; color: var(--ink); border: 1px solid rgba(27,26,22,.25); }
+  .field input:focus { outline: none; border-color: var(--ox); box-shadow: 0 0 0 1px var(--ox); }
+  .error { min-height: 1.4em; margin-top: 12px; color: var(--ox); font-weight: 700; font-size: .98rem; }
+  .submit { width: 100%; margin-top: 8px; cursor: pointer; font-family: var(--mono); font-weight: 500; font-size: .86rem; letter-spacing: .2em;
+    padding: 15px; border-radius: 2px; border: 0; background: var(--felt); color: var(--paper); }
+  .submit:hover { background: #1b3a2c; }
   .submit:disabled { opacity: .6; cursor: wait; }
-  .submit.alt { background: transparent; color: #fff; border: 2px solid var(--cyan); box-shadow: 0 0 12px rgba(25,230,255,.5); }
-  .linkbtn { display: block; margin: 16px auto 0; background: none; border: 0; color: var(--cyan); font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; text-decoration: underline; }
+  .submit.alt { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  .linkbtn { display: block; margin: 14px auto 0; background: none; border: 0; color: var(--ox); font: inherit; font-weight: 600; font-size: .98rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .linkbtn[hidden], .tabs[hidden] { display: none; }
   .gate#wordBox, .gate#acctBox { z-index: 60; }
-  .mini { margin-top: 6px; color: var(--soft); font-weight: 600; font-size: .95rem; }
-  @media (prefers-reduced-motion: reduce) {
-    .game { transition: none; }
-    .game:hover { transform: none; }
-  }
+  .mini { margin-top: 6px; color: #5a5548; font-weight: 500; font-size: .9rem; }
+  footer { text-align: center; font-family: var(--mono); font-size: .68rem; letter-spacing: .3em; color: rgba(241,232,212,.35); text-transform: uppercase; }
+  @media (prefers-reduced-motion: reduce) { .game { transition: none; } .game:hover { transform: none; } }
 </style>
 </head>
 <body>
@@ -239,7 +151,7 @@
 
   <div class="gate" id="gate" hidden>
     <form class="card" id="authForm" novalidate>
-      <h2>CLUB CAMPESTRE</h2>
+      <h2>Club Campestre</h2>
       <p class="hint">Una sola cuenta para todos los juegos</p>
       <div class="tabs" role="tablist">
         <button class="tab" type="button" role="tab" id="tabLogin" aria-selected="true">ENTRAR</button>
@@ -267,7 +179,7 @@
   <!-- Palabra de recuperación (se pide una vez) -->
   <div class="gate" id="wordBox" hidden>
     <div class="card">
-      <h2>🔑 PALABRA DE RECUPERACIÓN</h2>
+      <h2>Palabra de recuperación</h2>
       <p class="hint">Si olvidas tu contraseña, con tu usuario y esta palabra pones una nueva.</p>
       <label class="field"><span>Una palabra que recuerdes</span>
         <input id="fWord" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="Ej: el nombre de tu mascota">
@@ -281,7 +193,7 @@
   <!-- Mi cuenta -->
   <div class="gate" id="acctBox" hidden>
     <div class="card">
-      <h2>MI CUENTA</h2>
+      <h2>Mi cuenta</h2>
       <p class="hint">Usuario: <b class="who" id="acctWho"></b></p>
       <label class="field"><span>Nuevo nombre de usuario</span>
         <input id="fNewName" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16">
@@ -298,8 +210,13 @@
     </div>
   </div>
   <header>
-    <h1>CLUB CAMPESTRE</h1>
-    <p class="sub">Elige tu juego y entra a la sala</p>
+    <svg class="crest" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M32 4 56 12v18c0 15-10 25-24 30C18 55 8 45 8 30V12z"/>
+      <path d="M32 46V22M32 22c-6 0-10-4-10-10 6 0 10 4 10 10zm0 6c6 0 10-4 10-10-6 0-10 4-10 10z" stroke-linejoin="round"/>
+    </svg>
+    <p class="est">Sala de juegos · Socios</p>
+    <h1>Club Campestre</h1>
+    <p class="sub">Elige tu mesa y entra con tus amigos</p>
     <div class="bar"></div>
   </header>
 
@@ -308,12 +225,12 @@
       <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true">
         <circle cx="48" cy="48" r="42"/>
         <circle cx="48" cy="48" r="28"/>
-        <text x="48" y="58" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="26" fill="currentColor" stroke="none">B7</text>
+        <text x="48" y="58" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="26" fill="currentColor" stroke="none">B7</text>
       </svg>
       <div>
-        <h2>BINGO</h2>
+        <h2>Bingo</h2>
         <p>Cartones, bolillas y apuestas de sábado a sábado.</p>
-        <span class="play">JUGAR</span>
+        <span class="play">Entrar</span>
       </div>
     </a>
 
@@ -324,9 +241,9 @@
         <circle cx="80" cy="84" r="2.5" fill="currentColor" stroke="none"/>
       </svg>
       <div>
-        <h2>WOLVESVILLE</h2>
+        <h2>Wolvesville</h2>
         <p>Lobos contra aldeanos. Descubre quién miente.</p>
-        <span class="play">JUGAR</span>
+        <span class="play">Entrar</span>
       </div>
     </a>
 
@@ -336,9 +253,9 @@
         <path d="M40 82V58h16v24"/>
       </svg>
       <div>
-        <h2>MONOPOLY</h2>
+        <h2>Monopoly</h2>
         <p>Compra, negocia y quiebra a tus amigos.</p>
-        <span class="play">JUGAR</span>
+        <span class="play">Entrar</span>
       </div>
     </a>
 
@@ -349,22 +266,22 @@
         <circle cx="84" cy="41" r="2.5" fill="currentColor" stroke="none"/>
       </svg>
       <div>
-        <h2>WORMS</h2>
+        <h2>Worms</h2>
         <p>Artillería por turnos: apunta, dispara y explota.</p>
-        <span class="play">JUGAR</span>
+        <span class="play">Entrar</span>
       </div>
     </a>
 
     <a class="game puno" href="Puno/">
       <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true">
         <rect x="26" y="14" width="44" height="68" rx="7" transform="rotate(-10 48 48)"/>
-        <rect x="26" y="14" width="44" height="68" rx="7" fill="#150b2e" transform="rotate(10 48 48)"/>
-        <text x="48" y="58" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="26" fill="currentColor" stroke="none" transform="rotate(10 48 48)">P</text>
+        <rect x="26" y="14" width="44" height="68" rx="7" fill="#f1e8d4" transform="rotate(10 48 48)"/>
+        <text x="48" y="58" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="700" font-size="26" fill="currentColor" stroke="none" transform="rotate(10 48 48)">P</text>
       </svg>
       <div>
-        <h2>PUNO</h2>
+        <h2>Puno</h2>
         <p>Cartas por turnos: suelta todas las tuyas antes que nadie.</p>
-        <span class="play">JUGAR</span>
+        <span class="play">Entrar</span>
       </div>
     </a>
     <a class="game br2" href="bloodyroar/">
@@ -374,9 +291,9 @@
         <path d="M24 66l4 14M44 68l2 14M64 66l-2 14"/>
       </svg>
       <div>
-        <h2>BLOODY ROAR 2</h2>
+        <h2>Bloody Roar 2</h2>
         <p>Peleas 1 vs 1 con ranking de MMR. Usa tu propia copia del juego.</p>
-        <span class="play">JUGAR</span>
+        <span class="play">Entrar</span>
       </div>
     </a>
     <a class="game rankeo" href="ranking/">
@@ -387,12 +304,13 @@
         <path d="M48 8l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z" fill="currentColor" stroke="none"/>
       </svg>
       <div>
-        <h2>RANKEO</h2>
+        <h2>Rankeo</h2>
         <p>Rankings y tierlists de lo que sea, votando todos a la vez.</p>
-        <span class="play">JUGAR</span>
+        <span class="play">Entrar</span>
       </div>
     </a>
   </main>
+  <footer>Club Campestre · una cuenta para todas las mesas</footer>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
