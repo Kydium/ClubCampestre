@@ -1,0 +1,157 @@
+/* ================= Club Campestre · TEMA MANGA =================
+   Tinta negra, trama de puntos, líneas de acción, viñetas con borde grueso y sombra dura.
+   Se aplica a todos los juegos cuando html[data-theme="manga"]. */
+html[data-theme="manga"]{
+  --mg-ink:#0d0d0d; --mg-ink2:#1a1a1a; --mg-panel:#161616; --mg-paper:#f7f3e8;
+  --mg-yel:#ffd400; --mg-red:#ff2d55; --mg-cyan:#2ee6ff; --mg-mut:#b9b4a8;
+  --mg-head:'Bangers','Impact',sans-serif; --mg-body:'Comic Neue','Comic Sans MS','Trebuchet MS',sans-serif;
+  --mg-b:3px solid var(--mg-paper); --mg-sh:5px 5px 0 var(--mg-red);
+}
+/* ---------- fondo: trama + líneas de acción ---------- */
+html[data-theme="manga"] body{
+  font-family:var(--mg-body)!important; font-weight:700;
+  background:
+    radial-gradient(circle at 1px 1px,rgba(255,255,255,.09) 1.1px,transparent 1.5px) 0 0/8px 8px,
+    repeating-conic-gradient(from 0deg at 50% -20%,rgba(255,255,255,.035) 0 1.2deg,transparent 1.2deg 6deg),
+    var(--mg-ink)!important;
+  background-attachment:fixed!important;
+}
+html[data-theme="manga"] body::before,html[data-theme="manga"] body::after{background:none!important}
+html[data-theme="manga"] ::selection{background:var(--mg-yel);color:#000}
+
+/* ---------- títulos: letra de onomatopeya ---------- */
+html[data-theme="manga"] h1,html[data-theme="manga"] h2,html[data-theme="manga"] h3,
+html[data-theme="manga"] .logo,html[data-theme="manga"] .title,html[data-theme="manga"] .hd,
+html[data-theme="manga"] .ptitle,html[data-theme="manga"] .lbl,html[data-theme="manga"] .cfgH,html[data-theme="manga"] .dh{
+  font-family:var(--mg-head)!important; font-weight:400!important; letter-spacing:.04em!important; font-style:normal!important;
+}
+
+/* ---------- campos ---------- */
+html[data-theme="manga"] input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color]),
+html[data-theme="manga"] select,html[data-theme="manga"] textarea{
+  font-family:var(--mg-body)!important; font-weight:700; background:#fff!important; color:#111!important;
+  border:3px solid #000!important; border-radius:2px!important; box-shadow:3px 3px 0 var(--mg-yel)!important;
+}
+html[data-theme="manga"] input::placeholder,html[data-theme="manga"] textarea::placeholder{color:#777!important}
+
+/* ---------- botones comunes (bocadillo amarillo con sombra roja) ---------- */
+html[data-theme="manga"] :is(.btn,.submit,.b-pri,.btn-gold,button.pri,.wb2.hot,.mb3.hot span){
+  font-family:var(--mg-head)!important; font-weight:400!important; letter-spacing:.06em!important; text-transform:uppercase;
+  background:var(--mg-yel)!important; color:#000!important; text-shadow:none!important;
+  border:3px solid #000!important; border-radius:3px!important; box-shadow:4px 4px 0 var(--mg-red)!important;
+  clip-path:none!important; transform:none; filter:none;
+}
+html[data-theme="manga"] :is(.btn,.submit,.b-pri,.btn-gold,button.pri):active{transform:translate(3px,3px)!important;box-shadow:1px 1px 0 var(--mg-red)!important}
+/* botones secundarios: papel blanco */
+html[data-theme="manga"] :is(.btn.c,.btn-cream,.btn.y,.btn.b,.btn.g:not(.sm),.btn.ok,.b-grn,button.sec,.submit.alt,.mb3 span,.wb2){
+  background:var(--mg-paper)!important; color:#000!important; box-shadow:4px 4px 0 #000,4px 4px 0 2px var(--mg-paper)!important;
+  border:3px solid #000!important; text-shadow:none!important;
+}
+/* botones fantasma / pequeños */
+html[data-theme="manga"] :is(.btn.ghost,.btn.alt,.b-gh,.btn-small,.btn.g.sm,.btn.sm.g,.ib){
+  background:transparent!important; color:var(--mg-paper)!important; border:2px solid var(--mg-paper)!important;
+  box-shadow:none!important; border-radius:3px!important;
+}
+html[data-theme="manga"] :is(.btn.r,.b-red,button.bad){background:var(--mg-red)!important;color:#fff!important;border:3px solid #000!important;box-shadow:4px 4px 0 #000!important}
+
+/* ---------- viñetas (paneles, tarjetas, cajas) ---------- */
+html[data-theme="manga"] :is(.box,.panel,.panel2,.sheet,.dlg,.dpan,.gate .card,.cfgCard){
+  background:var(--mg-panel)!important; border:var(--mg-b)!important; border-radius:2px!important;
+  box-shadow:var(--mg-sh)!important; clip-path:none!important;
+}
+html[data-theme="manga"] :is(.box,.panel,.sheet,.dlg)::before{display:none!important}
+
+/* segmentos / pestañas */
+html[data-theme="manga"] .seg{background:transparent!important;border-radius:0!important}
+html[data-theme="manga"] .seg button{border:2px solid var(--mg-paper)!important;border-radius:2px!important;background:transparent!important;color:var(--mg-paper)!important;box-shadow:none!important;font-family:var(--mg-body)!important}
+html[data-theme="manga"] .seg button.on{background:var(--mg-yel)!important;color:#000!important;border-color:#000!important;box-shadow:3px 3px 0 var(--mg-red)!important}
+html[data-theme="manga"] .seg button.on small{color:#333!important}
+
+/* ===================== MENÚ CLUB CAMPESTRE ===================== */
+html[data-theme="manga"][data-game="menu"] .crest{color:var(--mg-yel)}
+html[data-theme="manga"][data-game="menu"] .est{font-family:var(--mg-body);color:var(--mg-cyan)}
+html[data-theme="manga"][data-game="menu"] h1{color:var(--mg-yel);font-size:clamp(3.2rem,14vw,6.4rem)!important;line-height:.9;transform:rotate(-3deg);
+  text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,7px 7px 0 var(--mg-red)}
+html[data-theme="manga"][data-game="menu"] .sub{color:var(--mg-paper)}
+html[data-theme="manga"][data-game="menu"] .bar{background:linear-gradient(90deg,transparent,var(--mg-paper),transparent) center/100% 3px no-repeat}
+html[data-theme="manga"][data-game="menu"] .game{
+  background:#fff!important;color:#000!important;border:4px solid #000!important;border-radius:2px!important;
+  box-shadow:6px 6px 0 var(--c,#ff2d55)!important;grid-template-columns:1fr!important;transform:rotate(-.6deg);overflow:visible!important}
+html[data-theme="manga"][data-game="menu"] .game:nth-child(even){transform:rotate(.6deg)}
+html[data-theme="manga"][data-game="menu"] .game:hover{transform:rotate(0) scale(1.02)}
+html[data-theme="manga"][data-game="menu"] .game::before{content:counter(pase)!important;writing-mode:horizontal-tb!important;transform:none!important;
+  position:absolute;top:-14px;left:-10px;width:38px;height:38px;border-radius:50%!important;background:var(--mg-yel)!important;color:#000!important;
+  border:3px solid #000!important;font:400 20px var(--mg-head)!important;letter-spacing:0!important;display:flex;align-items:center;justify-content:center;z-index:2}
+html[data-theme="manga"][data-game="menu"] .game::after{display:none}
+html[data-theme="manga"][data-game="menu"] .game>div{grid-column:1!important;padding:18px 70px 16px 18px!important;
+  background:radial-gradient(circle at 1px 1px,rgba(0,0,0,.1) 1px,transparent 1.4px) 0 0/6px 6px}
+html[data-theme="manga"][data-game="menu"] .game>svg{color:#000!important}
+html[data-theme="manga"][data-game="menu"] .game h2{color:#000!important;font-size:2rem!important}
+html[data-theme="manga"][data-game="menu"] .game p{color:#222!important}
+html[data-theme="manga"][data-game="menu"] .play{font-family:var(--mg-head)!important;font-size:1.05rem!important;letter-spacing:.08em!important;color:#000!important;
+  background:var(--mg-yel);border:2px solid #000;padding:2px 10px!important}
+html[data-theme="manga"][data-game="menu"] .card{background:#fff!important;color:#000!important;border:4px solid #000!important;box-shadow:8px 8px 0 var(--mg-red)!important}
+html[data-theme="manga"][data-game="menu"] .card :is(h2,.hint,.field span,.mini){color:#000!important}
+html[data-theme="manga"][data-game="menu"] .card .btn-small{color:#000!important;border-color:#000!important}
+html[data-theme="manga"][data-game="menu"] .tab{font-family:var(--mg-head)!important;font-size:1rem!important;color:#555!important}
+html[data-theme="manga"][data-game="menu"] .tab[aria-selected="true"]{color:#000!important;border-bottom-color:var(--mg-red)!important}
+html[data-theme="manga"][data-game="menu"] .userbar .who{font-family:var(--mg-head);color:var(--mg-yel)}
+html[data-theme="manga"][data-game="menu"] footer{font-family:var(--mg-head);letter-spacing:.2em;color:#777}
+
+/* ===================== RANKEO ===================== */
+html[data-theme="manga"][data-game="ranking"]{--txt:#f7f3e8;--paper:#f7f3e8;--sig:#ff2d55;--gold:#ffd400;--pink:#ff2d55;--f:var(--mg-body);--fx:var(--mg-head)}
+html[data-theme="manga"][data-game="ranking"] .card{background:var(--mg-panel)!important;border:3px solid var(--mg-paper)!important;border-radius:2px!important;box-shadow:5px 5px 0 var(--mg-red)!important}
+html[data-theme="manga"][data-game="ranking"] .card h3::before,html[data-theme="manga"][data-game="ranking"] .cfgH::before{background:var(--mg-yel)!important;border:2px solid #000}
+html[data-theme="manga"][data-game="ranking"] .logo{color:var(--mg-yel)!important;font-size:76px;transform:rotate(-3deg);text-shadow:3px 3px 0 #000,7px 7px 0 var(--mg-red)}
+html[data-theme="manga"][data-game="ranking"] .logo i{background:var(--mg-paper)!important}
+html[data-theme="manga"][data-game="ranking"] .lgTag{font-family:var(--mg-head);background:var(--mg-red);border:2px solid #000}
+html[data-theme="manga"][data-game="ranking"] .top{border-bottom:3px solid var(--mg-paper)!important;background:var(--mg-ink)!important}
+html[data-theme="manga"][data-game="ranking"] .tabs{border-top:3px solid var(--mg-paper)!important;background:var(--mg-ink)!important}
+html[data-theme="manga"][data-game="ranking"] .tabs button{font-family:var(--mg-head)!important;font-size:13px!important}
+html[data-theme="manga"][data-game="ranking"] .tabs button.on::before{background:var(--mg-yel)!important;height:4px}
+html[data-theme="manga"][data-game="ranking"] .code{background:var(--mg-yel)!important;border:2px solid #000!important;font-family:var(--mg-head)!important}
+html[data-theme="manga"][data-game="ranking"] .grid10 button{background:#fff!important;color:#000!important;border:2px solid #000!important}
+html[data-theme="manga"][data-game="ranking"] .grid10 button.on{background:var(--mg-yel)!important;color:#000!important;box-shadow:3px 3px 0 var(--mg-red)!important}
+html[data-theme="manga"][data-game="ranking"] .rev{background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.1) 1px,transparent 1.5px) 0 0/8px 8px,repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.06) 0 1.5deg,transparent 1.5deg 7deg),#0d0d0d!important}
+html[data-theme="manga"][data-game="ranking"] :is(.rev .pos,.rvPos){color:var(--mg-yel)!important;text-shadow:3px 3px 0 #000,7px 7px 0 var(--mg-red)!important}
+
+/* ===================== BINGO ===================== */
+html[data-theme="manga"][data-game="bingo"]{--felt:#0d0d0d;--felt2:#161616;--felt3:#222;--line:#f7f3e8;--text:#f7f3e8;--muted:#b9b4a8;--gold:#ffd400;--display:var(--mg-head);--body:var(--mg-body)}
+html[data-theme="manga"][data-game="bingo"] #home .hero h1{color:var(--mg-yel)!important;font-size:3.6rem;transform:rotate(-3deg);text-shadow:3px 3px 0 #000,7px 7px 0 var(--mg-red)!important}
+
+/* ===================== WOLVEVILLES ===================== */
+html[data-theme="manga"][data-game="wolvesville"]{--bg:#0d0d0d;--s1:#141414;--s2:#161616;--s3:#222;--b:#f7f3e8;--b2:#f7f3e8;--t:#f7f3e8;--t2:#c9c4b8;--t3:#8e897e;--gold:#ffd400;--red:#ff2d55}
+html[data-theme="manga"][data-game="wolvesville"] body.day{--bg:#0d0d0d;--s1:#141414;--s2:#161616;--s3:#222;--t:#f7f3e8;--t2:#c9c4b8}
+html[data-theme="manga"][data-game="wolvesville"] .card{background:var(--mg-panel)!important;border:3px solid var(--mg-paper)!important;border-radius:2px!important;box-shadow:5px 5px 0 var(--mg-red)!important}
+html[data-theme="manga"][data-game="wolvesville"] .card::before{display:none}
+html[data-theme="manga"][data-game="wolvesville"] .title{color:var(--mg-yel)!important;font-size:52px!important;transform:rotate(-3deg);text-shadow:3px 3px 0 #000,7px 7px 0 var(--mg-red)!important}
+html[data-theme="manga"][data-game="wolvesville"] .lbl{color:var(--mg-yel)!important}
+html[data-theme="manga"][data-game="wolvesville"] .moonlogo{filter:grayscale(1) contrast(1.4) drop-shadow(4px 4px 0 var(--mg-red))}
+
+/* ===================== PUNO ===================== */
+html[data-theme="manga"][data-game="puno"]{--panel:#161616;--panel2:#1f1f1f;--line:#f7f3e8;--mut:#c9c4b8;--font:var(--mg-body);--disp:var(--mg-head)}
+html[data-theme="manga"][data-game="puno"] .logo b{border:3px solid #000!important;box-shadow:4px 4px 0 var(--mg-paper)!important;font-family:var(--mg-head)!important}
+html[data-theme="manga"][data-game="puno"] .ptitle{color:var(--mg-yel)!important;font-size:18px!important}
+
+/* ===================== BLOODY ROAR 2 ===================== */
+html[data-theme="manga"][data-game="bloodyroar"]{--panel:#161616;--panel2:#161616;--line:#f7f3e8;--gold:#ffd400;--orange:#ffd400;--red:#ff2d55;--display:var(--mg-head);--body:var(--mg-body)}
+html[data-theme="manga"][data-game="bloodyroar"] .card{border:3px solid var(--mg-paper)!important;border-radius:2px!important;box-shadow:5px 5px 0 var(--mg-red)!important;background:var(--mg-panel)!important}
+html[data-theme="manga"][data-game="bloodyroar"] .logo{color:var(--mg-yel)!important;text-shadow:3px 3px 0 #000,6px 6px 0 var(--mg-red)!important;transform:rotate(-3deg)!important}
+html[data-theme="manga"][data-game="bloodyroar"] .tabs{background:var(--mg-ink)!important;border-top:3px solid var(--mg-paper)!important}
+html[data-theme="manga"][data-game="bloodyroar"] .tab{font-family:var(--mg-head)!important}
+html[data-theme="manga"][data-game="bloodyroar"] .tab.on{color:var(--mg-yel)!important;box-shadow:inset 0 -4px 0 var(--mg-yel)!important}
+
+/* ===================== MONOPOLY (solo menús y ventanas; el tablero no se toca) ===================== */
+html[data-theme="manga"][data-game="monopoly"]{--fh:var(--mg-head);--fb:var(--mg-body)}
+html[data-theme="manga"][data-game="monopoly"] :is(.panel,.sheet) button:not(.pri):not(.sec):not(.bad):not(.x),html[data-theme="manga"][data-game="monopoly"] button.chip{
+  background:var(--mg-paper)!important;color:#000!important;border:3px solid #000!important;border-radius:3px!important;box-shadow:3px 3px 0 #000!important;text-shadow:none!important}
+html[data-theme="manga"][data-game="monopoly"] :is(.note,.panel2){background:#1f1f1f!important;border:2px solid var(--mg-paper)!important;border-radius:2px!important;color:var(--mg-paper)!important}
+html[data-theme="manga"][data-game="monopoly"] :is(.hd,.sheet h3){text-shadow:2px 2px 0 #000!important;color:var(--mg-yel)!important}
+
+/* ===================== WORMS (menús; el juego no se toca) ===================== */
+html[data-theme="manga"][data-game="worms"] .mb3 span{font-family:var(--mg-head)!important;font-weight:400!important;letter-spacing:.06em!important;border-radius:3px!important}
+html[data-theme="manga"][data-game="worms"] .logo{font-family:var(--mg-head)!important;color:var(--mg-yel)!important;text-shadow:3px 3px 0 #000,7px 7px 0 var(--mg-red)!important;transform:rotate(-3deg)}
+html[data-theme="manga"][data-game="worms"] .logo span{font-family:var(--mg-body);color:var(--mg-paper)!important;text-shadow:2px 2px 0 #000!important}
+html[data-theme="manga"][data-game="worms"] .dtabs b{font-family:var(--mg-head)!important;background:var(--mg-paper)!important;color:#000!important;border:3px solid #000!important}
+html[data-theme="manga"][data-game="worms"] .wb2{font-family:var(--mg-head)!important;font-weight:400!important}
+html[data-theme="manga"][data-game="ranking"] #lobTop{background:var(--mg-panel)!important;border:3px solid var(--mg-paper)!important;border-radius:2px!important;box-shadow:5px 5px 0 var(--mg-red)!important}

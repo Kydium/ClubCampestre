@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script src="club-theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Club Campestre</title>
 <meta name="theme-color" content="#12281f">
@@ -139,6 +140,21 @@
   .mini { margin-top: 6px; color: #5a5548; font-weight: 500; font-size: .9rem; }
   footer { text-align: center; font-family: var(--mono); font-size: .68rem; letter-spacing: .3em; color: rgba(241,232,212,.35); text-transform: uppercase; }
   @media (prefers-reduced-motion: reduce) { .game { transition: none; } .game:hover { transform: none; } }
+
+  /* selector de tema */
+  .themes { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; padding: 5px; border: 1px solid var(--line); border-radius: 4px; background: rgba(0,0,0,.18); }
+  .themes .thl { font-family: var(--mono); font-size: .68rem; letter-spacing: .24em; text-transform: uppercase; color: var(--brass); padding: 0 8px 0 6px; }
+  .themes button { display: inline-flex; align-items: center; gap: 8px; font: 700 .95rem var(--body); color: var(--paper); background: transparent; border: 1px solid transparent; border-radius: 3px; padding: 7px 12px; cursor: pointer; }
+  .themes button[aria-checked="true"] { background: var(--paper); color: var(--ink); }
+  .themes .sw { width: 16px; height: 16px; border-radius: 50%; display: inline-block; border: 2px solid currentColor; }
+  .sw-c { background: linear-gradient(135deg, #12281f 50%, #c9a24a 50%); }
+  .sw-m { background: radial-gradient(circle, #000 1px, #ffd400 1.5px) 0 0/4px 4px; }
+  .thnote { margin-top: 8px; font-size: .82rem; color: rgba(241,232,212,.55); }
+  html[data-theme="manga"] .themes { border: 3px solid #f7f3e8; border-radius: 2px; background: #161616; box-shadow: 4px 4px 0 #ff2d55; }
+  html[data-theme="manga"] .themes .thl { font-family: 'Bangers', sans-serif; font-size: 1rem; letter-spacing: .1em; color: #ffd400; }
+  html[data-theme="manga"] .themes button { font-family: 'Bangers', sans-serif; font-weight: 400; font-size: 1.1rem; letter-spacing: .06em; color: #f7f3e8; border-radius: 2px; }
+  html[data-theme="manga"] .themes button[aria-checked="true"] { background: #ffd400; color: #000; border: 2px solid #000; }
+  html[data-theme="manga"] .thnote { color: #b9b4a8; }
 </style>
 </head>
 <body>
@@ -218,6 +234,12 @@
     <h1>Club Campestre</h1>
     <p class="sub">Elige tu mesa y entra con tus amigos</p>
     <div class="bar"></div>
+    <div class="themes" id="themes" role="radiogroup" aria-label="Tema de todos los juegos">
+      <span class="thl">Tema</span>
+      <button type="button" role="radio" data-t="clasico"><i class="sw sw-c"></i>Clásico</button>
+      <button type="button" role="radio" data-t="manga"><i class="sw sw-m"></i>Manga</button>
+    </div>
+    <p class="thnote">Cambia el diseño del menú y de todos los juegos en este dispositivo</p>
   </header>
 
   <main class="games">
@@ -495,6 +517,15 @@
       }
     });
   }
+</script>
+<script>
+  // selector de tema compartido (club-theme.js)
+  (function(){
+    var box = document.getElementById('themes'); if (!box || !window.ccTheme) return;
+    function paint(){ var t = ccTheme.get(); box.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.t === t ? 'true' : 'false'); }); }
+    box.addEventListener('click', function(e){ var b = e.target.closest('button[data-t]'); if (!b) return; ccTheme.set(b.dataset.t); paint(); });
+    window.addEventListener('storage', paint); paint();
+  })();
 </script>
 </body>
 </html>
