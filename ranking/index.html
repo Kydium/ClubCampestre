@@ -359,6 +359,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--sig);box-shadow:0 0 0
 .recent b{font-family:var(--fm);color:var(--gold)}
 .voter{border-radius:2px!important}
 .tmr .t{font-family:var(--fm)}
+.pBtn{font-family:var(--f);font-weight:700;text-transform:none;letter-spacing:0;font-size:13px;padding:7px 10px;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -2428,7 +2429,7 @@ function renderPeople(){
       <button class="btn c sm grow" id="pShare">Compartir link</button><button class="btn g sm grow" id="pCopy">Copiar código ${esc(code)}</button></div></div>`;
   h += pl.map(p => `<div class="pp">${avHTML(p.n, p.id, 38)}<div class="info"><b>${esc(p.n)}${p.id === me.id ? ' (tú)' : ''}${R.meta.admin === p.id ? ' 👑' : ''}</b>
       <span class="mut" style="font-size:13px"><span class="dot ${p.on ? 'on' : ''}"></span>${p.on ? 'conectado' : 'fuera'} · votó ${cnt(p.id)}/${N}</span></div>
-      ${admin && p.id !== me.id ? `<button class="btn g sm" data-adm="${esc(p.id)}"></button><button class="btn g sm" data-kick="${esc(p.id)}"></button>` : ''}</div>`).join('');
+      ${admin && p.id !== me.id ? `<button class="btn g sm pBtn" data-adm="${esc(p.id)}" title="Hacer admin">👑 Admin</button><button class="btn g sm pBtn" data-kick="${esc(p.id)}" title="Sacar de la sala" style="color:var(--bad)">✕ Sacar</button>` : ''}</div>`).join('');
   $('pPeople').innerHTML = h;
   $('pShare').onclick = share; $('pCopy').onclick = () => copyText(code).then(() => toast('Código copiado'));
   $('pPeople').querySelectorAll('[data-adm]').forEach(b => b.onclick = () => {
