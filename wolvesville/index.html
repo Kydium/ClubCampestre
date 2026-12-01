@@ -452,6 +452,8 @@ body.day .board{box-shadow:0 6px 24px rgba(40,70,120,.12)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--b2);border-radius:4px}
 
+</style>
+<style data-cc-design="v2">
 /* ===== Identidad Wolvevilles · aldea de cuento oscuro: noche de luna llena, papel envejecido, sangre y grabado ===== */
 :root{--bg:#0b0c10;--s1:#121318;--s2:#17181e;--s3:#202128;--b:#2a2a30;--b2:#3a3940;--t:#e9e0cc;--t2:#a89f8c;--t3:#766e5f;--gold:#d8b46a;--red:#b3262b;--green:#5f8f5a;--blue:#8aa3c7}
 body.night{--bg:#060609;--s1:#0d0d12;--s2:#111117;--s3:#18181f;--b:#222228;--b2:#303038}
@@ -475,6 +477,10 @@ input:focus{border-color:var(--gold)}
 .b-gh{border-radius:3px;border-color:var(--b2);color:var(--t)}
 .code{font-family:'IM Fell English SC',Georgia,serif;letter-spacing:8px}
 .rcode{font-family:'IM Fell English SC',Georgia,serif}
+.hero>.logo{display:none}
+</style>
+<style data-cc-design="original" media="not all">
+.moonlogo{display:none}
 </style>
 </head>
 <body>
@@ -504,7 +510,7 @@ window.__ldIv=setInterval(function(){var e=document.getElementById('ld-msg');if(
 <div id="app">
 
 <section id="s-home" class="scr on">
-  <div class="hero"><svg class="moonlogo" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="mg" cx="40%" cy="35%"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#d9c79c"/></radialGradient></defs><circle cx="60" cy="56" r="40" fill="url(#mg)"/><circle cx="46" cy="44" r="6" fill="#c9b484" opacity=".5"/><circle cx="72" cy="68" r="9" fill="#c9b484" opacity=".4"/><circle cx="70" cy="40" r="4" fill="#c9b484" opacity=".5"/><path d="M0 120 L0 96 L10 90 L16 98 L22 84 L28 96 L36 88 L40 76 L44 90 L52 94 L58 82 L62 92 L70 88 L76 72 L80 86 L88 92 L94 80 L100 94 L108 88 L114 96 L120 92 L120 120Z" fill="#0b0c10"/><path d="M78 74 l3 -9 3 6 4 -1 2 5 -4 6 -9 1z" fill="#0b0c10"/></svg><h1 class="title">Wolvevilles</h1><p class="sub">El juego de los lobos, online con tus amigos</p><p id="conn" class="conn">⏳ Conectando...</p></div>
+  <div class="hero"><div class="logo">🐺</div><svg class="moonlogo" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="mg" cx="40%" cy="35%"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#d9c79c"/></radialGradient></defs><circle cx="60" cy="56" r="40" fill="url(#mg)"/><circle cx="46" cy="44" r="6" fill="#c9b484" opacity=".5"/><circle cx="72" cy="68" r="9" fill="#c9b484" opacity=".4"/><circle cx="70" cy="40" r="4" fill="#c9b484" opacity=".5"/><path d="M0 120 L0 96 L10 90 L16 98 L22 84 L28 96 L36 88 L40 76 L44 90 L52 94 L58 82 L62 92 L70 88 L76 72 L80 86 L88 92 L94 80 L100 94 L108 88 L114 96 L120 92 L120 120Z" fill="#0b0c10"/><path d="M78 74 l3 -9 3 6 4 -1 2 5 -4 6 -9 1z" fill="#0b0c10"/></svg><h1 class="title">Wolvevilles</h1><p class="sub">El juego de los lobos, online con tus amigos</p><p id="conn" class="conn">⏳ Conectando...</p></div>
   <div id="rj" class="card" style="display:none;border-color:var(--gold)">
     <div class="lbl" style="color:var(--gold)">Tienes una partida en curso</div>
     <div style="display:flex;gap:8px"><button class="btn b-pri" style="margin:0" data-act="rejoin">Volver a la sala <b id="rj-code"></b></button><button class="btn b-gh" style="width:auto;margin:0;padding:14px 16px" data-act="dismiss">✕</button></div>
