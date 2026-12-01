@@ -1,7 +1,7 @@
 // Service worker de Club Campestre.
 // Guarda el menú y los juegos en el dispositivo para que abran al instante.
 // Cuando cambies un archivo, sube el número de VERSION: así todos los dispositivos descargan lo nuevo.
-const VERSION = 'cc-v32';
+const VERSION = 'cc-v33';
 const EXT = 'cc-ext-v1';   // Firebase SDK y tipografías (no cambian)
 
 // Menú
@@ -85,7 +85,10 @@ self.addEventListener('fetch', e => {
   const key = new Request(url.origin + url.pathname);
   // Páginas (menú y juegos): primero la versión de internet, para que siempre
   // se vea lo último que se subió. Sin internet (o si tarda más de 4 s) se usa la copia guardada.
-  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
+  // Los archivos compartidos del club (club-*.js, club-*.css, auth.js) también van primero por internet:
+  // si se guardaran primero, un cambio (como un tema nuevo) no se vería hasta recargar varias veces.
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')
+      || /\/(club-[\w-]+\.(js|css)|auth\.js|firebase-config\.js)$/.test(url.pathname)) {
     e.respondWith(networkFirst(req, key, VERSION));
     return;
   }
