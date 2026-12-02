@@ -6,10 +6,13 @@
    Se guarda en este dispositivo (localStorage) y se aplica antes de pintar la página. */
 (function () {
   var KEY = 'cc_theme', THEMES = ['original', 'clasico', 'manga'];
+  // Tema fijo: por ahora todos los juegos usan el Clásico. Los otros temas siguen aquí como opción:
+  // para volver a activarlos pon LOCK = null (y vuelve a mostrar el botón ⚙️ del menú).
+  var LOCK = 'clasico';
   var d = document.documentElement;
   var me = document.currentScript;
   var base = me && me.src ? me.src.replace(/[^\/]*$/, '') : '/ClubCampestre/';
-  function get() { try { var t = localStorage.getItem(KEY); return THEMES.indexOf(t) >= 0 ? t : 'clasico'; } catch (e) { return 'clasico'; } }
+  function get() { if (LOCK) return LOCK; try { var t = localStorage.getItem(KEY); return THEMES.indexOf(t) >= 0 ? t : 'clasico'; } catch (e) { return 'clasico'; } }
   var seg = location.pathname.replace(base.replace(/^https?:\/\/[^\/]+/, ''), '').split('/').filter(Boolean)[0] || 'menu';
   if (/\.html?$/.test(seg)) seg = 'menu';
   d.setAttribute('data-game', seg.toLowerCase());
@@ -50,7 +53,8 @@
       { id: 'manga', name: 'Manga', desc: 'Todos los juegos estilo cómic' }
     ],
     get: get,
-    set: function (t) { if (THEMES.indexOf(t) < 0) return; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); }
+    locked: !!LOCK,
+    set: function (t) { if (LOCK || THEMES.indexOf(t) < 0) return; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); }
   };
   window.addEventListener('storage', function (e) { if (e.key === KEY) apply(get()); });
 })();
