@@ -272,6 +272,8 @@ body.land .rank{margin-top:0;max-height:62vh;overflow-y:auto}
 .modal.on{display:flex}
 .modal .box{width:min(360px,100%);animation:pop .3s both}
 
+/* explicación */
+.expl{margin-top:10px;padding:8px 10px;border-radius:3px;background:#f3ead2;border-left:3px solid #c49a52;font-size:13.5px;color:#4a3d22;animation:optIn .4s .6s both}
 /* temas agrupados */
 .grp{display:grid;gap:10px}
 .gr b{display:block;font-family:var(--cond);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
@@ -352,7 +354,7 @@ body.land .wildBox h3{font-size:17px;margin-bottom:6px}
       <button class="btn b-sec" id="btnBot" style="margin-top:10px" onclick="addBot()">+ Agregar bot</button>
     </div>
     <div class="box stack">
-      <div><span class="lbl">Temas · siempre están todos (con el comodín eliges uno)</span><div id="cfgCats" class="grp"></div></div>
+      
       <div id="lCfg" class="stack">
         <div><span class="lbl">Mapa</span><div class="seg" id="cfgMap"></div></div>
         <div><span class="lbl">Comodines por jugador</span><div class="seg" id="cfgWild"></div></div>
@@ -1653,10 +1655,208 @@ NQ.push(
 ["hoy","¿Cuántos Óscar ganó «Una batalla tras otra» en 2026?",6,""]
 );
 
+/* ===== Banco ampliado según el prompt multicategoría (con explicación breve en el 7.º campo) ===== */
+Object.assign(CAT, { car: ['Carreras y profesiones', '#8a6d2b'], cur: ['Curiosidades y lógica', '#2b8a9e'] });
+MQ.push(
+["car","¿Qué diagrama UML muestra las clases de un sistema y sus relaciones?","Diagrama de clases","Diagrama de secuencia","Diagrama de casos de uso","Diagrama de actividades","Muestra clases con sus atributos, métodos y relaciones."],
+["car","¿Qué metodología ágil organiza el trabajo en «sprints»?","Scrum","Cascada","PMBOK","Six Sigma","Scrum divide el trabajo en iteraciones cortas llamadas sprints."],
+["car","En Scrum, ¿cómo se llama la reunión corta que se hace cada día?","Daily Scrum","Sprint Review","Retrospectiva","Sprint Planning","El Daily Scrum dura unos 15 minutos y sincroniza al equipo."],
+["car","¿Qué significan las siglas ETL en ingeniería de datos?","Extraer, transformar y cargar","Editar, traducir y leer","Enviar, transferir y listar","Evaluar, testear y lanzar","ETL: Extract, Transform, Load; mueve datos entre sistemas."],
+["car","¿Qué tipo de base de datos organiza la información en tablas con filas y columnas?","Relacional","Documental","De grafos","Clave-valor","Las bases relacionales usan tablas y se consultan con SQL."],
+["car","¿Qué componente electrónico deja pasar la corriente en un solo sentido?","Diodo","Resistencia","Condensador","Bobina","El diodo conduce en polarización directa y bloquea en inversa."],
+["car","¿Qué componente almacena energía en un campo eléctrico?","Condensador","Resistencia","Diodo","Transistor","El condensador acumula carga entre dos placas."],
+["car","¿Qué ley se expresa como V = I × R?","Ley de Ohm","Ley de Kirchhoff","Ley de Coulomb","Ley de Faraday","Relaciona voltaje, corriente y resistencia."],
+["car","¿Qué metodología japonesa de cinco pasos ordena y limpia el lugar de trabajo?","5S","Six Sigma","PDCA","Lean Startup","Seiri, Seiton, Seiso, Seiketsu y Shitsuke."],
+["car","¿Qué significa el ciclo PDCA de mejora continua?","Planificar, hacer, verificar, actuar","Producir, distribuir, cobrar, ahorrar","Probar, diseñar, corregir, aprobar","Pedir, decidir, controlar, auditar","Es el ciclo de Deming: Plan, Do, Check, Act."],
+["car","¿Qué material se obtiene al mezclar cemento, arena, piedra y agua?","Concreto","Mortero","Yeso","Asfalto","El mortero no lleva piedra; el concreto sí."],
+["car","¿Qué elemento estructural vertical transmite las cargas hacia la cimentación?","Columna","Viga","Losa","Dintel","La columna recibe cargas de vigas y losas y las baja al cimiento."],
+["car","¿Cuál es el orden de los cuatro tiempos de un motor de gasolina?","Admisión, compresión, explosión, escape","Compresión, admisión, escape, explosión","Explosión, admisión, compresión, escape","Admisión, explosión, compresión, escape","Es el ciclo Otto de cuatro tiempos."],
+["car","¿Qué significa FODA?","Fortalezas, oportunidades, debilidades y amenazas","Finanzas, objetivos, datos y acciones","Fondos, operaciones, deudas y activos","Factores, opciones, decisiones y alcances","Herramienta de análisis estratégico interno y externo."],
+["car","¿Qué diagrama muestra las tareas de un proyecto como barras en una línea de tiempo?","Diagrama de Gantt","Diagrama de Pareto","Diagrama de Ishikawa","Diagrama de flujo","Lo popularizó Henry Gantt a inicios del siglo XX."],
+["car","¿Cuál es la ecuación básica de la contabilidad?","Activo = Pasivo + Patrimonio","Activo = Ingresos − Gastos","Pasivo = Activo + Patrimonio","Patrimonio = Ventas − Compras","Todo lo que tiene la empresa se financia con deudas o con capital propio."],
+["car","¿Qué estado financiero muestra ingresos, gastos y utilidad de un periodo?","Estado de resultados","Balance general","Flujo de caja","Libro diario","También se le llama estado de ganancias y pérdidas."],
+["car","¿Qué mide la inflación?","El aumento general de los precios","El aumento del empleo","La cantidad de exportaciones","El valor de la bolsa","Cuando hay inflación, el dinero compra menos."],
+["car","¿Qué institución emite la moneda en el Perú?","Banco Central de Reserva del Perú","SUNAT","SBS","Ministerio de Economía","El BCRP emite el sol y controla la política monetaria."],
+["car","¿Qué institución recauda los impuestos en el Perú?","SUNAT","BCRP","SBS","INDECOPI","La SUNAT administra los tributos internos y aduanas."],
+["car","Según la ley de la demanda, si el precio sube, la cantidad demandada…","Disminuye","Aumenta","No cambia","Se duplica","Precio y cantidad demandada se mueven en sentido contrario."],
+["car","¿Cuál es la norma de mayor jerarquía en el Perú?","La Constitución Política","El Código Civil","Un decreto supremo","Una ordenanza municipal","Ninguna ley puede contradecir a la Constitución."],
+["car","¿Qué institución resuelve las demandas de inconstitucionalidad en el Perú?","Tribunal Constitucional","Corte Suprema","Congreso","Defensoría del Pueblo","Es el máximo intérprete de la Constitución."],
+["car","¿Qué protege el hábeas corpus?","La libertad personal frente a detenciones arbitrarias","El acceso a la información pública","La propiedad privada","Los datos personales","El hábeas data protege los datos; el hábeas corpus, la libertad."],
+["car","¿Quién fundó el psicoanálisis?","Sigmund Freud","Carl Jung","Iván Pávlov","B. F. Skinner","Freud desarrolló el psicoanálisis a finales del siglo XIX."],
+["car","¿Qué psicólogo propuso la pirámide de necesidades?","Abraham Maslow","Jean Piaget","Carl Rogers","Erik Erikson","En la base están las necesidades fisiológicas; arriba, la autorrealización."],
+["car","¿Qué científico estudió el condicionamiento clásico con perros?","Iván Pávlov","Sigmund Freud","John Watson","B. F. Skinner","Asoció un sonido con la comida hasta que los perros salivaban con el sonido."],
+["car","¿Qué arquitecto diseñó la Sagrada Familia?","Antoni Gaudí","Le Corbusier","Frank Lloyd Wright","Santiago Calatrava","Gaudí trabajó en ella desde 1883 hasta su muerte en 1926."],
+["car","¿Qué arquitecto formuló los «cinco puntos de la arquitectura moderna»?","Le Corbusier","Oscar Niemeyer","Mies van der Rohe","Walter Gropius","Incluyen pilotes, planta libre y ventana alargada."],
+["car","¿Cuáles son las 4P del marketing?","Producto, precio, plaza y promoción","Persona, proceso, plan y presupuesto","Publicidad, prensa, precio y público","Producto, proveedor, pago y personal","Es el marketing mix clásico de McCarthy."],
+["car","¿Qué significa SEO?","Optimización para motores de búsqueda","Servicio de envío online","Sistema de estadística operativa","Software empresarial optimizado","Busca que una página aparezca más arriba en Google."],
+["car","¿Quién propuso la teoría de las inteligencias múltiples?","Howard Gardner","Jean Piaget","Lev Vygotsky","Daniel Goleman","Gardner la publicó en 1983."],
+["car","¿Quién creó un método educativo basado en la autonomía del niño?","María Montessori","Paulo Freire","John Dewey","Friedrich Fröbel","Usa materiales manipulables y ambientes preparados."],
+["car","¿Cuál es la frecuencia cardíaca normal en reposo de un adulto?","60 a 100 latidos por minuto","30 a 50 latidos por minuto","120 a 160 latidos por minuto","100 a 140 latidos por minuto","Por debajo es bradicardia y por encima taquicardia."],
+["car","¿Quién es considerada la fundadora de la enfermería moderna?","Florence Nightingale","Clara Barton","Mary Seacole","Virginia Henderson","Destacó atendiendo heridos en la guerra de Crimea."],
+["car","En una RCP de adulto, ¿cuántas compresiones por minuto se recomiendan?","100 a 120","40 a 60","60 a 80","150 a 180","Se comprime fuerte y rápido en el centro del pecho."],
+["car","¿Qué maniobra se usa ante un atragantamiento?","Maniobra de Heimlich","Maniobra de Valsalva","Posición de Trendelenburg","Maniobra de Epley","Compresiones abdominales para expulsar el objeto."],
+["car","¿Qué modelo de color se usa para imprimir?","CMYK","RGB","HSL","HEX","Cian, magenta, amarillo y negro; la pantalla usa RGB."],
+["car","¿Cuál de estos formatos de imagen es vectorial?","SVG","PNG","JPG","GIF","Un vector se puede agrandar sin perder calidad."],
+["car","¿Qué técnica cocina los alimentos al vacío a baja temperatura controlada?","Sous vide","Flambeado","Confitado","Escalfado","En francés significa «al vacío»."],
+["car","¿Qué salsa madre francesa se hace con mantequilla, harina y leche?","Bechamel","Holandesa","Velouté","Española","La velouté usa fondo en lugar de leche."],
+["car","¿Qué banda wifi llega más lejos aunque es más lenta?","2,4 GHz","5 GHz","6 GHz","60 GHz","Las frecuencias bajas atraviesan mejor las paredes."],
+["car","¿Qué comando de Windows libera la IP obtenida por DHCP?","ipconfig /release","ipconfig /renew","ipconfig /flushdns","ipconfig /all","Luego se usa /renew para pedir una nueva."],
+["car","¿Qué comando de Windows borra la caché DNS?","ipconfig /flushdns","ipconfig /release","netstat -an","nslookup","Útil cuando una página cambió de IP y no carga."],
+["car","¿Qué herramienta de Windows registra los errores y eventos del sistema?","Visor de eventos","Administrador de dispositivos","Monitor de recursos","Msconfig","Se abre con eventvwr.msc."],
+["car","En muchas PC, ¿qué tecla se presiona al arrancar para entrar a la BIOS/UEFI?","Supr o F2","Ctrl + Alt + Supr","Windows + R","Bloq Mayús","Depende del fabricante, pero Supr y F2 son las más comunes."],
+["ani","¿Qué bloque se necesita para construir un portal al Nether en Minecraft?","Obsidiana","Piedra","Diamante","Netherrack","Se arma un marco de obsidiana y se enciende."],
+["ani","¿Qué criatura de Minecraft se teletransporta y se enoja si la miras?","Enderman","Creeper","Esqueleto","Blaze","No ataca hasta que le miras a los ojos."],
+["ani","¿Cuál es el jefe final principal de Minecraft?","Ender Dragon","Wither","Warden","Elder Guardian","Al vencerlo salen los créditos del juego."],
+["ani","¿Qué mineral se usa, junto con obsidiana y un libro, para la mesa de encantamientos?","Diamante","Esmeralda","Oro","Redstone","Lleva un libro, dos diamantes y cuatro de obsidiana."],
+["ani","¿Quiénes son los tres protagonistas de GTA V?","Michael, Franklin y Trevor","CJ, Tommy y Niko","Michael, Niko y Luis","Franklin, Lamar y CJ","Por primera vez la saga tuvo tres protagonistas jugables."],
+["ani","¿Qué empresa desarrolla la saga Grand Theft Auto?","Rockstar Games","Ubisoft","Electronic Arts","Activision","Rockstar North es el estudio principal."],
+["ani","¿En qué ciudad ficticia transcurre GTA IV?","Liberty City","Los Santos","Vice City","San Fierro","Está inspirada en Nueva York."],
+["ani","¿Qué empresa publicó Left 4 Dead?","Valve","Electronic Arts","Ubisoft","Activision","Lo creó Turtle Rock Studios y lo publicó Valve."],
+["ani","¿Qué infectado especial de Left 4 Dead atrapa a los jugadores con su lengua?","Smoker","Hunter","Boomer","Tank","Puede arrastrar a un superviviente desde lejos."],
+["ani","¿Qué infectado especial de Left 4 Dead vomita bilis que atrae a la horda?","Boomer","Smoker","Witch","Charger","Si te mancha, llegan los infectados comunes en masa."],
+["ani","¿Qué infectado de Left 4 Dead llora en la oscuridad y conviene no molestar?","Witch","Tank","Hunter","Jockey","Si la asustas, ataca con gran fuerza."],
+["ani","En el modo clásico de Counter-Strike, ¿qué deben plantar los terroristas?","Una bomba","Una bandera","Un virus","Un rehén","Los antiterroristas deben evitarlo o desactivarla."],
+["ani","¿Qué mapa clásico de Counter-Strike es famoso por «Long A» y los túneles de B?","Dust II","Inferno","Mirage","Nuke","Es uno de los mapas más jugados de la historia."],
+["ani","¿Qué empresa desarrolla Counter-Strike 2?","Valve","Riot Games","Blizzard","Epic Games","Salió en 2023 reemplazando a CS:GO."],
+["ani","¿Qué empresa creó League of Legends?","Riot Games","Valve","Blizzard","Tencent Games","Salió en 2009."],
+["ani","¿Cómo se llama el gran monstruo épico de la Grieta del Invocador, «Barón…»?","Nashor","Herald","Drake","Gromp","Matarlo da una gran mejora al equipo."],
+["ani","¿Cómo se llama el campeonato mundial de League of Legends?","Worlds","The International","Major","BlizzCon","The International es de Dota 2."],
+["ani","¿En qué equipo ha jugado Faker toda su carrera?","T1","Gen.G","G2 Esports","Fnatic","Es el jugador más laureado de la historia de LoL."],
+["ani","¿Cómo se llama la moneda virtual de Roblox?","Robux","V-Bucks","Gemas","Minecoins","Los V-Bucks son de Fortnite."],
+["ani","¿En qué lenguaje se programan los juegos de Roblox?","Lua (Luau)","Python","C#","JavaScript","Roblox usa Luau, una versión de Lua."],
+["ani","¿Quién creó el Tetris?","Alekséi Pázhitnov","Shigeru Miyamoto","Hideo Kojima","Toru Iwatani","Lo programó en 1984 en la Unión Soviética."],
+["ani","¿Qué empresa creó Pac-Man?","Namco","Nintendo","Atari","Sega","Lo diseñó Toru Iwatani en 1980."],
+["ani","¿En qué saga de Valve el protagonista es Gordon Freeman?","Half-Life","Portal","Left 4 Dead","Team Fortress","Es un físico que lucha con una palanca."],
+["ani","¿En qué juego se usa una pistola que crea portales?","Portal","Half-Life","Prey","Bioshock","Fue lanzado por Valve en 2007."],
+["ani","¿Qué juego de 2017, famoso por la sartén como arma, popularizó el battle royale?","PUBG","Fortnite","Apex Legends","Warzone","PUBG significa PlayerUnknown's Battlegrounds."],
+["ani","¿Qué juego de supervivencia en 2D tiene a un personaje llamado «el Guía»?","Terraria","Starbound","Don't Starve","Stardew Valley","Salió en 2011 y se compara mucho con Minecraft."],
+["tec","¿Qué componente se coloca en el socket de la placa madre?","El procesador (CPU)","La memoria RAM","La tarjeta de video","El disco duro","Cada socket admite solo ciertos procesadores."],
+["tec","¿Qué componente convierte la corriente alterna en continua para la PC?","La fuente de poder","La placa madre","El disipador","El UPS","Entrega 12 V, 5 V y 3,3 V a los componentes."],
+["tec","¿Qué tipo de SSD es el más rápido en una PC actual?","NVMe (PCIe)","SATA","IDE","USB 2.0","NVMe usa las líneas PCIe en lugar del bus SATA."],
+["tec","¿Qué se aplica entre el procesador y el disipador para mejorar el enfriamiento?","Pasta térmica","Silicona común","Cinta aislante","Grasa de auto","Rellena las imperfecciones y transfiere mejor el calor."],
+["tec","¿Qué significa GPU?","Unidad de procesamiento gráfico","Unidad principal general","Gestor de programas unificado","Puerto gráfico universal","Procesa imágenes y también se usa en inteligencia artificial."],
+["tec","¿Qué empresa creó ChatGPT?","OpenAI","Google","Meta","Microsoft","Se lanzó en noviembre de 2022."],
+["tec","¿Qué empresa desarrolla el asistente de IA Claude?","Anthropic","OpenAI","Google","Meta","Anthropic se fundó en 2021."],
+["tec","¿Qué significa LLM en inteligencia artificial?","Modelo de lenguaje grande","Lenguaje lógico de máquina","Lista de librerías modernas","Lector de lenguaje multimedia","Son modelos entrenados con enormes cantidades de texto."],
+["tec","¿Quién propuso una prueba para saber si una máquina puede parecer humana al conversar?","Alan Turing","John von Neumann","Ada Lovelace","Claude Shannon","Se le conoce como test de Turing (1950)."],
+["tec","¿Qué tipo de aprendizaje automático usa datos ya etiquetados?","Supervisado","No supervisado","Por refuerzo","Generativo","El modelo aprende de ejemplos con la respuesta correcta."],
+["tec","¿Qué hace un firewall?","Filtra el tráfico de red según reglas","Acelera el internet","Elimina virus del disco","Cifra el disco duro","Permite o bloquea conexiones."],
+["tec","¿Qué ataque satura un servidor con tráfico enviado desde muchos equipos?","DDoS","Phishing","Inyección SQL","Keylogger","Denegación de servicio distribuida."],
+["tec","¿Qué ataque mete instrucciones de base de datos en un formulario web?","Inyección SQL","DDoS","Spoofing","Ransomware","Se evita con consultas parametrizadas."],
+["tec","¿Qué es la autenticación en dos pasos (2FA)?","Verificar la identidad con dos factores distintos","Usar dos contraseñas iguales","Iniciar sesión en dos equipos","Cambiar la clave dos veces al año","Por ejemplo, contraseña más un código en el celular."],
+["tec","¿Qué empresa desarrolla la distribución Ubuntu?","Canonical","Red Hat","Microsoft","Debian","Ubuntu está basada en Debian."],
+["tec","¿Qué comando de Linux lista los archivos de una carpeta?","ls","dir /w","list","show","En Windows el equivalente es dir."],
+["tec","¿Qué comando de Linux ejecuta otro comando con permisos de administrador?","sudo","admin","root","chmod","Significa «superuser do»."],
+["tec","¿Qué atajo de Windows abre el Explorador de archivos?","Windows + E","Windows + R","Windows + D","Ctrl + E","Windows + R abre «Ejecutar»."],
+["cie","¿Cuál es la unidad de energía en el Sistema Internacional?","Julio","Vatio","Newton","Pascal","El vatio mide potencia, no energía."],
+["cie","¿Qué ley de Newton dice que a toda acción corresponde una reacción?","Tercera ley","Primera ley","Segunda ley","Ley de gravitación","Las fuerzas aparecen siempre en pares."],
+["cie","¿Qué gas noble se usa en los letreros luminosos de color rojo anaranjado?","Neón","Argón","Helio","Xenón","Cada gas noble brilla de un color distinto."],
+["cie","¿Qué pH tiene una sustancia ácida?","Menor que 7","Igual a 7","Mayor que 7","Siempre 14","7 es neutro y más de 7 es básico."],
+["cie","¿Cómo se llama el enlace en el que dos átomos comparten electrones?","Covalente","Iónico","Metálico","Puente de hidrógeno","En el iónico un átomo cede electrones al otro."],
+["cie","¿Qué parte de la célula vegetal realiza la fotosíntesis?","Cloroplasto","Mitocondria","Vacuola","Ribosoma","Contiene clorofila, que capta la luz."],
+["cie","¿Cuál es la unidad básica de la vida?","La célula","El átomo","El tejido","El órgano","Todos los seres vivos están formados por células."],
+["cie","¿Cuál es el músculo más grande del cuerpo humano?","Glúteo mayor","Cuádriceps","Bíceps","Dorsal ancho","Permite mantener la postura erguida."],
+["cie","¿Dónde está el hueso más pequeño del cuerpo humano?","En el oído","En la mano","En el pie","En la nariz","Es el estribo, en el oído medio."],
+["cie","¿Qué células de la sangre transportan el oxígeno?","Glóbulos rojos","Glóbulos blancos","Plaquetas","Neuronas","Contienen hemoglobina."],
+["cie","¿Qué planeta tiene la Gran Mancha Roja?","Júpiter","Marte","Saturno","Neptuno","Es una tormenta más grande que la Tierra."],
+["cie","¿Qué mide un año luz?","Una distancia","Un tiempo","Una velocidad","Un brillo","Es la distancia que recorre la luz en un año."],
+["cie","¿Qué cuerpo fue reclasificado como planeta enano en 2006?","Plutón","Ceres","Eris","Mercurio","La Unión Astronómica Internacional cambió la definición de planeta."],
+["cie","¿Qué gas emitido por la actividad humana es el principal causante del efecto invernadero?","Dióxido de carbono","Oxígeno","Nitrógeno","Helio","Sale sobre todo de quemar combustibles fósiles."],
+["cie","¿Cómo se llama el conjunto de seres vivos y el medio donde viven?","Ecosistema","Bioma","Población","Especie","Incluye factores bióticos y abióticos."],
+["cie","¿Qué técnica permite editar genes con mucha precisión?","CRISPR","PCR","Clonación","Electroforesis","Sus creadoras ganaron el Nobel de Química en 2020."],
+["cie","¿Con qué escala se mide la dureza de los minerales?","Escala de Mohs","Escala de Richter","Escala Kelvin","Escala de Beaufort","Va del 1 (talco) al 10 (diamante)."],
+["cie","Según la escala de Mohs, ¿cuál es el mineral más duro?","Diamante","Cuarzo","Corindón","Topacio","Solo un diamante puede rayar a otro diamante."],
+["cie","¿Cómo se llama la capa externa de la Tierra, donde vivimos?","Corteza","Manto","Núcleo","Astenosfera","Es la capa más delgada."],
+["cie","En estadística, ¿cómo se llama el valor que más se repite?","Moda","Media","Mediana","Rango","La media es el promedio y la mediana el valor central."],
+["cie","En estadística, ¿cómo se llama el valor central de un conjunto de datos ordenados?","Mediana","Moda","Media","Varianza","Divide los datos en dos mitades."],
+["cie","¿Qué metal es el mejor conductor de la electricidad?","Plata","Cobre","Oro","Aluminio","Se usa más el cobre porque es mucho más barato."],
+["dep","¿En qué equipo de la NBA jugó Kobe Bryant toda su carrera?","Los Angeles Lakers","Chicago Bulls","Boston Celtics","Miami Heat","Jugó 20 temporadas con los Lakers."],
+["dep","¿Qué torneo de Grand Slam se juega en arcilla?","Roland Garros","Wimbledon","US Open","Abierto de Australia","Wimbledon es en césped."],
+["dep","¿Qué tenista ganó 14 veces Roland Garros?","Rafael Nadal","Novak Djokovic","Roger Federer","Björn Borg","Es el récord de títulos en un mismo Grand Slam."],
+["dep","¿De qué país es la escudería Ferrari?","Italia","Alemania","Francia","Reino Unido","Tiene su sede en Maranello."],
+["dep","¿Qué piloto brasileño ganó tres títulos de Fórmula 1 y murió en 1994?","Ayrton Senna","Nelson Piquet","Rubens Barrichello","Emerson Fittipaldi","Falleció en el GP de San Marino."],
+["dep","¿Qué piloto alemán ganó siete títulos de Fórmula 1?","Michael Schumacher","Sebastian Vettel","Nico Rosberg","Niki Lauda","Cinco de ellos con Ferrari."],
+["dep","¿A qué boxeador mexicano apodan «Canelo»?","Saúl Álvarez","Julio César Chávez","Juan Manuel Márquez","Érik Morales","El apodo viene de su cabello pelirrojo."],
+["dep","¿Qué boxeador se retiró invicto con un récord de 50-0?","Floyd Mayweather","Mike Tyson","Manny Pacquiao","Muhammad Ali","Superó el 49-0 de Rocky Marciano."],
+["dep","¿En qué país se originó el taekwondo?","Corea","Japón","China","Tailandia","Es deporte olímpico desde Sídney 2000."],
+["dep","¿En qué país se originó el judo?","Japón","China","Corea","Brasil","Lo creó Jigoro Kano en 1882."],
+["dep","¿Qué arte marcial brasileña combina lucha, danza y música?","Capoeira","Jiu-jitsu","Vale tudo","Muay thai","Nació entre los esclavos africanos de Brasil."],
+["dep","¿Quién tiene el récord mundial de los 100 metros planos (9,58 s)?","Usain Bolt","Tyson Gay","Yohan Blake","Asafa Powell","Lo logró en Berlín en 2009."],
+["dep","¿Qué piloto mexicano corrió en Red Bull Racing?","Sergio «Checo» Pérez","Esteban Gutiérrez","Pedro Rodríguez","Pato O'Ward","Fue compañero de Max Verstappen."],
+["dep","¿Cuál es la organización de artes marciales mixtas más famosa?","UFC","WWE","FIFA","NBA","La WWE es lucha libre de entretenimiento."],
+["mus","¿Cuál es el álbum más vendido de la historia?","Thriller","Back in Black","The Dark Side of the Moon","The Bodyguard","Es de Michael Jackson (1982)."],
+["mus","¿Qué banda lanzó el álbum «The Dark Side of the Moon»?","Pink Floyd","Led Zeppelin","The Beatles","Queen","Salió en 1973 y es famoso por su prisma en la portada."],
+["mus","¿Qué banda lanzó el álbum «Abbey Road»?","The Beatles","The Rolling Stones","The Who","The Doors","Lleva el nombre de la calle de su estudio en Londres."],
+["mus","¿Qué género musical nació en el Bronx de Nueva York en los años 70?","Hip hop","Jazz","Punk","Disco","Combina DJ, rap, grafiti y breakdance."],
+["mus","¿Qué banda británica canta «Wonderwall»?","Oasis","Blur","Radiohead","Arctic Monkeys","Lanzada en 1995."],
+["mus","¿Qué banda canta «Yellow»?","Coldplay","Keane","Muse","Travis","Fue su primer gran éxito, en 2000."],
+["mus","¿A qué cantante mexicano llamaban «el Príncipe de la Canción»?","José José","Luis Miguel","Juan Gabriel","Vicente Fernández","A Luis Miguel le dicen «el Sol de México»."],
+["mus","¿Qué género popularizó en 2004 la canción «Gasolina»?","Reguetón","Bachata","Cumbia","Merengue","La canta Daddy Yankee."],
+["his","¿Cuál fue el primer país de Latinoamérica en independizarse?","Haití","México","Argentina","Venezuela","Se independizó de Francia en 1804."],
+["his","¿Quién inició la independencia de México con el «Grito de Dolores»?","Miguel Hidalgo","José María Morelos","Agustín de Iturbide","Benito Juárez","Fue el 16 de septiembre de 1810."],
+["his","¿Cómo se llamó el enfrentamiento entre EE. UU. y la URSS sin guerra directa entre ambos?","Guerra Fría","Guerra de Corea","Guerra de Vietnam","Guerra de los Seis Días","Duró desde 1947 hasta 1991."],
+["his","¿Qué hecho desencadenó la Primera Guerra Mundial?","El asesinato del archiduque Francisco Fernando","La invasión de Polonia","El hundimiento del Titanic","La Revolución rusa","Ocurrió en Sarajevo en 1914."],
+["his","¿Qué país invadió Polonia en 1939 e inició la Segunda Guerra Mundial?","Alemania","Unión Soviética","Italia","Japón","Francia y Reino Unido le declararon la guerra días después."],
+["his","¿Quién cruzó los Alpes con elefantes para atacar Roma?","Aníbal","Julio César","Alejandro Magno","Atila","Fue durante la Segunda Guerra Púnica."],
+["his","¿Qué heroína francesa murió en la hoguera en 1431?","Juana de Arco","María Antonieta","Catalina de Médici","Leonor de Aquitania","Luchó en la Guerra de los Cien Años."],
+["his","¿En qué región del Perú está Caral, la ciudad más antigua de América?","Lima","Áncash","La Libertad","Ica","Está en la provincia de Barranca y tiene unos 5000 años."],
+["his","¿Qué pueblo venció a los persas en la batalla de Maratón?","Los atenienses","Los espartanos","Los romanos","Los egipcios","De ahí viene el nombre de la carrera de maratón."],
+["geo","¿Qué país tiene una hoja de arce en su bandera?","Canadá","Estados Unidos","Suiza","Nueva Zelanda","La hoja de arce es su símbolo nacional."],
+["geo","¿Qué país tiene un águila devorando una serpiente en su bandera?","México","Ecuador","Bolivia","Guatemala","Representa la fundación de Tenochtitlan."],
+["geo","¿Qué país tiene una bandera blanca con un círculo rojo?","Japón","Corea del Sur","Bangladés","China","El círculo representa el sol."],
+["geo","¿Qué país tiene una bandera cuadrada roja con una cruz blanca?","Suiza","Dinamarca","Austria","Noruega","Es una de las dos banderas nacionales cuadradas."],
+["geo","¿Cuál de estos países tiene un Sol de Mayo en su bandera?","Argentina","Perú","Chile","Bolivia","Uruguay también lo usa en la suya."],
+["cur","¿Qué ave es la más grande del mundo y no puede volar?","Avestruz","Emú","Cóndor","Pingüino emperador","Puede correr a unos 70 km/h."],
+["cur","¿Qué mamífero pone huevos?","Ornitorrinco","Murciélago","Delfín","Canguro","Junto con los equidnas son los únicos mamíferos ovíparos."],
+["cur","¿Qué reptil es famoso por cambiar de color?","Camaleón","Iguana","Gecko","Tortuga","Lo hace para comunicarse y regular su temperatura."],
+["cur","¿Cuál es el animal terrestre más grande?","Elefante africano","Rinoceronte blanco","Hipopótamo","Jirafa","Puede pesar más de 6 toneladas."],
+["cur","¿Qué significa «LOL» en internet?","Reírse a carcajadas","Muy bien hecho","Nos vemos luego","Me encanta","Viene del inglés «laughing out loud»."],
+["cur","¿Qué empresa es dueña de TikTok?","ByteDance","Meta","Google","Tencent","ByteDance es una empresa china."],
+["cur","¿Qué plataforma de transmisiones en vivo morada pertenece a Amazon?","Twitch","Kick","YouTube","Discord","Amazon la compró en 2014."],
+["cur","¿Qué significa «GG» en los videojuegos?","Buena partida","Gané otra vez","Grupo de guerra","Gran golpe","Del inglés «good game»."],
+["cur","¿Qué es un «spoiler»?","Revelar detalles importantes de una historia","Un error de un videojuego","Un anuncio publicitario","Un meme viral","Por eso se avisa antes de contar el final."],
+["cur","¿Qué marca tiene como logo una manzana mordida?","Apple","Samsung","Xiaomi","Huawei","Fue fundada por Steve Jobs y Steve Wozniak."],
+["cur","¿Qué marca deportiva usa el logo llamado «swoosh»?","Nike","Adidas","Puma","Reebok","Representa el ala de la diosa griega Niké."],
+["cur","¿Qué marca de autos tiene cuatro aros en su logo?","Audi","Volkswagen","Toyota","Mercedes-Benz","Los aros son cuatro empresas que se unieron en 1932."],
+["cur","¿Qué empresa es dueña de Instagram y WhatsApp?","Meta","Google","Microsoft","Amazon","Meta es el nuevo nombre de Facebook Inc."],
+["cur","¿De qué país es la marca Samsung?","Corea del Sur","Japón","China","Taiwán","Su sede está en Seúl."],
+["cur","¿De qué país es la marca Toyota?","Japón","Corea del Sur","Alemania","China","Es uno de los mayores fabricantes de autos del mundo."],
+["cur","¿Cuál es la forma correcta de escribirlo?","A ver si vienes","Haber si vienes","Aver si vienes","A haber si vienes","«A ver» viene de ver; «haber» es el verbo auxiliar."],
+["cur","¿Qué tipo de palabra es «rápidamente»?","Adverbio","Adjetivo","Sustantivo","Verbo","Los terminados en «-mente» suelen ser adverbios de modo."],
+["cur","¿Cuál es el plural correcto de «lápiz»?","Lápices","Lápizes","Lápiz","Lapices","La z cambia a c ante e."],
+["cur","¿Cuál de estas palabras es esdrújula?","Murciélago","Canción","Árbol","Corazón","Lleva el acento en la antepenúltima sílaba."],
+["cur","¿Qué idioma tiene más hablantes nativos en el mundo?","Chino mandarín","Inglés","Español","Hindi","El español es el segundo."],
+["cur","¿Qué idioma se habla oficialmente en Brasil?","Portugués","Español","Brasileño","Francés","Es el país con más hablantes de portugués."],
+["cur","¿Cómo se dice «gracias» en japonés?","Arigatō","Konnichiwa","Sayōnara","Kawaii","Konnichiwa significa «hola»."]
+);
+NQ.push(
+["car","¿Qué porcentaje de IGV (incluido el IPM) se cobra en el Perú?",18,"%"],
+["car","En RCP de adulto, ¿cuántas compresiones se hacen por cada 2 ventilaciones?",30,""],
+["car","¿Cuántos tiempos tiene el ciclo de un motor de gasolina común?",4,""],
+["ani","¿Cuántos supervivientes forman el equipo en Left 4 Dead?",4,""],
+["ani","¿Cuántos jugadores tiene cada equipo en una partida competitiva de Counter-Strike?",5,""],
+["ani","¿En qué año salió Counter-Strike 2?",2023,""],
+["cie","¿Cuántos dientes de leche tiene un niño?",20,"dientes"],
+["cie","¿Cuántas vértebras tiene la columna humana, según el conteo clásico?",33,""],
+["cie","¿Cuántos huesos tiene la mano humana?",27,"huesos"],
+["cie","¿Cuántas cadenas tiene la molécula de ADN?",2,""],
+["dep","¿Cuántos anillos de la NBA ganó Michael Jordan?",6,""],
+["dep","¿Cuántos jugadores tiene un equipo de vóley playa?",2,""],
+["dep","¿Cuántos puntos vale un tiro libre en básquet?",1,""],
+["dep","¿Cuántos títulos de Fórmula 1 ganó Ayrton Senna?",3,""],
+["geo","¿Cuántas estrellas tiene la bandera de Estados Unidos?",50,"estrellas"],
+["cur","¿Cuántos brazos tiene un pulpo?",8,""],
+["cur","Si tienes 3 manzanas y te llevas 2, ¿cuántas tienes tú?",2,""],
+["cur","¿Qué número sigue: 2, 4, 8, 16…?",32,""],
+["cur","¿Qué número sigue: 1, 1, 2, 3, 5, 8…?",13,""],
+["cur","Un granjero tiene 17 ovejas y mueren todas menos 9. ¿Cuántas quedan?",9,""],
+["cur","¿Cuántos meses del año tienen 28 días?",12,""]
+);
+
 const CATS = Object.keys(CAT);
 const GROUPS = [['Actualidad', ['hoy']], ['Perú', ['per', 'ley']], ['Historia y sociedad', ['his', 'pre', 'rel']], ['Mundo', ['geo', 'com']],
   ['Ciencia y tecnología', ['cie', 'inv', 'tec', 'pro', 'mat']], ['Arte y letras', ['art', 'cue']], ['Cine, TV y música', ['ent', 'act', 'mus', 'can']],
-  ['Anime y videojuegos', ['ani', 'pan']], ['Deportes', ['dep', 'oli']]];
+  ['Anime y videojuegos', ['ani', 'pan']], ['Deportes', ['dep', 'oli']], ['Profesiones', ['car']], ['Curiosidades', ['cur']]];
 
 /* ===== Preguntas generadas (se arman igual en todos los celulares a partir de una semilla) ===== */
 const CTRY = [["AFG","Afganistán","Kabul",652230,"Asia","Southern Asia","IRN PAK TKM UZB TJK CHN"],["AGO","Angola","Luanda",1246700,"África","Middle Africa","COG COD ZMB NAM"],["ALB","Albania","Tirana",28748,"Europa","Southeast Europe","MNE GRC MKD"],["AND","Andorra","Andorra la Vieja",468,"Europa","Southern Europe","FRA ESP"],["ARE","Emiratos Árabes Unidos","Abu Dabi",83600,"Asia","Western Asia","OMN SAU"],["ARG","Argentina","Buenos Aires",2780400,"América","South America","BOL BRA CHL PRY URY"],["ARM","Armenia","Ereván",29743,"Asia","Western Asia","AZE GEO IRN TUR"],["ATG","Antigua y Barbuda","",442,"América","Caribbean",""],["AUS","Australia","Canberra",7692024,"Oceanía","Australia and New Zealand",""],["AUT","Austria","Viena",83871,"Europa","Central Europe","CZE DEU HUN ITA LIE SVK SVN CHE"],["AZE","Azerbaiyán","Bakú",86600,"Asia","Western Asia","ARM GEO IRN RUS TUR"],["BDI","Burundi","",27834,"África","Eastern Africa","COD RWA TZA"],["BEL","Bélgica","Bruselas",30528,"Europa","Western Europe","FRA DEU LUX NLD"],["BEN","Benín","",112622,"África","Western Africa","BFA NER NGA TGO"],["BFA","Burkina Faso","Uagadugú",272967,"África","Western Africa","BEN CIV GHA MLI NER TGO"],["BGD","Bangladés","Daca",147570,"Asia","Southern Asia","MMR IND"],["BGR","Bulgaria","Sofía",110879,"Europa","Southeast Europe","GRC MKD ROU SRB TUR"],["BHR","Baréin","Manama",765,"Asia","Western Asia",""],["BHS","Bahamas","Nasáu",13943,"América","Caribbean",""],["BIH","Bosnia y Herzegovina","Sarajevo",51209,"Europa","Southeast Europe","HRV MNE SRB"],["BLR","Bielorrusia","Minsk",207600,"Europa","Eastern Europe","LVA LTU POL RUS UKR"],["BLZ","Belice","Belmopán",22966,"América","Central America","GTM MEX"],["BOL","Bolivia","",1098581,"América","South America","ARG BRA CHL PRY PER"],["BRA","Brasil","Brasilia",8515767,"América","South America","ARG BOL COL GUY PRY PER SUR URY VEN"],["BRB","Barbados","Bridgetown",430,"América","Caribbean",""],["BRN","Brunei","Bandar Seri Begawan",5765,"Asia","South-Eastern Asia","MYS"],["BTN","Bután","Timbu",38394,"Asia","Southern Asia","CHN IND"],["BWA","Botsuana","Gaborone",582000,"África","Southern Africa","NAM ZAF ZMB ZWE"],["CAF","República Centroafricana","Bangui",622984,"África","Middle Africa","CMR TCD COD COG SSD SDN"],["CAN","Canadá","Ottawa",9984670,"América","North America","USA"],["CHE","Suiza","Berna",41284,"Europa","Western Europe","AUT FRA ITA LIE DEU"],["CHL","Chile","Santiago",756102,"América","South America","ARG BOL PER"],["CHN","China","Pekín",9706961,"Asia","Eastern Asia","AFG BTN MMR IND KAZ NPL PRK KGZ LAO MNG PAK RUS TJK VNM"],["CIV","Costa de Marfil","",322463,"África","Western Africa","BFA GHA GIN LBR MLI"],["CMR","Camerún","Yaundé",475442,"África","Middle Africa","CAF TCD COG GNQ GAB NGA"],["COD","República Democrática del Congo","Kinsasa",2344858,"África","Middle Africa","AGO BDI CAF COG RWA SSD TZA UGA ZMB"],["COG","República del Congo","Brazzaville",342000,"África","Middle Africa","AGO CMR CAF COD GAB"],["COL","Colombia","Bogotá",1141748,"América","South America","BRA ECU PAN PER VEN"],["COM","Comoras","",1862,"África","Eastern Africa",""],["CPV","Cabo Verde","Praia",4033,"África","Western Africa",""],["CRI","Costa Rica","San José",51100,"América","Central America","NIC PAN"],["CUB","Cuba","La Habana",109884,"América","Caribbean",""],["CYP","Chipre","Nicosia",9251,"Europa","Southern Europe",""],["CZE","Chequia","Praga",78865,"Europa","Central Europe","AUT DEU POL SVK"],["DEU","Alemania","Berlín",357114,"Europa","Western Europe","AUT BEL CZE DNK FRA LUX NLD POL CHE"],["DJI","Yibuti","Yibuti",23200,"África","Eastern Africa","ERI ETH SOM"],["DMA","Dominica","Roseau",751,"América","Caribbean",""],["DNK","Dinamarca","Copenhague",43094,"Europa","Northern Europe","DEU"],["DOM","República Dominicana","Santo Domingo",48671,"América","Caribbean","HTI"],["DZA","Argelia","Argel",2381741,"África","Northern Africa","TUN LBY NER MRT MLI MAR"],["ECU","Ecuador","Quito",276841,"América","South America","COL PER"],["EGY","Egipto","El Cairo",1002450,"África","Northern Africa","ISR LBY SDN"],["ERI","Eritrea","Asmara",117600,"África","Eastern Africa","DJI ETH SDN"],["ESP","España","Madrid",505992,"Europa","Southern Europe","AND FRA PRT MAR"],["EST","Estonia","Tallin",45227,"Europa","Northern Europe","LVA RUS"],["ETH","Etiopía","Adís Abeba",1104300,"África","Eastern Africa","DJI ERI KEN SOM SSD SDN"],["FIN","Finlandia","Helsinki",338424,"Europa","Northern Europe","NOR SWE RUS"],["FJI","Fiyi","Suva",18272,"Oceanía","Melanesia",""],["FRA","Francia","París",551695,"Europa","Western Europe","AND BEL DEU ITA LUX MCO ESP CHE"],["FSM","Micronesia","",702,"Oceanía","Micronesia",""],["GAB","Gabón","Libreville",267668,"África","Middle Africa","CMR COG GNQ"],["GBR","Reino Unido","Londres",242900,"Europa","Northern Europe","IRL"],["GEO","Georgia","Tiflis",69700,"Asia","Western Asia","ARM AZE RUS TUR"],["GHA","Ghana","Acra",238533,"África","Western Africa","BFA CIV TGO"],["GIN","Guinea","Conakri",245857,"África","Western Africa","CIV GNB LBR MLI SEN SLE"],["GMB","Gambia","Banjul",10689,"África","Western Africa","SEN"],["GNB","Guinea-Bisáu","Bisáu",36125,"África","Western Africa","GIN SEN"],["GNQ","Guinea Ecuatorial","Malabo",28051,"África","Middle Africa","CMR GAB"],["GRC","Grecia","Atenas",131990,"Europa","Southern Europe","ALB BGR TUR MKD"],["GRD","Granada","Saint George",344,"América","Caribbean",""],["GTM","Guatemala","Ciudad de Guatemala",108889,"América","Central America","BLZ SLV HND MEX"],["GUY","Guyana","Georgetown",214969,"América","South America","BRA SUR VEN"],["HND","Honduras","Tegucigalpa",112492,"América","Central America","GTM SLV NIC"],["HRV","Croacia","Zagreb",56594,"Europa","Southeast Europe","BIH HUN MNE SRB SVN"],["HTI","Haití","Puerto Príncipe",27750,"América","Caribbean","DOM"],["HUN","Hungría","Budapest",93028,"Europa","Central Europe","AUT HRV ROU SRB SVK SVN UKR"],["IDN","Indonesia","Yakarta",1904569,"Asia","South-Eastern Asia","TLS MYS PNG"],["IND","India","Nueva Delhi",3287590,"Asia","Southern Asia","BGD BTN MMR CHN NPL PAK"],["IRL","Irlanda","Dublín",70273,"Europa","Northern Europe","GBR"],["IRN","Irán","Teherán",1648195,"Asia","Southern Asia","AFG ARM AZE IRQ PAK TUR TKM"],["IRQ","Irak","Bagdad",438317,"Asia","Western Asia","IRN JOR KWT SAU SYR TUR"],["ISL","Islandia","Reikiavik",103000,"Europa","Northern Europe",""],["ISR","Israel","",20770,"Asia","Western Asia","EGY JOR LBN SYR"],["ITA","Italia","Roma",301336,"Europa","Southern Europe","AUT FRA SMR SVN CHE VAT"],["JAM","Jamaica","Kingston",10991,"América","Caribbean",""],["JOR","Jordania","Amán",89342,"Asia","Western Asia","IRQ ISR SAU SYR"],["JPN","Japón","Tokio",377930,"Asia","Eastern Asia",""],["KAZ","Kazajistán","Astaná",2724900,"Asia","Central Asia","CHN KGZ RUS TKM UZB"],["KEN","Kenia","Nairobi",580367,"África","Eastern Africa","ETH SOM SSD TZA UGA"],["KGZ","Kirguistán","Biskek",199951,"Asia","Central Asia","CHN KAZ TJK UZB"],["KHM","Camboya","Nom Pen",181035,"Asia","South-Eastern Asia","LAO THA VNM"],["KIR","Kiribati","",811,"Oceanía","Micronesia",""],["KNA","San Cristóbal y Nieves","",261,"América","Caribbean",""],["KOR","Corea del Sur","Seúl",100210,"Asia","Eastern Asia","PRK"],["KWT","Kuwait","Ciudad de Kuwait",17818,"Asia","Western Asia","IRQ SAU"],["LAO","Laos","Vientián",236800,"Asia","South-Eastern Asia","MMR KHM CHN THA VNM"],["LBN","Líbano","Beirut",10452,"Asia","Western Asia","ISR SYR"],["LBR","Liberia","Monrovia",111369,"África","Western Africa","GIN CIV SLE"],["LBY","Libia","Trípoli",1759540,"África","Northern Africa","DZA TCD EGY NER SDN TUN"],["LCA","Santa Lucía","",616,"América","Caribbean",""],["LIE","Liechtenstein","Vaduz",160,"Europa","Western Europe","AUT CHE"],["LKA","Sri Lanka","",65610,"Asia","Southern Asia","IND"],["LSO","Lesoto","Maseru",30355,"África","Southern Africa","ZAF"],["LTU","Lituania","Vilna",65300,"Europa","Northern Europe","BLR LVA POL RUS"],["LUX","Luxemburgo","Luxemburgo",2586,"Europa","Western Europe","BEL FRA DEU"],["LVA","Letonia","Riga",64559,"Europa","Northern Europe","BLR EST LTU RUS"],["MAR","Marruecos","Rabat",446550,"África","Northern Africa","DZA ESP"],["MCO","Mónaco","Mónaco",2,"Europa","Western Europe","FRA"],["MDA","Moldavia","Chisináu",33846,"Europa","Eastern Europe","ROU UKR"],["MDG","Madagascar","Antananarivo",587041,"África","Eastern Africa",""],["MDV","Maldivas","Malé",300,"Asia","Southern Asia",""],["MEX","México","Ciudad de México",1964375,"América","North America","BLZ GTM USA"],["MHL","Islas Marshall","",181,"Oceanía","Micronesia",""],["MKD","Macedonia del Norte","Skopie",25713,"Europa","Southeast Europe","ALB BGR GRC SRB"],["MLI","Mali","Bamako",1240192,"África","Western Africa","DZA BFA GIN CIV MRT NER SEN"],["MLT","Malta","La Valeta",316,"Europa","Southern Europe",""],["MMR","Myanmar","Naipyidó",676578,"Asia","South-Eastern Asia","BGD CHN IND LAO THA"],["MNE","Montenegro","Podgorica",13812,"Europa","Southeast Europe","ALB BIH HRV SRB"],["MNG","Mongolia","Ulán Bator",1564110,"Asia","Eastern Asia","CHN RUS"],["MOZ","Mozambique","Maputo",801590,"África","Eastern Africa","MWI ZAF SWZ TZA ZMB ZWE"],["MRT","Mauritania","Nuakchot",1030700,"África","Western Africa","DZA MLI SEN"],["MUS","Mauricio","Port Louis",2040,"África","Eastern Africa",""],["MWI","Malawi","Lilongüe",118484,"África","Eastern Africa","MOZ TZA ZMB"],["MYS","Malasia","Kuala Lumpur",330803,"Asia","South-Eastern Asia","BRN IDN THA"],["NAM","Namibia","Windhoek",825615,"África","Southern Africa","AGO BWA ZAF ZMB"],["NER","Níger","Niamey",1267000,"África","Western Africa","DZA BEN BFA TCD LBY MLI NGA"],["NGA","Nigeria","Abuya",923768,"África","Western Africa","BEN CMR TCD NER"],["NIC","Nicaragua","Managua",130373,"América","Central America","CRI HND"],["NLD","Países Bajos","Ámsterdam",41850,"Europa","Western Europe","BEL DEU"],["NOR","Noruega","Oslo",323802,"Europa","Northern Europe","FIN SWE RUS"],["NPL","Nepal","Katmandú",147181,"Asia","Southern Asia","CHN IND"],["NRU","Nauru","",21,"Oceanía","Micronesia",""],["NZL","Nueva Zelanda","Wellington",270467,"Oceanía","Australia and New Zealand",""],["OMN","Omán","Mascate",309500,"Asia","Western Asia","SAU ARE YEM"],["PAK","Pakistán","Islamabad",881912,"Asia","Southern Asia","AFG CHN IND IRN"],["PAN","Panamá","Ciudad de Panamá",75417,"América","Central America","COL CRI"],["PER","Perú","Lima",1285216,"América","South America","BOL BRA CHL COL ECU"],["PHL","Filipinas","Manila",342353,"Asia","South-Eastern Asia",""],["PLW","Palau","",459,"Oceanía","Micronesia",""],["PNG","Papúa Nueva Guinea","Port Moresby",462840,"Oceanía","Melanesia","IDN"],["POL","Polonia","Varsovia",312679,"Europa","Central Europe","BLR CZE DEU LTU RUS SVK UKR"],["PRK","Corea del Norte","Pionyang",120538,"Asia","Eastern Asia","CHN KOR RUS"],["PRT","Portugal","Lisboa",92090,"Europa","Southern Europe","ESP"],["PRY","Paraguay","Asunción",406752,"América","South America","ARG BOL BRA"],["QAT","Catar","Doha",11586,"Asia","Western Asia","SAU"],["ROU","Rumania","Bucarest",238391,"Europa","Southeast Europe","BGR HUN MDA SRB UKR"],["RUS","Rusia","Moscú",17098242,"Europa","Eastern Europe","AZE BLR CHN EST FIN GEO KAZ PRK LVA LTU MNG NOR POL UKR"],["RWA","Ruanda","Kigali",26338,"África","Eastern Africa","BDI COD TZA UGA"],["SAU","Arabia Saudí","Riad",2149690,"Asia","Western Asia","IRQ JOR KWT OMN QAT ARE YEM"],["SDN","Sudán","Jartum",1886068,"África","Northern Africa","CAF TCD EGY ERI ETH LBY SSD"],["SEN","Senegal","Dakar",196722,"África","Western Africa","GMB GIN GNB MLI MRT"],["SGP","Singapur","Singapur",710,"Asia","South-Eastern Asia",""],["SLB","Islas Salomón","",28896,"Oceanía","Melanesia",""],["SLE","Sierra Leona","Freetown",71740,"África","Western Africa","GIN LBR"],["SLV","El Salvador","San Salvador",21041,"América","Central America","GTM HND"],["SMR","San Marino","San Marino",61,"Europa","Southern Europe","ITA"],["SOM","Somalia","Mogadiscio",637657,"África","Eastern Africa","DJI ETH KEN"],["SRB","Serbia","Belgrado",88361,"Europa","Southeast Europe","BIH BGR HRV HUN MKD MNE ROU"],["SSD","Sudán del Sur","Yuba",619745,"África","Middle Africa","CAF COD ETH KEN SDN UGA"],["STP","Santo Tomé y Príncipe","",964,"África","Middle Africa",""],["SUR","Surinam","Paramaribo",163820,"América","South America","BRA GUY"],["SVK","Eslovaquia","Bratislava",49037,"Europa","Central Europe","AUT CZE HUN POL UKR"],["SVN","Eslovenia","Liubliana",20273,"Europa","Central Europe","AUT HRV ITA HUN"],["SWE","Suecia","Estocolmo",450295,"Europa","Northern Europe","FIN NOR"],["SWZ","Esuatini","",17364,"África","Southern Africa","MOZ ZAF"],["SYC","Seychelles","",452,"África","Eastern Africa",""],["SYR","Siria","Damasco",185180,"Asia","Western Asia","IRQ ISR JOR LBN TUR"],["TCD","Chad","Yamena",1284000,"África","Middle Africa","CMR CAF LBY NER NGA SDN"],["TGO","Togo","Lomé",56785,"África","Western Africa","BEN BFA GHA"],["THA","Tailandia","Bangkok",513120,"Asia","South-Eastern Asia","MMR KHM LAO MYS"],["TJK","Tayikistán","Dusambé",143100,"Asia","Central Asia","AFG CHN KGZ UZB"],["TKM","Turkmenistán","Asjabad",488100,"Asia","Central Asia","AFG IRN KAZ UZB"],["TLS","Timor Oriental","Dili",14874,"Asia","South-Eastern Asia","IDN"],["TON","Tonga","Nukualofa",747,"Oceanía","Polynesia",""],["TTO","Trinidad y Tobago","Puerto España",5130,"América","Caribbean",""],["TUN","Túnez","Túnez",163610,"África","Northern Africa","DZA LBY"],["TUR","Turquía","Ankara",783562,"Asia","Western Asia","ARM AZE BGR GEO GRC IRN IRQ SYR"],["TUV","Tuvalu","",26,"Oceanía","Polynesia",""],["TZA","Tanzania","",945087,"África","Eastern Africa","BDI COD KEN MWI MOZ RWA UGA ZMB"],["UGA","Uganda","Kampala",241550,"África","Eastern Africa","COD KEN RWA SSD TZA"],["UKR","Ucrania","Kiev",603500,"Europa","Eastern Europe","BLR HUN MDA POL ROU RUS SVK"],["URY","Uruguay","Montevideo",181034,"América","South America","ARG BRA"],["USA","Estados Unidos","Washington D. C.",9372610,"América","North America","CAN MEX"],["UZB","Uzbekistán","Taskent",447400,"Asia","Central Asia","AFG KAZ KGZ TJK TKM"],["VAT","Ciudad del Vaticano","",0,"Europa","Southern Europe","ITA"],["VCT","San Vicente y Granadinas","",389,"América","Caribbean",""],["VEN","Venezuela","Caracas",916445,"América","South America","BRA COL GUY"],["VNM","Vietnam","Hanói",331212,"Asia","South-Eastern Asia","KHM CHN LAO"],["VUT","Vanuatu","Port Vila",12189,"Oceanía","Melanesia",""],["WSM","Samoa","Apia",2842,"Oceanía","Polynesia",""],["YEM","Yemen","Saná",527968,"Asia","Western Asia","OMN SAU"],["ZAF","Sudáfrica","",1221037,"África","Southern Africa","BWA LSO MOZ NAM SWZ ZWE"],["ZMB","Zambia","Lusaka",752612,"África","Eastern Africa","AGO BWA COD MWI MOZ NAM TZA ZWE"],["ZWE","Zimbabue","Harare",390757,"África","Eastern Africa","BWA MOZ ZAF ZMB"]];   // [código, país, capital, km², continente, subregión, vecinos]
@@ -1844,7 +2044,7 @@ function watchRooms() {
       list.push({ code, host: (r.players[r.host] || {}).name || '¿?', n: ps.length, c: Object.assign({}, DEFCFG, r.cfg || {}), mine: !!r.players[PID] });
     });
     list.sort((a, b) => b.n - a.n);
-    $('rooms').innerHTML = list.length ? list.map(r => `<div class="room"><div class="ri"><b>Sala de ${esc(r.host)}</b><small>${r.n}/${MAXP} jugadores · ${r.c.map === 'auto' ? 'mapa auto' : 'mapa ' + MAPN[r.c.map]} · ${cfgCats(r.c).length} temas</small></div><button class="btn b-pri" onclick="joinRoom('${r.code}')">${r.mine ? 'Volver' : 'Unirme'}</button></div>`).join('')
+    $('rooms').innerHTML = list.length ? list.map(r => `<div class="room"><div class="ri"><b>Sala de ${esc(r.host)}</b><small>${r.n}/${MAXP} jugadores · ${r.c.map === 'auto' ? 'mapa auto' : 'mapa ' + MAPN[r.c.map]}</small></div><button class="btn b-pri" onclick="joinRoom('${r.code}')">${r.mine ? 'Volver' : 'Unirme'}</button></div>`).join('')
       : '<div class="empty">No hay salas abiertas. ¡Crea una!</div>';
   }, () => { $('rooms').innerHTML = '<div class="empty">No se pudo cargar la lista. Usa el código.</div>' });
 }
@@ -1911,7 +2111,6 @@ function renderLobby() {
   const cats = cfgCats(c);
   $('btnStart').disabled = ids.length < 2;
   $('lWait').textContent = host ? (ids.length < 2 ? 'Necesitas al menos 2 jugadores (puedes agregar bots).' : '') : `Esperando a que ${N(R.host)} empiece…`;
-  if (!$('cfgCats').innerHTML) $('cfgCats').innerHTML = GROUPS.map(([n, ks]) => `<div class="gr"><b>${n}</b><div class="cats">${ks.map(k => `<span class="cbtn on" style="--cc:${CAT[k][1]}">${CAT[k][0]}</span>`).join('')}</div></div>`).join('');
   const am = autoMap(ids.length);
   $('cfgMap').innerHTML = [['auto', 'Auto', MAPS[am].T.length], ['s', 'Normal', MAPS.s.T.length], ['m', 'Grande', MAPS.m.T.length], ['l', 'Enorme', MAPS.l.T.length]]
     .map(([k, n, t]) => `<button class="${c.map === k ? 'on' : ''}" onclick="setCfg('map','${k}')">${n}<small>${t} terr.</small></button>`).join('');
@@ -1919,7 +2118,7 @@ function renderLobby() {
   $('cfgRounds').innerHTML = [4, 5, 6, 7].map(n => `<button class="${c.rounds === n ? 'on' : ''}" onclick="setCfg('rounds',${n})">${n}</button>`).join('');
   $('cfgTime').innerHTML = [10, 15, 20, 25].map(n => `<button class="${c.time === n ? 'on' : ''}" onclick="setCfg('time',${n})">${n}s</button>`).join('');
   const ml = c.map === 'auto' ? am : c.map;
-  $('lCfgTxt').innerHTML = `Mapa <b>${MAPN[ml]}</b> (${MAPS[ml].T.length} territorios) · ${c.wild} comodín${c.wild === 1 ? '' : 'es'} · ${c.rounds} rondas · ${c.time}s · ${CATS.length} temas`;
+  $('lCfgTxt').innerHTML = `Mapa <b>${MAPN[ml]}</b> (${MAPS[ml].T.length} territorios) · ${c.wild} comodín${c.wild === 1 ? '' : 'es'} · ${c.rounds} rondas · ${c.time}s`;
 }
 function setCfg(k, v) { if (!isHost()) return; RREF().child('cfg/' + k).set(v); localStorage.setItem('tv_cfg', JSON.stringify(Object.assign(cfg(), { [k]: v }))) }
 function allCats() { if (!isHost()) return; const all = cfgCats(cfg()).length === CATS.length; setCfg('cats', all ? 'geo' : CATS.join(',')) }
@@ -2441,10 +2640,12 @@ function renderQ() {
     } else {
       const d = qData(r), c = CAT[d[0]], o = optOrder({ t0: r.t0, i: r.i });
       h += vsHtml(g.bt.att, g.bt.def, r) + `<div class="terr">por <b>${esc(TI[g.bt.tid].n)}</b></div>`;
+      const ex = d[6] ? `<div class="expl">💡 ${esc(d[6])}</div>` : '';
       h += `<div class="qhd"><span class="cat" style="--cc:${c[1]}">${c[0]}</span></div><div class="qt">${esc(d[1])}</div>${outHtml(r, g)}</div><div class="qR"><div class="opts">`;
+      const exHtml = ex;
       o.forEach((k, j) => { const by = Object.entries(r.a || {}).filter(([p, a]) => a.v === k).map(e => e[0]);
         h += `<button class="opt ${k === 0 ? 'good' : by.length ? 'bad' : ''}" disabled><span class="lt">${'ABCD'[j]}</span>${esc(d[2 + k])}<span class="who">${by.map(p => avHtml(p)).join('')}</span></button>` });
-      h += `</div>`;
+      h += `</div>` + exHtml;
     }
   }
   h += `</div></div>`;
