@@ -199,6 +199,8 @@ body.land .rank{margin-top:0;max-height:62vh;overflow-y:auto}
 .vs .vsd.ok .av{box-shadow:0 0 0 3px #23794f,0 0 16px #23794f}.vs .vsd.no .av{filter:grayscale(.8);opacity:.6}
 .vs .vsd.win{animation:bounce .6s ease-out}
 @keyframes bounce{40%{transform:scale(1.15)}}
+.said{font-size:12px;font-weight:800;padding:2px 7px;border-radius:3px;background:#efe4c6;color:#5b4a2a;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:optIn .4s .3s both}
+.said.ok{background:#cfeedd;color:#1d5e3f}.said.no{background:#f6d6d0;color:#8a2a22}
 .terr{text-align:center;font-family:var(--cond);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#6b5a38;margin:-4px 0 8px}
 .terr b{color:var(--ink)}
 .qhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
@@ -1954,18 +1956,43 @@ function placeCaps(ps) { const caps = []; const D = {}; T.forEach(t => D[t.id] =
     shuffle(T.map(t => t.id)).forEach(id => { if (caps.includes(id)) return; const m = caps.length ? Math.min(...caps.map(c => D[c][id] ?? 99)) : 99; if (m > bv) { bv = m; best = [id] } else if (m === bv) best.push(id) });
     caps.push(best[Math.random() * best.length | 0]) });
   return caps }
+const CAPMS = 15000;
+function capOpts(g) {   // territorios libres que no tocan otra capital (si se puede)
+  const caps = Object.values(g.cap || {}).filter(Boolean), free = freeT(g);
+  const far = free.filter(id => caps.every(c => c !== id && !TI[c].a.includes(id)));
+  return far.length ? far : free;
+}
+function botCap(g, opts) {
+  const caps = Object.values(g.cap || {}).filter(Boolean); if (!caps.length) return opts[Math.random() * opts.length | 0];
+  const D = {}; caps.forEach(c => D[c] = dist(c));
+  const sc = id => Math.min(...caps.map(c => D[c][id] ?? 99)) + Math.random();
+  return opts.slice().sort((a, b) => sc(b) - sc(a))[0];
+}
+function stepCap(g, t) {
+  if (t < g.t0) return null;
+  const ord = arr(g.cord), p = ord[g.ci]; if (!p) return null;
+  const opts = capOpts(g), rq = g.req; let tid = null;
+  if (rq && rq.p === p && rq.s === g.seq && opts.includes(rq.t)) tid = rq.t;
+  if (!tid && ((isAuto(p) && t >= g.t0 + 1300) || t >= g.t1)) tid = botCap(g, opts);
+  if (!tid) return null;
+  const u = { ['g/own/' + tid]: p, ['g/val/' + tid]: 1000, ['g/cap/' + p]: tid, 'g/req': null, 'g/msg': `${N(p)} fundó su capital en ${TI[tid].n}` };
+  if (g.ci + 1 < ord.length) return Object.assign(u, { 'g/ci': g.ci + 1, 'g/t0': t, 'g/t1': t + CAPMS });
+  const g2 = JSON.parse(JSON.stringify(g)); g2.own = g2.own || {}; g2.own[tid] = p; g2.cap = g2.cap || {}; g2.cap[p] = tid;
+  return Object.assign(u, { 'g/phase': 'expand', 'g/own/_': null }, newQ(g2, t, 'n', alive(g2), false, null, null, PRE.pick));
+}
 function setPath(o, path, v) { const k = path.split('/'); let x = o; for (let i = 0; i < k.length - 1; i++) { if (x[k[i]] == null || typeof x[k[i]] !== 'object') x[k[i]] = {}; x = x[k[i]] } x[k[k.length - 1]] = v }
 
 async function startGame() {
   if (!isHost()) return; const ps = seatOrder(); if (ps.length < 2) return toast('Faltan jugadores');
   const c = cfg();
   const lv = c.map === 'auto' ? autoMap(ps.length) : c.map; useMap(lv);
-  const t = now(), caps = placeCaps(ps);
-  const g = { seq: 1, map: lv, cats: CATS.join(','), phase: 'expand', own: {}, val: {}, cap: {}, hp: {}, wild: {}, used: {}, msg: '¡Comienza la expansión!' };
-  ps.forEach((p, i) => { g.own[caps[i]] = p; g.val[caps[i]] = 1000; g.cap[p] = caps[i]; g.hp[p] = 3; g.wild[p] = c.wild });
+  const t = now();
+  // Fase 0: cada jugador elige dónde poner su capital, por turnos y en orden al azar
+  const g = { seq: 1, map: lv, cats: CATS.join(','), phase: 'capital', st: 'cap', cord: shuffle(ps), ci: 0, t0: t + 3000, t1: t + 3000 + CAPMS,
+    own: { _: null }, val: {}, cap: {}, hp: {}, wild: {}, used: {}, msg: 'Cada jugador elige dónde poner su capital' };
+  ps.forEach(p => { g.hp[p] = 3; g.wild[p] = c.wild });
   const root = { status: 'play', startedAt: t, g };
   ps.forEach((p, i) => root['players/' + p + '/col'] = i);
-  const nq = newQ(g, t, 'n', ps, false, null, null, PRE.start); Object.entries(nq).forEach(([k, v]) => setPath(root, k, v));
   pend = null; await RREF().update(root);
 }
 async function rematch() {
@@ -2021,6 +2048,7 @@ async function hostTick() {
     else if (g.st === 'res') { if (t >= g.t1) u = afterRes(g, t) }
     else if (g.st === 'pick') u = stepPick(g, t);
     else if (g.st === 'choose') u = stepChoose(g, t);
+    else if (g.st === 'cap') u = stepCap(g, t);
     if (u) { u['g/seq'] = g.seq + 1; pend = g.seq; try { await RREF().update(u) } catch (e) { console.error(e); pend = null } }
   } catch (e) { console.error(e) } finally { busy = false }
 }
@@ -2155,6 +2183,7 @@ let wildSel = null;
 function sendReq(tid) { const r = { p: PID, t: tid, s: R.g.seq }; if (wildSel && R.g.st === 'choose') r.c = wildSel; RREF().child('g/req').set(r); sfx.pick() }
 function onTerr(id) {
   const g = R && R.g; if (!g) return; const t = TI[id]; if (!t) return;
+  if (g.st === 'cap' && arr(g.cord)[g.ci] === PID) { if (now() < g.t0) return; if (capOpts(g).includes(id)) { sendReq(id); return } toast(owner(g, id) ? `${t.n} ya tiene dueño` : 'Muy cerca de otra capital: elige otro'); return }
   if (g.st === 'pick') { const ord = arr((g.pk || {}).ord); if (ord[g.pk.i] === PID) { if (pickOpts(g, PID).includes(id)) { sendReq(id); return } toast(owner(g, id) ? `${t.n} ya tiene dueño` : 'Debe ser vecino de tu imperio'); return } }
   if (g.st === 'choose' && g.bt && g.bt.att === PID) { if (targets(g, PID).includes(id)) { sendReq(id); return } toast(owner(g, id) === PID ? 'Ese territorio ya es tuyo' : 'Solo puedes atacar territorios enemigos vecinos'); return }
   const o = owner(g, id); toast(`${t.n} · ${o ? N(o) : 'libre'}${o && (g.cap || {})[o] === id ? ' (capital)' : ''}`);
@@ -2228,7 +2257,7 @@ function bindMap() {
   svg.addEventListener('dblclick', e => { const c = toSvg(e.clientX, e.clientY); zoomAt(1.6, c.x, c.y) });
   svg.addEventListener('wheel', e => { e.preventDefault(); const c = toSvg(e.clientX, e.clientY); zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, c.x, c.y) }, { passive: false });
 }
-function myCands() { const g = R && R.g; if (!g) return []; if (g.st === 'pick' && arr((g.pk || {}).ord)[(g.pk || {}).i] === PID) return pickOpts(g, PID); if (g.st === 'choose' && g.bt && g.bt.att === PID) return targets(g, PID); return [] }
+function myCands() { const g = R && R.g; if (!g) return []; if (g.st === 'cap' && arr(g.cord)[g.ci] === PID && now() >= g.t0) return capOpts(g); if (g.st === 'pick' && arr((g.pk || {}).ord)[(g.pk || {}).i] === PID) return pickOpts(g, PID); if (g.st === 'choose' && g.bt && g.bt.att === PID) return targets(g, PID); return [] }
 function tapNear(e) {   // tocaste el mar: se elige el territorio válido más cercano, si está cerca
   const c = myCands(); if (!c.length) return; const p = toSvg(e.clientX, e.clientY), lim = Math.max(26, vb.w / 30);
   const best = c.map(id => [id, Math.hypot(TI[id].x - p.x, TI[id].y - p.y)]).sort((a, b) => a[1] - b[1])[0];
@@ -2244,6 +2273,7 @@ function renderMap(g) {
   let can = [];
   if (g.st === 'pick' && arr((g.pk || {}).ord)[g.pk.i] === PID) can = pickOpts(g, PID);
   if (g.st === 'choose' && g.bt && g.bt.att === PID) can = targets(g, PID);
+  if (g.st === 'cap' && arr(g.cord)[g.ci] === PID) can = capOpts(g);
   const atk = g.phase === 'battle' && (g.st === 'q' || g.st === 'res') && g.bt ? g.bt.tid : null;
   T.forEach(t => {
     const o = own[t.id], el = $('t_' + t.id); if (!el) return;
@@ -2273,6 +2303,7 @@ function renderMap(g) {
 /* ======================= PANTALLA DE JUEGO ======================= */
 let panelKey = '', qKey = '', prevSt = '', prevPhase = '', logs = [], lastMsg = '';
 function actor(g) {
+  if (g.st === 'cap') return arr(g.cord)[g.ci];
   if (g.st === 'pick') return arr((g.pk || {}).ord)[(g.pk || {}).i];
   if (g.st === 'choose' && g.bt) return g.bt.att;
   return null;
@@ -2292,10 +2323,11 @@ function renderGame() {
   const stKey = g.st + '|' + g.seq;
   if (stKey !== prevSt) {
     const first = !prevSt; prevSt = stKey;
-    if (first && g.phase === 'expand' && g.st === 'q' && now() < g.q.t0) { banner('¡Que empiece la conquista!', 'Fase 1 · Expansión', '#c49a52'); sfx.conq(); setTimeout(() => Object.entries(g.cap || {}).forEach(([p, t]) => t && ripple(t, PC(p))), 600) }
+    if (first && g.st === 'cap' && g.ci === 0 && now() < g.t0) { banner('¡Que empiece la conquista!', 'Elijan dónde fundar su capital', '#c49a52'); sfx.conq() }
+    if (!first && g.st === 'q' && g.phase === 'expand' && g.seq > 1 && prevPhase === 'capital') setTimeout(() => banner('Fase 1 · Expansión', 'El más cercano elige primero', '#c49a52'), 200)
     if (!first) {
       if (g.phase === 'battle' && prevPhase === 'expand') { banner('¡A la batalla!', 'Fase 2', '#a3332a'); sfx.battle() }
-      else if ((g.st === 'pick' || g.st === 'choose') && act === PID) { banner('¡Tu turno!', g.st === 'pick' ? 'Elige territorio' : 'Elige a quién atacar', PC(PID)); sfx.turn() }
+      else if ((g.st === 'pick' || g.st === 'choose' || g.st === 'cap') && act === PID) { banner('¡Tu turno!', g.st === 'cap' ? 'Elige dónde fundar tu capital' : g.st === 'pick' ? 'Elige territorio' : 'Elige a quién atacar', PC(PID)); sfx.turn() }
       if (g.st === 'q' && now() < g.q.t0) {
         if (g.phase === 'battle' && g.bt && !g.q.tb) { banner(`${N(g.bt.att)} vs ${N(g.bt.def)}`, 'Batalla por ' + TI[g.bt.tid].n, PC(g.bt.att)); sfx.battle() }
         else if (g.q.tb) banner('¡Desempate!', 'Pregunta numérica', '#c49a52');
@@ -2307,7 +2339,8 @@ function renderGame() {
   // estado
   let s = '';
   const ord = arr((g.pk || {}).ord);
-  if (g.st === 'q' && now() < g.q.t0) s = g.phase === 'expand' ? (g.seq <= 1 ? 'Ubica tu <b>capital</b> en el mapa… la primera pregunta viene en breve' : 'Siguiente pregunta de expansión en breve…') : g.q.tb ? 'Preparando el <b>desempate</b>…' : `<b>${esc(N(g.bt.att))}</b> declara la guerra a <b>${esc(N(g.bt.def))}</b> por ${esc(TI[g.bt.tid].n)}`;
+  if (g.st === 'cap') { const p = arr(g.cord)[g.ci]; s = p === PID ? '<b>Te toca:</b> toca dónde fundar tu <b>capital</b> (no puede tocar otra capital)' : `<b>${esc(N(p))}</b> está eligiendo dónde fundar su capital…` }
+  else if (g.st === 'q' && now() < g.q.t0) s = g.phase === 'expand' ? (Object.keys(g.used || {}).length <= 1 ? '¡Capitales listas! La primera pregunta viene en breve…' : 'Siguiente pregunta de expansión en breve…') : g.q.tb ? 'Preparando el <b>desempate</b>…' : `<b>${esc(N(g.bt.att))}</b> declara la guerra a <b>${esc(N(g.bt.def))}</b> por ${esc(TI[g.bt.tid].n)}`;
   else if (g.st === 'q') s = g.phase === 'expand' ? 'Expansión: <b>el más cercano elige primero</b>' : g.q.tb ? `Desempate: <b>${esc(N(g.bt.att))}</b> vs <b>${esc(N(g.bt.def))}</b>` : `<b>${esc(N(g.bt.att))}</b> ataca ${esc(TI[g.bt.tid].n)} de <b>${esc(N(g.bt.def))}</b>`;
   else if (g.st === 'pick') { const p = ord[g.pk.i], left = ord.slice(g.pk.i).filter(x => x === p).length;
     s = p === PID ? `<b>Te toca:</b> toca un territorio libre${left > 1 ? ` (te quedan ${left})` : ''}` : `<b>${esc(N(p))}</b> está eligiendo territorio…` }
@@ -2325,6 +2358,7 @@ function renderPanel() {
   if (g.st !== 'choose') wildSel = null;
   let h = '';
   const ord = arr((g.pk || {}).ord);
+  if (g.st === 'cap') h += `<span class="ord">Orden: ${arr(g.cord).slice(g.ci).map(p => `<b style="color:${PC(p)}">${esc(N(p))}</b>`).join(' → ')}</span>`;
   if (g.st === 'pick' && ord.length) h += `<span class="ord">Orden: ${ord.slice(g.pk.i).map(p => `<b style="color:${PC(p)}">${esc(N(p))}</b>`).join(' → ')} · libres ${freeT(g).length}</span>`;
   if (me && wl > 0) h += wildSel ? `<button class="cbtn on" style="--cc:${CAT[wildSel][1]}" onclick="openWild()">🃏 ${CAT[wildSel][0]}</button><button class="cbtn" style="--cc:#666" onclick="setWild(null)">✕</button>`
       : `<button class="cbtn wbtn" style="--cc:#c49a52" onclick="openWild()">🃏 Usar comodín (×${wl})</button>`;
@@ -2347,8 +2381,12 @@ function renderTally(g, act, inQ) {
 function hideQ() { const o = $('qov'); o.classList.remove('on'); qKey = '' }
 function vsHtml(att, def, res) {
   const st = p => res ? (res.k === 'm' ? (res.ok[p] ? 'ok' : 'no') : '') + ((res.out === 'att' && p === att) || (res.out === 'def' && p === def) ? ' win' : '') : '';
-  return `<div class="vs"><div class="vsd a ${st(att)}">${avHtml(att)}<span class="nm">${esc(N(att))}</span><span class="rl">Ataca</span></div><div class="x">VS</div>
-    <div class="vsd d ${st(def)}">${avHtml(def)}<span class="nm">${esc(N(def))}</span><span class="rl">Defiende</span></div></div>`;
+  // en el resultado, todos (también los que miran) ven qué respondió cada uno
+  const said = p => { if (!res) return ''; const a = (res.a || {})[p]; if (!a) return `<span class="said no">Sin respuesta</span>`;
+    if (res.k === 'm') { const d = qData(res), j = optOrder({ t0: res.t0, i: res.i }).indexOf(a.v); return `<span class="said ${a.v === 0 ? 'ok' : 'no'}">${a.v === 0 ? '✓' : '✗'} ${'ABCD'[j]} · ${esc(d[2 + a.v])}</span>` }
+    return `<span class="said">${fmt(a.v)} · ${(a.ms / 1000).toFixed(1)}s</span>` };
+  return `<div class="vs"><div class="vsd a ${st(att)}">${avHtml(att)}<span class="nm">${esc(N(att))}</span><span class="rl">Ataca</span>${said(att)}</div><div class="x">VS</div>
+    <div class="vsd d ${st(def)}">${avHtml(def)}<span class="nm">${esc(N(def))}</span><span class="rl">Defiende</span>${said(def)}</div></div>`;
 }
 function outHtml(r, g) {
   const b = g.bt, capT = b && Object.values(g.cap || {}).includes(b.tid);
