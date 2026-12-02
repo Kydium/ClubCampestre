@@ -267,6 +267,16 @@ body.land .rank{margin-top:0;max-height:62vh;overflow-y:auto}
 .modal.on{display:flex}
 .modal .box{width:min(360px,100%);animation:pop .3s both}
 
+/* temas agrupados */
+.grp{display:grid;gap:10px}
+.gr b{display:block;font-family:var(--cond);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.wildBox{width:min(620px,100%)!important;max-height:calc(100% - 10px);overflow-y:auto}
+.wildBox .cbtn{padding:8px 12px;font-size:14px}
+.wildBox .cbtn.pick{box-shadow:0 0 0 2px #fff}
+body.land .wildBox .grp{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+body.land .wildBox{padding:12px}
+body.land .wildBox h3{font-size:17px;margin-bottom:6px}
+.wbtn{animation:glow 1.4s ease-in-out infinite;font-weight:800}
 /* salas abiertas */
 .rooms{display:grid;gap:8px}
 .room{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:3px;background:#0a161d;border-left:4px solid var(--brass);animation:slideIn .35s both}
@@ -337,7 +347,7 @@ body.land .rank{margin-top:0;max-height:62vh;overflow-y:auto}
       <button class="btn b-sec" id="btnBot" style="margin-top:10px" onclick="addBot()">+ Agregar bot</button>
     </div>
     <div class="box stack">
-      <div><span class="lbl" style="display:flex;justify-content:space-between;align-items:center">Temas de las preguntas <button class="cbtn" id="btnAllCats" style="--cc:#8a6a32;padding:3px 9px" onclick="allCats()">Todos</button></span><div class="cats" id="cfgCats"></div></div>
+      <div><span class="lbl">Temas · siempre están todos (con el comodín eliges uno)</span><div id="cfgCats" class="grp"></div></div>
       <div id="lCfg" class="stack">
         <div><span class="lbl">Mapa</span><div class="seg" id="cfgMap"></div></div>
         <div><span class="lbl">Comodines por jugador</span><div class="seg" id="cfgWild"></div></div>
@@ -363,6 +373,10 @@ body.land .rank{margin-top:0;max-height:62vh;overflow-y:auto}
   </div>
   <div class="qov" id="qov"></div>
   <div class="banner" id="banner"></div>
+ <div class="modal" id="mWild" onclick="if(event.target===this)this.classList.remove('on')">
+    <div class="box wildBox"><h3>🃏 Elige el tema de tu ataque</h3><div id="wildBody" class="grp"></div>
+      <button class="btn b-sec" style="margin-top:12px" onclick="setWild(null)">No usar comodín</button></div>
+  </div>
   <div class="modal" id="mMenu" onclick="if(event.target===this)this.classList.remove('on')">
     <div class="box stack">
       <h3>Menú</h3>
@@ -1594,7 +1608,50 @@ NQ.push(
 ["inv","¿En qué año se describió la doble hélice del ADN?",1953,""]
 );
 
+/* ===== Actualidad (datos verificados en la web, diciembre 2026) ===== */
+Object.assign(CAT, { hoy: ['Actualidad', '#d4443b'] });
+MQ.push(
+["hoy","¿Qué selección ganó el Mundial 2026?","España","Argentina","Francia","Brasil"],
+["hoy","¿Contra qué selección jugó España la final del Mundial 2026?","Argentina","Francia","Inglaterra","Brasil"],
+["hoy","¿Quién marcó el gol de la final del Mundial 2026?","Ferran Torres","Lamine Yamal","Nico Williams","Mikel Oyarzabal"],
+["hoy","¿En qué estadio se jugó la final del Mundial 2026?","MetLife Stadium (Nueva Jersey)","Estadio Azteca","SoFi Stadium","AT&T Stadium"],
+["hoy","¿Quién ganó las elecciones presidenciales del Perú en 2026?","Keiko Fujimori","Roberto Sánchez","Martín Vizcarra","Pedro Castillo"],
+["hoy","¿A quién venció Keiko Fujimori en la segunda vuelta de 2026?","Roberto Sánchez","Pedro Castillo","Ollanta Humala","Pedro Pablo Kuczynski"],
+["hoy","¿Qué nombre eligió el papa elegido en mayo de 2025?","León XIV","Francisco II","Juan XXIV","Pío XIII"],
+["hoy","¿De qué diócesis peruana fue obispo el papa León XIV?","Chiclayo","Arequipa","Trujillo","Piura"],
+["hoy","Además de la estadounidense, ¿qué nacionalidad tiene el papa León XIV?","Peruana","Mexicana","Argentina","Colombiana"],
+["hoy","¿Quién ganó el Balón de Oro 2025?","Ousmane Dembélé","Lamine Yamal","Kylian Mbappé","Vitinha"],
+["hoy","¿Qué club ganó la Champions League en 2025 y en 2026?","Paris Saint-Germain","Arsenal","Real Madrid","Inter de Milán"],
+["hoy","¿Contra qué club ganó el PSG la final de la Champions 2026?","Arsenal","Inter de Milán","Real Madrid","Bayern Múnich"],
+["hoy","¿En qué ciudad se jugó la final de la Champions League 2026?","Budapest","Múnich","Londres","Madrid"],
+["hoy","¿Qué club peruano fue campeón de la Liga 1 en 2023, 2024 y 2025?","Universitario","Alianza Lima","Sporting Cristal","Melgar"],
+["hoy","¿Qué club ganó la Copa Libertadores 2025?","Flamengo","Palmeiras","River Plate","Botafogo"],
+["hoy","¿En qué ciudad se jugó la final de la Copa Libertadores 2025?","Lima","Buenos Aires","Montevideo","Río de Janeiro"],
+["hoy","¿Quién fue campeón mundial de Fórmula 1 en 2025?","Lando Norris","Max Verstappen","Oscar Piastri","Lewis Hamilton"],
+["hoy","¿Qué película ganó el Óscar a mejor película en 2026?","Una batalla tras otra","Los pecadores","Hamnet","Frankenstein"],
+["hoy","¿Qué película ganó el Óscar a mejor película animada en 2026?","Las guerreras K-Pop","Elio","Zootopia 2","Arco"],
+["hoy","¿Quién ganó el Óscar a mejor actor en 2026?","Michael B. Jordan","Leonardo DiCaprio","Timothée Chalamet","Ethan Hawke"],
+["hoy","¿Quién ganó el Óscar a mejor actriz en 2026?","Jessie Buckley","Emma Stone","Zendaya","Margot Robbie"],
+["hoy","¿Quién dirigió «Una batalla tras otra»?","Paul Thomas Anderson","Ryan Coogler","Guillermo del Toro","Christopher Nolan"],
+["hoy","¿Quién ganó el Premio Nobel de la Paz 2025?","María Corina Machado","Donald Trump","Volodímir Zelenski","Greta Thunberg"],
+["hoy","¿De qué país es László Krasznahorkai, Nobel de Literatura 2025?","Hungría","Polonia","Rumania","Austria"],
+["hoy","¿Qué jugador del Mundial 2026 levantó la copa como capitán de España?","Rodri","Sergio Ramos","Lamine Yamal","Dani Carvajal"]
+);
+NQ.push(
+["hoy","¿Cuántas selecciones jugaron el Mundial 2026?",48,"selecciones"],
+["hoy","¿Cuántos Mundiales tiene España después de 2026?",2,""],
+["hoy","¿En cuál de sus candidaturas presidenciales ganó Keiko Fujimori (1.ª, 2.ª…)?",4,"ª"],
+["hoy","¿En qué año falleció el papa Francisco?",2025,""],
+["hoy","¿Qué número de papa es León XIV en la historia de la Iglesia?",267,""],
+["hoy","¿Cuántos títulos de Copa Libertadores tiene Flamengo tras 2025?",4,""],
+["hoy","¿En qué minuto se marcó el gol de la final del Mundial 2026?",106,"'"],
+["hoy","¿Cuántos Óscar ganó «Una batalla tras otra» en 2026?",6,""]
+);
+
 const CATS = Object.keys(CAT);
+const GROUPS = [['Actualidad', ['hoy']], ['Perú', ['per', 'ley']], ['Historia y sociedad', ['his', 'pre', 'rel']], ['Mundo', ['geo', 'com']],
+  ['Ciencia y tecnología', ['cie', 'inv', 'tec', 'pro', 'mat']], ['Arte y letras', ['art', 'cue']], ['Cine, TV y música', ['ent', 'act', 'mus', 'can']],
+  ['Anime y videojuegos', ['ani', 'pan']], ['Deportes', ['dep', 'oli']]];
 
 /* ===== Preguntas generadas (se arman igual en todos los celulares a partir de una semilla) ===== */
 const CTRY = [["AFG","Afganistán","Kabul",652230,"Asia","Southern Asia","IRN PAK TKM UZB TJK CHN"],["AGO","Angola","Luanda",1246700,"África","Middle Africa","COG COD ZMB NAM"],["ALB","Albania","Tirana",28748,"Europa","Southeast Europe","MNE GRC MKD"],["AND","Andorra","Andorra la Vieja",468,"Europa","Southern Europe","FRA ESP"],["ARE","Emiratos Árabes Unidos","Abu Dabi",83600,"Asia","Western Asia","OMN SAU"],["ARG","Argentina","Buenos Aires",2780400,"América","South America","BOL BRA CHL PRY URY"],["ARM","Armenia","Ereván",29743,"Asia","Western Asia","AZE GEO IRN TUR"],["ATG","Antigua y Barbuda","",442,"América","Caribbean",""],["AUS","Australia","Canberra",7692024,"Oceanía","Australia and New Zealand",""],["AUT","Austria","Viena",83871,"Europa","Central Europe","CZE DEU HUN ITA LIE SVK SVN CHE"],["AZE","Azerbaiyán","Bakú",86600,"Asia","Western Asia","ARM GEO IRN RUS TUR"],["BDI","Burundi","",27834,"África","Eastern Africa","COD RWA TZA"],["BEL","Bélgica","Bruselas",30528,"Europa","Western Europe","FRA DEU LUX NLD"],["BEN","Benín","",112622,"África","Western Africa","BFA NER NGA TGO"],["BFA","Burkina Faso","Uagadugú",272967,"África","Western Africa","BEN CIV GHA MLI NER TGO"],["BGD","Bangladés","Daca",147570,"Asia","Southern Asia","MMR IND"],["BGR","Bulgaria","Sofía",110879,"Europa","Southeast Europe","GRC MKD ROU SRB TUR"],["BHR","Baréin","Manama",765,"Asia","Western Asia",""],["BHS","Bahamas","Nasáu",13943,"América","Caribbean",""],["BIH","Bosnia y Herzegovina","Sarajevo",51209,"Europa","Southeast Europe","HRV MNE SRB"],["BLR","Bielorrusia","Minsk",207600,"Europa","Eastern Europe","LVA LTU POL RUS UKR"],["BLZ","Belice","Belmopán",22966,"América","Central America","GTM MEX"],["BOL","Bolivia","",1098581,"América","South America","ARG BRA CHL PRY PER"],["BRA","Brasil","Brasilia",8515767,"América","South America","ARG BOL COL GUY PRY PER SUR URY VEN"],["BRB","Barbados","Bridgetown",430,"América","Caribbean",""],["BRN","Brunei","Bandar Seri Begawan",5765,"Asia","South-Eastern Asia","MYS"],["BTN","Bután","Timbu",38394,"Asia","Southern Asia","CHN IND"],["BWA","Botsuana","Gaborone",582000,"África","Southern Africa","NAM ZAF ZMB ZWE"],["CAF","República Centroafricana","Bangui",622984,"África","Middle Africa","CMR TCD COD COG SSD SDN"],["CAN","Canadá","Ottawa",9984670,"América","North America","USA"],["CHE","Suiza","Berna",41284,"Europa","Western Europe","AUT FRA ITA LIE DEU"],["CHL","Chile","Santiago",756102,"América","South America","ARG BOL PER"],["CHN","China","Pekín",9706961,"Asia","Eastern Asia","AFG BTN MMR IND KAZ NPL PRK KGZ LAO MNG PAK RUS TJK VNM"],["CIV","Costa de Marfil","",322463,"África","Western Africa","BFA GHA GIN LBR MLI"],["CMR","Camerún","Yaundé",475442,"África","Middle Africa","CAF TCD COG GNQ GAB NGA"],["COD","República Democrática del Congo","Kinsasa",2344858,"África","Middle Africa","AGO BDI CAF COG RWA SSD TZA UGA ZMB"],["COG","República del Congo","Brazzaville",342000,"África","Middle Africa","AGO CMR CAF COD GAB"],["COL","Colombia","Bogotá",1141748,"América","South America","BRA ECU PAN PER VEN"],["COM","Comoras","",1862,"África","Eastern Africa",""],["CPV","Cabo Verde","Praia",4033,"África","Western Africa",""],["CRI","Costa Rica","San José",51100,"América","Central America","NIC PAN"],["CUB","Cuba","La Habana",109884,"América","Caribbean",""],["CYP","Chipre","Nicosia",9251,"Europa","Southern Europe",""],["CZE","Chequia","Praga",78865,"Europa","Central Europe","AUT DEU POL SVK"],["DEU","Alemania","Berlín",357114,"Europa","Western Europe","AUT BEL CZE DNK FRA LUX NLD POL CHE"],["DJI","Yibuti","Yibuti",23200,"África","Eastern Africa","ERI ETH SOM"],["DMA","Dominica","Roseau",751,"América","Caribbean",""],["DNK","Dinamarca","Copenhague",43094,"Europa","Northern Europe","DEU"],["DOM","República Dominicana","Santo Domingo",48671,"América","Caribbean","HTI"],["DZA","Argelia","Argel",2381741,"África","Northern Africa","TUN LBY NER MRT MLI MAR"],["ECU","Ecuador","Quito",276841,"América","South America","COL PER"],["EGY","Egipto","El Cairo",1002450,"África","Northern Africa","ISR LBY SDN"],["ERI","Eritrea","Asmara",117600,"África","Eastern Africa","DJI ETH SDN"],["ESP","España","Madrid",505992,"Europa","Southern Europe","AND FRA PRT MAR"],["EST","Estonia","Tallin",45227,"Europa","Northern Europe","LVA RUS"],["ETH","Etiopía","Adís Abeba",1104300,"África","Eastern Africa","DJI ERI KEN SOM SSD SDN"],["FIN","Finlandia","Helsinki",338424,"Europa","Northern Europe","NOR SWE RUS"],["FJI","Fiyi","Suva",18272,"Oceanía","Melanesia",""],["FRA","Francia","París",551695,"Europa","Western Europe","AND BEL DEU ITA LUX MCO ESP CHE"],["FSM","Micronesia","",702,"Oceanía","Micronesia",""],["GAB","Gabón","Libreville",267668,"África","Middle Africa","CMR COG GNQ"],["GBR","Reino Unido","Londres",242900,"Europa","Northern Europe","IRL"],["GEO","Georgia","Tiflis",69700,"Asia","Western Asia","ARM AZE RUS TUR"],["GHA","Ghana","Acra",238533,"África","Western Africa","BFA CIV TGO"],["GIN","Guinea","Conakri",245857,"África","Western Africa","CIV GNB LBR MLI SEN SLE"],["GMB","Gambia","Banjul",10689,"África","Western Africa","SEN"],["GNB","Guinea-Bisáu","Bisáu",36125,"África","Western Africa","GIN SEN"],["GNQ","Guinea Ecuatorial","Malabo",28051,"África","Middle Africa","CMR GAB"],["GRC","Grecia","Atenas",131990,"Europa","Southern Europe","ALB BGR TUR MKD"],["GRD","Granada","Saint George",344,"América","Caribbean",""],["GTM","Guatemala","Ciudad de Guatemala",108889,"América","Central America","BLZ SLV HND MEX"],["GUY","Guyana","Georgetown",214969,"América","South America","BRA SUR VEN"],["HND","Honduras","Tegucigalpa",112492,"América","Central America","GTM SLV NIC"],["HRV","Croacia","Zagreb",56594,"Europa","Southeast Europe","BIH HUN MNE SRB SVN"],["HTI","Haití","Puerto Príncipe",27750,"América","Caribbean","DOM"],["HUN","Hungría","Budapest",93028,"Europa","Central Europe","AUT HRV ROU SRB SVK SVN UKR"],["IDN","Indonesia","Yakarta",1904569,"Asia","South-Eastern Asia","TLS MYS PNG"],["IND","India","Nueva Delhi",3287590,"Asia","Southern Asia","BGD BTN MMR CHN NPL PAK"],["IRL","Irlanda","Dublín",70273,"Europa","Northern Europe","GBR"],["IRN","Irán","Teherán",1648195,"Asia","Southern Asia","AFG ARM AZE IRQ PAK TUR TKM"],["IRQ","Irak","Bagdad",438317,"Asia","Western Asia","IRN JOR KWT SAU SYR TUR"],["ISL","Islandia","Reikiavik",103000,"Europa","Northern Europe",""],["ISR","Israel","",20770,"Asia","Western Asia","EGY JOR LBN SYR"],["ITA","Italia","Roma",301336,"Europa","Southern Europe","AUT FRA SMR SVN CHE VAT"],["JAM","Jamaica","Kingston",10991,"América","Caribbean",""],["JOR","Jordania","Amán",89342,"Asia","Western Asia","IRQ ISR SAU SYR"],["JPN","Japón","Tokio",377930,"Asia","Eastern Asia",""],["KAZ","Kazajistán","Astaná",2724900,"Asia","Central Asia","CHN KGZ RUS TKM UZB"],["KEN","Kenia","Nairobi",580367,"África","Eastern Africa","ETH SOM SSD TZA UGA"],["KGZ","Kirguistán","Biskek",199951,"Asia","Central Asia","CHN KAZ TJK UZB"],["KHM","Camboya","Nom Pen",181035,"Asia","South-Eastern Asia","LAO THA VNM"],["KIR","Kiribati","",811,"Oceanía","Micronesia",""],["KNA","San Cristóbal y Nieves","",261,"América","Caribbean",""],["KOR","Corea del Sur","Seúl",100210,"Asia","Eastern Asia","PRK"],["KWT","Kuwait","Ciudad de Kuwait",17818,"Asia","Western Asia","IRQ SAU"],["LAO","Laos","Vientián",236800,"Asia","South-Eastern Asia","MMR KHM CHN THA VNM"],["LBN","Líbano","Beirut",10452,"Asia","Western Asia","ISR SYR"],["LBR","Liberia","Monrovia",111369,"África","Western Africa","GIN CIV SLE"],["LBY","Libia","Trípoli",1759540,"África","Northern Africa","DZA TCD EGY NER SDN TUN"],["LCA","Santa Lucía","",616,"América","Caribbean",""],["LIE","Liechtenstein","Vaduz",160,"Europa","Western Europe","AUT CHE"],["LKA","Sri Lanka","",65610,"Asia","Southern Asia","IND"],["LSO","Lesoto","Maseru",30355,"África","Southern Africa","ZAF"],["LTU","Lituania","Vilna",65300,"Europa","Northern Europe","BLR LVA POL RUS"],["LUX","Luxemburgo","Luxemburgo",2586,"Europa","Western Europe","BEL FRA DEU"],["LVA","Letonia","Riga",64559,"Europa","Northern Europe","BLR EST LTU RUS"],["MAR","Marruecos","Rabat",446550,"África","Northern Africa","DZA ESP"],["MCO","Mónaco","Mónaco",2,"Europa","Western Europe","FRA"],["MDA","Moldavia","Chisináu",33846,"Europa","Eastern Europe","ROU UKR"],["MDG","Madagascar","Antananarivo",587041,"África","Eastern Africa",""],["MDV","Maldivas","Malé",300,"Asia","Southern Asia",""],["MEX","México","Ciudad de México",1964375,"América","North America","BLZ GTM USA"],["MHL","Islas Marshall","",181,"Oceanía","Micronesia",""],["MKD","Macedonia del Norte","Skopie",25713,"Europa","Southeast Europe","ALB BGR GRC SRB"],["MLI","Mali","Bamako",1240192,"África","Western Africa","DZA BFA GIN CIV MRT NER SEN"],["MLT","Malta","La Valeta",316,"Europa","Southern Europe",""],["MMR","Myanmar","Naipyidó",676578,"Asia","South-Eastern Asia","BGD CHN IND LAO THA"],["MNE","Montenegro","Podgorica",13812,"Europa","Southeast Europe","ALB BIH HRV SRB"],["MNG","Mongolia","Ulán Bator",1564110,"Asia","Eastern Asia","CHN RUS"],["MOZ","Mozambique","Maputo",801590,"África","Eastern Africa","MWI ZAF SWZ TZA ZMB ZWE"],["MRT","Mauritania","Nuakchot",1030700,"África","Western Africa","DZA MLI SEN"],["MUS","Mauricio","Port Louis",2040,"África","Eastern Africa",""],["MWI","Malawi","Lilongüe",118484,"África","Eastern Africa","MOZ TZA ZMB"],["MYS","Malasia","Kuala Lumpur",330803,"Asia","South-Eastern Asia","BRN IDN THA"],["NAM","Namibia","Windhoek",825615,"África","Southern Africa","AGO BWA ZAF ZMB"],["NER","Níger","Niamey",1267000,"África","Western Africa","DZA BEN BFA TCD LBY MLI NGA"],["NGA","Nigeria","Abuya",923768,"África","Western Africa","BEN CMR TCD NER"],["NIC","Nicaragua","Managua",130373,"América","Central America","CRI HND"],["NLD","Países Bajos","Ámsterdam",41850,"Europa","Western Europe","BEL DEU"],["NOR","Noruega","Oslo",323802,"Europa","Northern Europe","FIN SWE RUS"],["NPL","Nepal","Katmandú",147181,"Asia","Southern Asia","CHN IND"],["NRU","Nauru","",21,"Oceanía","Micronesia",""],["NZL","Nueva Zelanda","Wellington",270467,"Oceanía","Australia and New Zealand",""],["OMN","Omán","Mascate",309500,"Asia","Western Asia","SAU ARE YEM"],["PAK","Pakistán","Islamabad",881912,"Asia","Southern Asia","AFG CHN IND IRN"],["PAN","Panamá","Ciudad de Panamá",75417,"América","Central America","COL CRI"],["PER","Perú","Lima",1285216,"América","South America","BOL BRA CHL COL ECU"],["PHL","Filipinas","Manila",342353,"Asia","South-Eastern Asia",""],["PLW","Palau","",459,"Oceanía","Micronesia",""],["PNG","Papúa Nueva Guinea","Port Moresby",462840,"Oceanía","Melanesia","IDN"],["POL","Polonia","Varsovia",312679,"Europa","Central Europe","BLR CZE DEU LTU RUS SVK UKR"],["PRK","Corea del Norte","Pionyang",120538,"Asia","Eastern Asia","CHN KOR RUS"],["PRT","Portugal","Lisboa",92090,"Europa","Southern Europe","ESP"],["PRY","Paraguay","Asunción",406752,"América","South America","ARG BOL BRA"],["QAT","Catar","Doha",11586,"Asia","Western Asia","SAU"],["ROU","Rumania","Bucarest",238391,"Europa","Southeast Europe","BGR HUN MDA SRB UKR"],["RUS","Rusia","Moscú",17098242,"Europa","Eastern Europe","AZE BLR CHN EST FIN GEO KAZ PRK LVA LTU MNG NOR POL UKR"],["RWA","Ruanda","Kigali",26338,"África","Eastern Africa","BDI COD TZA UGA"],["SAU","Arabia Saudí","Riad",2149690,"Asia","Western Asia","IRQ JOR KWT OMN QAT ARE YEM"],["SDN","Sudán","Jartum",1886068,"África","Northern Africa","CAF TCD EGY ERI ETH LBY SSD"],["SEN","Senegal","Dakar",196722,"África","Western Africa","GMB GIN GNB MLI MRT"],["SGP","Singapur","Singapur",710,"Asia","South-Eastern Asia",""],["SLB","Islas Salomón","",28896,"Oceanía","Melanesia",""],["SLE","Sierra Leona","Freetown",71740,"África","Western Africa","GIN LBR"],["SLV","El Salvador","San Salvador",21041,"América","Central America","GTM HND"],["SMR","San Marino","San Marino",61,"Europa","Southern Europe","ITA"],["SOM","Somalia","Mogadiscio",637657,"África","Eastern Africa","DJI ETH KEN"],["SRB","Serbia","Belgrado",88361,"Europa","Southeast Europe","BIH BGR HRV HUN MKD MNE ROU"],["SSD","Sudán del Sur","Yuba",619745,"África","Middle Africa","CAF COD ETH KEN SDN UGA"],["STP","Santo Tomé y Príncipe","",964,"África","Middle Africa",""],["SUR","Surinam","Paramaribo",163820,"América","South America","BRA GUY"],["SVK","Eslovaquia","Bratislava",49037,"Europa","Central Europe","AUT CZE HUN POL UKR"],["SVN","Eslovenia","Liubliana",20273,"Europa","Central Europe","AUT HRV ITA HUN"],["SWE","Suecia","Estocolmo",450295,"Europa","Northern Europe","FIN NOR"],["SWZ","Esuatini","",17364,"África","Southern Africa","MOZ ZAF"],["SYC","Seychelles","",452,"África","Eastern Africa",""],["SYR","Siria","Damasco",185180,"Asia","Western Asia","IRQ ISR JOR LBN TUR"],["TCD","Chad","Yamena",1284000,"África","Middle Africa","CMR CAF LBY NER NGA SDN"],["TGO","Togo","Lomé",56785,"África","Western Africa","BEN BFA GHA"],["THA","Tailandia","Bangkok",513120,"Asia","South-Eastern Asia","MMR KHM LAO MYS"],["TJK","Tayikistán","Dusambé",143100,"Asia","Central Asia","AFG CHN KGZ UZB"],["TKM","Turkmenistán","Asjabad",488100,"Asia","Central Asia","AFG IRN KAZ UZB"],["TLS","Timor Oriental","Dili",14874,"Asia","South-Eastern Asia","IDN"],["TON","Tonga","Nukualofa",747,"Oceanía","Polynesia",""],["TTO","Trinidad y Tobago","Puerto España",5130,"América","Caribbean",""],["TUN","Túnez","Túnez",163610,"África","Northern Africa","DZA LBY"],["TUR","Turquía","Ankara",783562,"Asia","Western Asia","ARM AZE BGR GEO GRC IRN IRQ SYR"],["TUV","Tuvalu","",26,"Oceanía","Polynesia",""],["TZA","Tanzania","",945087,"África","Eastern Africa","BDI COD KEN MWI MOZ RWA UGA ZMB"],["UGA","Uganda","Kampala",241550,"África","Eastern Africa","COD KEN RWA SSD TZA"],["UKR","Ucrania","Kiev",603500,"Europa","Eastern Europe","BLR HUN MDA POL ROU RUS SVK"],["URY","Uruguay","Montevideo",181034,"América","South America","ARG BRA"],["USA","Estados Unidos","Washington D. C.",9372610,"América","North America","CAN MEX"],["UZB","Uzbekistán","Taskent",447400,"Asia","Central Asia","AFG KAZ KGZ TJK TKM"],["VAT","Ciudad del Vaticano","",0,"Europa","Southern Europe","ITA"],["VCT","San Vicente y Granadinas","",389,"América","Caribbean",""],["VEN","Venezuela","Caracas",916445,"América","South America","BRA COL GUY"],["VNM","Vietnam","Hanói",331212,"Asia","South-Eastern Asia","KHM CHN LAO"],["VUT","Vanuatu","Port Vila",12189,"Oceanía","Melanesia",""],["WSM","Samoa","Apia",2842,"Oceanía","Polynesia",""],["YEM","Yemen","Saná",527968,"Asia","Western Asia","OMN SAU"],["ZAF","Sudáfrica","",1221037,"África","Southern Africa","BWA LSO MOZ NAM SWZ ZWE"],["ZMB","Zambia","Lusaka",752612,"África","Eastern Africa","AGO BWA COD MWI MOZ NAM TZA ZWE"],["ZWE","Zimbabue","Harare",390757,"África","Eastern Africa","BWA MOZ ZAF ZMB"]];   // [código, país, capital, km², continente, subregión, vecinos]
@@ -1847,10 +1904,9 @@ function renderLobby() {
   $('lCfg').classList.toggle('hide', !host);
   $('btnStart').classList.toggle('hide', !host);
   const cats = cfgCats(c);
-  $('btnStart').disabled = ids.length < 2 || !cats.length;
+  $('btnStart').disabled = ids.length < 2;
   $('lWait').textContent = host ? (ids.length < 2 ? 'Necesitas al menos 2 jugadores (puedes agregar bots).' : '') : `Esperando a que ${N(R.host)} empiece…`;
-  $('cfgCats').innerHTML = CATS.map(k => `<button class="cbtn ${cats.includes(k) ? 'on' : ''}" style="--cc:${CAT[k][1]}" ${host ? `onclick="toggleCat('${k}')"` : 'disabled'}>${CAT[k][0]}</button>`).join('');
-  $('btnAllCats').classList.toggle('hide', !host); $('btnAllCats').textContent = cats.length === CATS.length ? 'Solo uno' : 'Todos';
+  if (!$('cfgCats').innerHTML) $('cfgCats').innerHTML = GROUPS.map(([n, ks]) => `<div class="gr"><b>${n}</b><div class="cats">${ks.map(k => `<span class="cbtn on" style="--cc:${CAT[k][1]}">${CAT[k][0]}</span>`).join('')}</div></div>`).join('');
   const am = autoMap(ids.length);
   $('cfgMap').innerHTML = [['auto', 'Auto', MAPS[am].T.length], ['s', 'Normal', MAPS.s.T.length], ['m', 'Grande', MAPS.m.T.length], ['l', 'Enorme', MAPS.l.T.length]]
     .map(([k, n, t]) => `<button class="${c.map === k ? 'on' : ''}" onclick="setCfg('map','${k}')">${n}<small>${t} terr.</small></button>`).join('');
@@ -1858,7 +1914,7 @@ function renderLobby() {
   $('cfgRounds').innerHTML = [4, 5, 6, 7].map(n => `<button class="${c.rounds === n ? 'on' : ''}" onclick="setCfg('rounds',${n})">${n}</button>`).join('');
   $('cfgTime').innerHTML = [10, 15, 20, 25].map(n => `<button class="${c.time === n ? 'on' : ''}" onclick="setCfg('time',${n})">${n}s</button>`).join('');
   const ml = c.map === 'auto' ? am : c.map;
-  $('lCfgTxt').innerHTML = `Mapa <b>${MAPN[ml]}</b> (${MAPS[ml].T.length} territorios) · ${c.wild} comodín${c.wild === 1 ? '' : 'es'} · ${c.rounds} rondas · ${c.time}s` + (cats.length ? '' : '<br><b style="color:#e2574c">Elige al menos un tema.</b>');
+  $('lCfgTxt').innerHTML = `Mapa <b>${MAPN[ml]}</b> (${MAPS[ml].T.length} territorios) · ${c.wild} comodín${c.wild === 1 ? '' : 'es'} · ${c.rounds} rondas · ${c.time}s · ${CATS.length} temas`;
 }
 function setCfg(k, v) { if (!isHost()) return; RREF().child('cfg/' + k).set(v); localStorage.setItem('tv_cfg', JSON.stringify(Object.assign(cfg(), { [k]: v }))) }
 function allCats() { if (!isHost()) return; const all = cfgCats(cfg()).length === CATS.length; setCfg('cats', all ? 'geo' : CATS.join(',')) }
@@ -1887,7 +1943,7 @@ function pickOpts(g, p) { const free = freeT(g); const adj = free.filter(id => T
 function targets(g, p) { const mine = new Set(ownedBy(g, p)); return T.filter(t => { const o = owner(g, t.id); return o && o !== p && !(g.dead && g.dead[o]) && t.a.some(n => mine.has(n)) }).map(t => t.id) }
 function score(g, p) { return ownedBy(g, p).reduce((s, t) => s + ((g.val || {})[t] || 200), 0) }
 function qDur(k) { return cfg().time * 1000 + (k === 'n' ? 5000 : 0) }
-const gCats = g => { const c = (g.cats || '').split(',').filter(k => CAT[k]); return c.length ? c : CATS };
+const gCats = g => CATS;   // todos los temas siempre activos
 
 function dist(a) { const d = { [a]: 0 }, q = [a]; while (q.length) { const x = q.shift(); TI[x].a.forEach(n => { if (d[n] == null) { d[n] = d[x] + 1; q.push(n) } }) } return d }
 function placeCaps(ps) { const caps = []; const D = {}; T.forEach(t => D[t.id] = dist(t.id));
@@ -1899,10 +1955,10 @@ function setPath(o, path, v) { const k = path.split('/'); let x = o; for (let i 
 
 async function startGame() {
   if (!isHost()) return; const ps = seatOrder(); if (ps.length < 2) return toast('Faltan jugadores');
-  const c = cfg(); if (!cfgCats(c).length) return toast('Elige al menos un tema');
+  const c = cfg();
   const lv = c.map === 'auto' ? autoMap(ps.length) : c.map; useMap(lv);
   const t = now(), caps = placeCaps(ps);
-  const g = { seq: 1, map: lv, cats: cfgCats(c).join(','), phase: 'expand', own: {}, val: {}, cap: {}, hp: {}, wild: {}, used: {}, msg: '¡Comienza la expansión!' };
+  const g = { seq: 1, map: lv, cats: CATS.join(','), phase: 'expand', own: {}, val: {}, cap: {}, hp: {}, wild: {}, used: {}, msg: '¡Comienza la expansión!' };
   ps.forEach((p, i) => { g.own[caps[i]] = p; g.val[caps[i]] = 1000; g.cap[p] = caps[i]; g.hp[p] = 3; g.wild[p] = c.wild });
   const root = { status: 'play', startedAt: t, g };
   ps.forEach((p, i) => root['players/' + p + '/col'] = i);
@@ -2098,7 +2154,13 @@ function onTerr(id) {
   if (g.st === 'choose' && g.bt && g.bt.att === PID) { if (targets(g, PID).includes(id)) { sendReq(id); return } toast(owner(g, id) === PID ? 'Ese territorio ya es tuyo' : 'Solo puedes atacar territorios enemigos vecinos'); return }
   const o = owner(g, id); toast(`${t.n} · ${o ? N(o) : 'libre'}${o && (g.cap || {})[o] === id ? ' (capital)' : ''}`);
 }
-function setWild(c) { wildSel = wildSel === c ? null : c; panelKey = ''; renderGame() }
+function setWild(c) { wildSel = c; $('mWild').classList.remove('on'); panelKey = ''; renderGame(); if (c) toast(`Comodín: ${CAT[c][0]}. Ahora toca el territorio a atacar`) }
+function openWild() {
+  const g = R && R.g; if (!g || g.st !== 'choose' || !g.bt || g.bt.att !== PID) return;
+  $('wildBody').innerHTML = GROUPS.map(([n, ks]) => `<div class="gr"><b>${n}</b><div class="cats">${ks.map(k => `<button class="cbtn on ${wildSel === k ? 'pick' : ''}" style="--cc:${CAT[k][1]}" onclick="setWild('${k}')">${CAT[k][0]}</button>`).join('')}</div></div>`).join('');
+  clearTimeout(banT); $('banner').classList.remove('on');
+  $('mWild').classList.add('on');
+}
 function answerMC(k) {
   const g = R.g, q = g.q; if (g.st !== 'q' || !arr(q.who).includes(PID)) return;
   if ((g.ans || {})[PID] && g.ans[PID].q === q.t0) return;
@@ -2254,7 +2316,8 @@ function renderPanel() {
   let h = '';
   const ord = arr((g.pk || {}).ord);
   if (g.st === 'pick' && ord.length) h += `<span class="ord">Orden: ${ord.slice(g.pk.i).map(p => `<b style="color:${PC(p)}">${esc(N(p))}</b>`).join(' → ')} · libres ${freeT(g).length}</span>`;
-  if (me && wl > 0) h += `<span class="wl">🃏 Comodín ×${wl}:</span>` + gCats(g).map(k => `<button class="cbtn ${wildSel === k ? 'on' : ''}" style="--cc:${CAT[k][1]}" onclick="setWild('${k}')">${CAT[k][0]}</button>`).join('');
+  if (me && wl > 0) h += wildSel ? `<button class="cbtn on" style="--cc:${CAT[wildSel][1]}" onclick="openWild()">🃏 ${CAT[wildSel][0]}</button><button class="cbtn" style="--cc:#666" onclick="setWild(null)">✕</button>`
+      : `<button class="cbtn wbtn" style="--cc:#c49a52" onclick="openWild()">🃏 Usar comodín (×${wl})</button>`;
   pan.innerHTML = h;
   $('tlog').innerHTML = logs.slice(0, 4).map(m => `<div>${esc(m)}</div>`).join('');
 }
