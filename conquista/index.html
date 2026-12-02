@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<script src="../club-theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1820">
+<title>Conquista · Club Campestre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Barlow:wght@500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/firebase@9.23.0/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@9.23.0/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@9.23.0/firebase-auth-compat.js"></script>
+<script src="../club-xp.js"></script>
+<script src="../club-avatar.js"></script>
+<script src="../club-name.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{background:var(--sea);color:var(--text);font-family:var(--body);font-size:15px;overflow-x:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit}
+.screen{display:none;min-height:100dvh}.screen.on{display:block}
+.wrap{width:min(560px,100%);margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 32px}
+.stack>*+*{margin-top:14px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,40px);opacity:0;pointer-events:none;z-index:50;max-width:92vw;padding:10px 16px;border-radius:6px;background:#f1e6c8;color:#1d1608;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5);transition:transform .3s,opacity .3s}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.hide{display:none!important}
+</style>
+<style data-cc-design="v2">
+/* ===== Identidad Conquista · carta náutica de exploradores: océano de tinta, tierra de pergamino, latón y lacre ===== */
+:root{
+  --sea:#0c1820; --sea2:#11232e; --sea3:#173040; --grid:#2b4a5c;
+  --parch:#e9dcb8; --parch2:#d8c79c; --ink:#2a2112; --brass:#c49a52; --brass2:#8a6a32;
+  --text:#ecdfc0; --muted:#9fb0b6; --ok:#4cc38a; --bad:#e2574c;
+  --display:'IM Fell English SC',Georgia,serif; --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif; --cond:'Barlow Condensed','Barlow',sans-serif;
+}
+body{background-color:var(--sea);background-image:
+  radial-gradient(ellipse at 50% -20%,rgba(196,154,82,.14),transparent 60%),
+  linear-gradient(rgba(43,74,92,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(43,74,92,.22) 1px,transparent 1px);
+  background-size:auto,48px 48px,48px 48px}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.02em}
+.club{display:inline-block;color:var(--brass);font-weight:700;text-decoration:none;font-size:14px}
+.hero{text-align:center;padding:18px 0 6px}
+.hero h1{font-size:clamp(44px,13vw,64px);line-height:.95;color:var(--parch);text-shadow:0 3px 0 #000,0 0 24px rgba(196,154,82,.25)}
+.hero .tag{color:var(--muted);margin-top:8px}
+.rose{width:92px;height:92px;margin:0 auto 6px;display:block;color:var(--brass)}
+.box{background:linear-gradient(180deg,var(--sea2),#0e1d26);border:1px solid var(--brass2);border-radius:4px;padding:16px;box-shadow:0 0 0 3px rgba(12,24,32,.9),0 0 0 4px rgba(196,154,82,.35),0 10px 24px rgba(0,0,0,.4)}
+.box h3{font-size:20px;color:var(--parch);margin-bottom:10px}
+.lbl{display:block;font-family:var(--cond);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin-bottom:6px}
+.inp{width:100%;padding:12px 14px;border-radius:3px;border:1px solid var(--brass2);background:#081218;color:var(--parch);font-size:17px;font-weight:700;outline:none}
+.inp:focus{border-color:var(--brass)}
+.code{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-family:var(--cond);font-size:22px}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 16px;border-radius:3px;font-weight:800;font-size:16px;letter-spacing:.03em;transition:transform .08s,filter .15s}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.b-pri{background:linear-gradient(180deg,#d9b067,#b5873e);color:#24180a;box-shadow:0 3px 0 #6e5023,inset 0 1px 0 rgba(255,255,255,.35)}
+.b-sec{background:transparent;color:var(--parch);border:1px solid var(--brass2)}
+.b-red{background:#7d2a23;color:#f8e8d0;box-shadow:0 3px 0 #3d120e}
+.btn-sm{width:auto;padding:8px 12px;font-size:14px}
+.seg{display:flex;border:1px solid var(--brass2);border-radius:3px;overflow:hidden}
+.seg button{flex:1;padding:9px 4px;font-weight:700;color:var(--muted);font-family:var(--cond);font-size:16px}
+.seg button.on{background:var(--brass);color:#1d1406}
+.rules{color:var(--muted);font-size:14px;line-height:1.45}.rules b{color:var(--parch)}
+.rules li{margin-left:18px;margin-top:4px}
+
+/* lobby */
+.lcode{font-family:var(--cond);font-size:44px;letter-spacing:.25em;text-align:center;color:var(--parch);line-height:1}
+.plist{display:grid;gap:8px}
+.pl{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:3px;background:#0a161d;border-left:5px solid var(--pc,#666)}
+.pl .nm{flex:1;font-weight:700}.pl .tg{font-family:var(--cond);font-size:13px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:var(--pc,#456);color:#fff;flex:0 0 auto;overflow:hidden;box-shadow:0 0 0 2px var(--pc,#456)}
+.xbtn{width:30px;height:30px;border-radius:50%;color:var(--muted);font-size:18px}
+
+/* juego */
+#game.on{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+.gtop{display:flex;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 6px) 6px 6px;align-items:stretch}
+.chip{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:3px;background:#0a161d;border-bottom:3px solid var(--pc);position:relative;transition:background .2s}
+.chip.turn{background:#1b3242;box-shadow:0 0 0 1px var(--pc)}
+.chip.dead{opacity:.35;filter:grayscale(1)}
+.chip .av{width:26px;height:26px;font-size:12px}
+.chip .ci{min-width:0;line-height:1.05}
+.chip .cn{font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .cs{font-family:var(--cond);font-size:16px;color:var(--parch)}
+.chip .hp{display:flex;gap:2px;margin-top:2px}.chip .hp i{width:6px;height:6px;border-radius:1px;background:var(--pc);display:block}.chip .hp i.off{background:#33444d}
+.menuBtn{flex:0 0 36px;border-radius:3px;background:#0a161d;color:var(--brass);font-size:20px}
+.gbody{flex:1;min-height:0;display:flex;flex-direction:column}
+.mapWrap{position:relative;flex:0 0 auto;background:#0a1820;border-top:1px solid var(--brass2);border-bottom:1px solid var(--brass2)}
+#map{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.zoomBtns{position:absolute;right:6px;bottom:6px;display:flex;flex-direction:column;gap:4px}
+.zoomBtns button{width:30px;height:30px;border-radius:3px;background:rgba(10,22,29,.85);border:1px solid var(--brass2);color:var(--brass);font-weight:800;font-size:17px}
+.ter{fill:var(--parch2);stroke:#5c4a2a;stroke-width:.7;stroke-linejoin:round;transition:fill .5s}
+.ter.own{stroke:#14100a;stroke-width:.8}
+.ter.can{animation:canP 1.1s ease-in-out infinite;cursor:pointer;stroke:#fff;stroke-width:1.6}
+@keyframes canP{50%{filter:brightness(1.35)}}
+.ter.atk{stroke:#fff;stroke-width:2.2;stroke-dasharray:4 3;animation:atkD .6s linear infinite}
+@keyframes atkD{to{stroke-dashoffset:-14}}
+.ter.flash{animation:fl 1s ease-out}
+@keyframes fl{0%{filter:brightness(2.2)}}
+.bd circle{fill:#1a140a;stroke:var(--parch);stroke-width:1.2}
+.bd.cap circle{stroke-width:2}
+.bd path{fill:var(--parch)}
+.bd .pip{fill:#1a140a;stroke:var(--parch);stroke-width:.8}
+.bd .pip.on{fill:#ffd45a}
+.lblT{font-family:var(--cond);font-size:9px;fill:#f4ead0;paint-order:stroke;stroke:#0c1820;stroke-width:2.5px;text-anchor:middle;pointer-events:none;opacity:0;transition:opacity .2s}
+#map.z2 .lblT{opacity:1}
+.stat{padding:8px 12px 6px;display:flex;flex-direction:column;gap:6px}
+.stxt{font-weight:700;font-size:14px;line-height:1.3;min-height:18px}
+.stxt b{color:var(--parch)}
+.tbar{height:5px;background:#0a161d;border-radius:3px;overflow:hidden}.tbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d9b067,#e2574c)}
+.panel{flex:1;min-height:0;overflow-y:auto;padding:4px 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.qcard{background:var(--parch);color:var(--ink);border-radius:3px;padding:14px;box-shadow:0 0 0 3px #0c1820,0 0 0 4px var(--brass2);position:relative}
+.qcard:before{content:"";position:absolute;inset:5px;border:1px solid rgba(90,70,30,.35);pointer-events:none}
+.qhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.cat{font-family:var(--cond);font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:2px;color:#fff;background:var(--cc,#555)}
+.qk{font-family:var(--cond);font-size:13px;color:#6b5a38;letter-spacing:.06em;text-transform:uppercase;text-align:right}
+.qt{font-weight:800;font-size:18px;line-height:1.25}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;padding:11px 12px;border-radius:3px;background:#fffaf0;border:2px solid #b9a77a;font-weight:700;font-size:16px;color:var(--ink);position:relative}
+.opt .lt{width:24px;height:24px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ink);color:var(--parch);font-family:var(--cond);font-size:14px}
+.opt.sel{border-color:#1e5a8a;background:#dcecf8}
+.opt.good{border-color:#23794f;background:#cfeedd}
+.opt.bad{border-color:#a3332a;background:#f6d6d0}
+.opt:disabled{cursor:default}
+.opt .who{margin-left:auto;display:flex;gap:3px}
+.opt .who .av{width:22px;height:22px;font-size:10px;box-shadow:0 0 0 2px var(--pc)}
+.num{margin-top:12px}
+.numD{display:flex;align-items:center;justify-content:center;min-height:52px;font-family:var(--cond);font-size:34px;letter-spacing:.04em;background:#fffaf0;border:2px solid #b9a77a;border-radius:3px}
+.numD .u{font-size:16px;color:#6b5a38;margin-left:6px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.pad button{padding:12px 0;border-radius:3px;background:#2a2112;color:var(--parch);font-family:var(--cond);font-size:22px;box-shadow:0 2px 0 #000}
+.pad button.go{background:#23794f;color:#fff}
+.pad button:active{transform:translateY(2px);box-shadow:none}
+.sent{margin-top:12px;text-align:center;font-weight:800;color:#23794f}
+.wait{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.wait .av{width:26px;height:26px;font-size:11px;opacity:.35}.wait .av.in{opacity:1}
+.rank{display:grid;gap:6px;margin-top:10px}
+.rk{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:3px;background:#fffaf0;border-left:5px solid var(--pc)}
+.rk .p{font-family:var(--cond);font-size:20px;width:20px;text-align:center}
+.rk .nm{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .v{font-family:var(--cond);font-size:18px;text-align:right;line-height:1}.rk .v small{display:block;font-size:12px;color:#6b5a38}
+.rk .pk{font-family:var(--cond);font-size:13px;background:#2a2112;color:var(--parch);padding:2px 6px;border-radius:2px}
+.ans{text-align:center;margin-top:6px}.ans small{display:block;font-family:var(--cond);color:#6b5a38;letter-spacing:.1em;text-transform:uppercase}
+.ans b{font-family:var(--cond);font-size:36px;line-height:1}
+.out{margin-top:10px;text-align:center;font-family:var(--display);font-size:22px}
+.out.att{color:#a3332a}.out.def{color:#1e5a8a}.out.tb{color:#8a6a32}
+.info{color:var(--muted);font-size:14px;line-height:1.45}
+.info b{color:var(--parch)}
+.log{margin-top:10px;font-size:13px;color:var(--muted);border-top:1px dashed var(--grid);padding-top:8px}
+.prac{font-family:var(--cond);font-size:12px;color:#6b5a38;text-align:center;margin-top:8px;letter-spacing:.06em;text-transform:uppercase}
+
+/* fin */
+.pod{display:grid;gap:8px}
+.pod .pl{padding:10px}
+.pod .pos{font-family:var(--display);font-size:26px;width:28px;text-align:center;color:var(--brass)}
+.pod .sc{font-family:var(--cond);font-size:24px;color:var(--parch)}
+.crown{font-family:var(--display);text-align:center;font-size:30px;color:var(--parch)}
+
+/* modal salir */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+.modal.on{display:flex}
+.modal .box{width:min(360px,100%)}
+
+@media (min-width:600px) and (min-aspect-ratio:4/3){
+  #map{height:100%;max-height:calc(100dvh - 60px)}
+  .mapWrap{flex:1;min-height:0;display:flex;align-items:center}
+  .gbody{flex-direction:row}
+  .mapCol{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .side{width:min(380px,46vw);flex:0 0 min(380px,46vw);display:flex;flex-direction:column;border-left:1px solid var(--brass2)}
+}
+@media (max-width:599px),(max-aspect-ratio:4/3){.mapCol,.side{display:contents}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style data-cc-design="original" media="not all">
+</style>
+</head>
+<body>
+
+<!-- INICIO -->
+<section id="home" class="screen on">
+  <div class="wrap stack">
+    <a class="club" href="https://kydium.github.io/ClubCampestre/">← Club Campestre</a>
+    <div class="hero">
+      <svg class="rose" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="36" stroke-dasharray="2 4"/>
+        <path d="M50 4 58 42 96 50 58 58 50 96 42 58 4 50 42 42Z" fill="currentColor" fill-opacity=".18"/>
+        <path d="M50 4 54 46 50 50 46 46Z" fill="currentColor"/><path d="M50 96 46 54 50 50 54 54Z" fill="currentColor" fill-opacity=".5"/>
+      </svg>
+      <h1>Conquista</h1>
+      <p class="tag">Responde, expande tu imperio y toma el mundo.</p>
+    </div>
+    <div class="box">
+      <label class="lbl" for="inName">Tu nombre</label>
+      <input id="inName" class="inp" maxlength="16" autocomplete="off">
+    </div>
+    <div class="box stack">
+      <button class="btn b-pri" onclick="createRoom()">Crear sala</button>
+      <div class="row"><input id="inCode" class="inp code" maxlength="5" placeholder="CÓDIGO" autocomplete="off"><button class="btn b-sec" style="flex:0 0 110px" onclick="joinRoom()">Unirme</button></div>
+    </div>
+    <div class="box">
+      <h3>Cómo se juega</h3>
+      <ul class="rules">
+        <li>Cada jugador empieza con una <b>capital</b> (3 vidas) en un punto del mapa.</li>
+        <li><b>Expansión:</b> todos responden una pregunta numérica. El más cercano elige 2 territorios libres, el segundo 1 (en 4 jugadores, el tercero también 1).</li>
+        <li><b>Batalla:</b> por turnos atacas un territorio vecino. Si aciertas y el defensor falla, es tuyo. Si ambos aciertan, desempate numérico.</li>
+        <li>Destruir una capital te da <b>todo</b> el imperio de ese jugador.</li>
+        <li>Territorio elegido 200 pts, conquistado 400, cada defensa +100, capital 1000. Gana quien tenga más puntos al final de las rondas.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SALA -->
+<section id="lobby" class="screen">
+  <div class="wrap stack">
+    <div class="row" style="justify-content:space-between"><button class="btn btn-sm b-sec" style="flex:0 0 auto" onclick="leave()">← Salir</button><span></span></div>
+    <div class="box" style="text-align:center">
+      <span class="lbl">Código de sala</span>
+      <div class="lcode" id="lCode">-----</div>
+      <button class="btn btn-sm b-sec" style="margin:10px auto 0" onclick="share()">Compartir</button>
+    </div>
+    <div class="box">
+      <h3>Exploradores <span id="lCount" style="font-family:var(--cond);color:var(--muted);font-size:16px"></span></h3>
+      <div class="plist" id="lPlayers"></div>
+      <button class="btn b-sec" id="btnBot" style="margin-top:10px" onclick="addBot()">+ Agregar bot</button>
+    </div>
+    <div class="box stack" id="lCfg">
+      <div><span class="lbl">Rondas de batalla</span><div class="seg" id="cfgRounds"></div></div>
+      <div><span class="lbl">Segundos por pregunta</span><div class="seg" id="cfgTime"></div></div>
+    </div>
+    <button class="btn b-pri" id="btnStart" onclick="startGame()">Empezar partida</button>
+    <p class="info" id="lWait" style="text-align:center"></p>
+  </div>
+</section>
+
+<!-- JUEGO -->
+<section id="game" class="screen">
+  <div class="gtop"><div id="gPlayers" style="display:contents"></div><button class="menuBtn" onclick="$('mLeave').classList.add('on')">☰</button></div>
+  <div class="gbody">
+    <div class="mapCol">
+      <div class="mapWrap"><svg id="map"></svg>
+        <div class="zoomBtns"><button onclick="zoomBy(1.5)">+</button><button onclick="zoomBy(1/1.5)">−</button></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="stat"><div class="stxt" id="sTxt"></div><div class="tbar"><i id="tBar"></i></div></div>
+      <div class="panel" id="panel"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FIN -->
+<section id="end" class="screen">
+  <div class="wrap stack">
+    <div class="hero"><h1 id="eTitle" style="font-size:44px">Fin</h1><p class="tag" id="eSub"></p></div>
+    <div class="pod" id="ePod"></div>
+    <button class="btn b-pri" id="btnAgain" onclick="rematch()">Revancha</button>
+    <p class="info" id="eWait" style="text-align:center"></p>
+    <button class="btn b-sec" onclick="leave()">Salir de la sala</button>
+  </div>
+</section>
+
+<div class="modal" id="mLeave" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="box stack">
+    <h3>¿Abandonar la partida?</h3>
+    <p class="info">Tu imperio seguirá en el mapa, pero no responderás preguntas (las perderás todas).</p>
+    <button class="btn b-red" onclick="$('mLeave').classList.remove('on');leave()">Abandonar</button>
+    <button class="btn b-sec" onclick="$('mLeave').classList.remove('on')">Seguir jugando</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================= DATOS ======================= */
+const MAP = {"W":1000,"H":560,"T":[{"id":"can","n":"Canadá","d":"M155.5,147.3L155.1,147.3L152,143.9L151,142.4L147.1,141L147.6,138L149.4,135.9L147,134.5L148.4,131.7L147,129.3L148.2,127.6L150.8,126L152.3,123.9L149.6,121.8L149.9,118L150.2,115.7L149.1,114.2L148.5,112.9L148.6,111.2L145.2,112.2L141.2,114.1L140.8,111.9L140.3,110.5L138.6,109.6L136.2,109.5L153.3,91.6L165,80.3L168.5,81L170.7,82.5L172.8,82.7L176.1,81.5L179.9,80.5L182.9,80.9L187.7,79.6L192.3,78.9L192.6,80.1L195,79.4L196.9,78L198.2,78.3L199.5,81L204.5,79L202.6,81.2L205.9,80.7L207.6,79.9L210.3,80L212.6,81.3L217.1,82.4L219.8,82.9L222.3,82.7L224.1,84.2L219.5,85.7L223.2,86.4L229.8,86L232.3,85.5L233.3,87.3L237.1,85.8L235.8,84.5L238.1,83.5L241.1,83.3L243.2,83L244.5,83.7L245.5,85.4L248.3,85.1L251.4,86.5L255.4,86L258.8,86.1L260,84.2L262.4,83.7L265.3,84.7L263.2,87.6L266.4,85.2L268.3,85.2L271.5,82.2L270.4,80.4L268.6,79.2L271.4,75.9L275.7,73.8L278.3,74.2L279.6,75.5L280.3,78.9L277.1,80.3L281,80.9L278.8,84L283.6,81.6L285,83.6L282.8,85.8L283.7,87.9L287.6,85.7L291.1,83.1L293.4,79.8L296.5,80L299.7,80.5L301.8,81.9L301,83.4L298.2,85L298.9,86.7L297.6,88.1L291.7,90.3L288.1,90.8L286.2,89.8L284.5,91.4L280.5,94L278.9,95.4L274.8,97.5L271.2,97.7L268.4,99L267,101.1L263.9,101.4L259.2,104L254.3,107.6L251.7,110.2L249.3,113.9L252.7,114.5L252.1,117.5L251.8,120L255.8,119.4L259.7,120.8L261.6,122L262.6,123.6L265.4,124.5L267.4,125.9L271.6,126.1L274.3,126.4L272.5,129.3L271.7,132.7L271.9,136.5L274.4,139.7L276.9,138.6L279.9,135.1L280.9,129.8L279.9,128L284.8,126.5L288.8,124.1L291.3,121.8L292.1,119.6L291.8,116.8L289.9,114.4L294.6,111L295,108.1L296.9,103.1L299,102.3L302.7,103.2L305.1,103.5L307.6,102.7L309.3,103.8L311.4,105.6L311.6,106.9L315.9,107.1L314.5,109.8L313.5,113.9L315.5,114.4L316.5,116.3L321,114.5L325,110.9L327.3,109.4L328,112.3L329.5,116.5L330.8,120.4L328.9,122.5L331.6,124.3L333.3,126.3L337.1,127.1L338.4,128.2L338.4,131L340.3,131.5L340.9,132.7L339.9,136.5L337.6,137.8L335.3,139L330.5,140.2L326.2,143L321.5,143.6L316,142.8L312,142.8L309.2,143.1L306,145.5L302.1,147L296.5,151.6L292.3,154.8L294.8,154.2L300.7,149.7L307.4,146.8L311.6,146.5L313.4,148.2L310.1,150.5L309.7,154.2L309.8,156.8L312.8,158.6L317.5,158.1L321.4,154.2L320.8,156.7L322.2,157.9L318.2,160.2L311.5,162.3L308.3,163.7L304.5,166.2L302.4,166L303.2,163L308.9,160.1L304.4,160.2L301.2,160.7L300.1,158.7L301.6,154L300.8,153L298.7,153.5L298.1,152.6L295.2,155.3L293.4,158L291.9,159.5L290.6,160.1L289.6,160.3L289.1,161.1L284,161.1L279.8,161.2L278.3,161.8L274.5,164.3L274.1,164.6L272.7,166L270.2,165.9L267.5,166L266,166.5L266.2,167.2L266.1,168.3L265.9,168.6L261.7,170.4L258.6,170.9L254.7,172.8L254,172.8L253.3,172.3L253.1,171.8L253.3,171.4L254.4,170.2L256.4,168.2L257.9,166.2L258.5,163.1L259.1,159.9L256.8,158.3L257.4,157.7L257.2,157.3L256.4,157.3L256.1,156.7L256.3,155.9L255.6,156.2L254.9,156.1L255.2,155.8L254.7,155.4L254.8,154.5L253.1,153.4L251.4,152.3L249.3,150.9L247.3,149.7L244.5,150.7L243.6,150.7L240.6,149.8L238.2,150.2L236.1,149.2L233.6,148.6L231.8,148.4L231.2,147.8L231.7,145.9L230.8,146L230.1,147.3L224.5,147.3L215.3,147.3L206.1,147.3L198,147.3L189.9,147.3L182,147.3L173.8,147.3L171.1,147.3L163.1,147.3ZM282.6,102.7L285.3,101.2L288.7,101.2L288.3,101.8L284.4,103.6L282.7,103.5ZM312.4,71.2L311,69.7L311.8,68.7L313,68.5L317.9,68.8L320.6,70.3L320.3,71.1L318,71.1L315.6,71L312.9,71.4ZM291,103.8L292.5,102.9L293.5,102.9L293.7,103.6L291.9,105.3L290.9,105L290.8,104ZM286.4,65L284.3,66.1L281.3,65.9L279.3,65.2L281.5,63.9L285.3,63.1L286.4,64.1ZM292.2,58L291.2,58.1L287.3,57.9L287.5,57.2L291.7,57.2L292.7,57.7ZM289.3,54.8L290.9,55.7L289.4,56.6L285.7,57.2L284.6,56.5L284.7,55.6L285.7,54.5L288.3,54.6ZM297.1,66.7L293.8,66.3L288.7,65.4L289.3,63.9L290.2,62.5L289.1,61.3L284.9,61L283.2,60.1L285.1,59L289.3,59.2L290.9,60L295.1,60L296.2,60.9L294.8,62L296.8,62.6L297.6,63.2L300.4,63.4L303.4,63.6L307.4,63L312,62.8L315.4,63L316.9,64L316.5,65.2L314.6,65.9L310.9,66.5L308.3,66.2L301.7,66.6ZM256.9,56.4L259.5,56.8L257.9,57.6L253,58.3L250.8,57.5L253.5,56.6ZM259.6,54.7L261.7,55.2L258.5,55.7L255,55.7L255.5,55.3L258.6,54.5ZM339.2,139.3L337.1,141.5L334.4,144.5L336.5,143.3L338.1,144.1L336.8,145.3L338.9,146.2L340.4,145.4L342.8,146.4L341.2,148.9L343.3,148.4L343.1,150.2L343.3,152.3L341.4,155.4L340.1,155.5L338.5,154.9L339.9,152L339.2,151.6L335.2,154.6L333.6,154.5L336,152.8L333.6,152L330.7,152.2L325.4,152.1L325.3,151.1L327.4,149.9L326.5,148.9L329.4,146.8L333.9,141.4L336.2,139.5L338.8,138.3L340,138.4ZM287.9,94.3L289.9,95.4L292.1,96.4L291.4,97.8L293.3,97.6L294.5,98.6L291.7,99.6L288.4,98.9L287.9,97.5L284.5,99.1L280,100.8L280.3,98.9L276.8,99.2L279.9,97.7L281.7,95.2L284.3,92.4L285.9,92.6L285.5,94L287,93.5ZM313.7,72.5L316.6,71.4L320.7,72.8L322.9,74.2L322.4,75.5L327,74.8L328.3,76.7L333.1,77.9L334.4,79.1L335.1,81.9L330,83.3L334.5,85.2L337.8,85.9L339.8,88.7L343.5,88.9L341.7,91.1L335.7,94.7L333.4,93.3L331.2,90.4L327.9,90.8L326.7,92.5L328.3,94.3L330.8,95.8L331.4,96.6L331.5,99.7L329.6,102L326.9,101.1L322,98.6L324.2,101.3L325.8,103.2L325.7,104.3L319.6,103L315.3,101.2L313.1,99.7L314.4,98.8L311.6,97.2L308.9,95.7L308.5,96.6L301.2,97.1L299.7,96L302.6,93.7L307.2,93.6L312.3,93.2L312.2,92.1L313.8,90.6L318.6,87.6L318.7,86.3L318.4,85.2L315.7,83.8L311.6,82.7L313.5,82L312.2,80.1L310.3,79.9L309.1,78.9L307.3,79.8L302.9,80.2L294.9,79.5L290.7,78.7L287.3,78.2L286.1,77.2L289.5,75.8L286.2,75.8L287.7,72.9L291.4,70.3L294.6,69.1L300.9,68.3L297.9,70.2L298.4,72L302.1,69.7L308.6,68.5L310.3,71.5L308.7,73.4ZM282.5,67.4L287,67.5L290.7,68.2L285.3,70.7L282.2,71.3L278.1,73.5L275.6,73.4L276.2,70.8L277.4,69.4L279.6,68.2ZM225.8,61.9L231.8,59.8L238.3,58.1L241.5,58.1L244.9,57.7L242.2,59.8L239.5,60.7L237.4,60.9L232,62L228.1,62.4ZM140.7,130.1L143.4,129.9L139.8,133.7L140.2,136.4L139.1,136.4L138.6,134.9L138.8,133.3L138.2,132.3L138.8,130.8L139.7,129.7ZM272.6,53.4L276.3,53.7L280.9,54.7L281.1,55.9L280.8,57L277.7,56.7L275.1,55.9L270.5,55.8L273.4,55L271.6,54.4ZM152.6,149L151,149.4L147.5,147.9L147.4,146.7L145.8,145.5L145.9,144.5L143.5,143.9L143.7,142L144.5,141.2L146.8,142L148.1,142.5L150.4,142.8L150.5,144L150.9,145.6L152.7,147.1ZM223.6,66.5L226.1,67.1L231.6,67.2L232.9,68.1L234.1,69.3L230.6,70L223.1,72L218.3,74.1L217.1,75.3L209.7,76.8L209.8,75.5L206.1,73.9L208.3,72.7L212,70.6L215.9,68.7L215.6,66.9ZM257.6,62.6L260,62.1L262.2,62.3L261.2,63.6L258.6,64.9L250.8,65.4L244,66.6L240.6,66.7L241.3,65.7L247.1,64.5L236.8,64.8L234.3,64.3L240.2,61.6L243,60.9L248.1,61.8L250.3,63.4L253.9,63.6L253.5,61L256.5,60L258.4,60.3L257.8,61.6ZM253.1,70.4L254.6,71.6L253.5,74.4L252.5,76.5L255.1,78L258.1,79.4L256.8,80.7L252.8,80.9L253.4,82.1L251.7,83.2L247.9,82.7L244.6,81.9L241.7,82.1L236.5,83.1L230.2,83.5L225.8,83.8L225.8,82.4L223.3,81.6L221,81.9L220.3,79.5L222.1,79.2L226.1,78.7L229.2,78.9L232.7,78.3L228.9,77.6L223.7,77.9L220.5,77.8L220.4,76.7L226.7,75.6L223.2,75.6L220,74.8L224,72.6L226.7,71.5L234.4,69.7L236.1,70.3L233.7,71.6L239.5,70.8L241.3,72.2L245.2,70.7L246.4,71.7L245.7,74.6L247.9,73.3L248.9,70.4L251.3,70ZM265.8,71.5L264.9,69.6L268.8,68.2L270.9,68.8L275.2,68.5L275.1,69.3L271.8,70.7L274.2,71.9L271.7,74.5L267.1,75.7L265.1,75.4L264.4,74.3L260.7,72.1L261.5,71.1ZM254.3,68.9L257.4,68.8L258.5,69.4L254.8,71.3L253.2,69.3ZM280.2,60.2L280.6,61.5L279.4,62.9L276.5,65L272.6,65.2L270.7,64.8L272.2,63.2L268.5,63.4L270.4,61.2L272.6,61.3L276.8,60.4L279.6,60.6ZM296.1,50.1L298.4,49.4L300.7,49.2L300.5,48.7L305.3,48.6L306.4,49.8L309.3,50.4L312.1,50.8L312,52.5L313.7,53.3L310.1,54.1L304.3,56L300.4,56.2L296.4,55.9L295.2,54.8L296.2,53.9L298.5,53.2L294.7,53.2L293.3,52.4L293.3,51.2ZM308.9,47.1L312.5,46.6L314.9,46.6L319.3,46.2L323.4,45.4L325.7,45.5L327,46.1L330.1,44.9L333.2,44.5L337.1,44.3L343.2,44.2L344,44.5L350.1,44.1L354.2,44.2L358.4,44.4L363.5,44.5L367.4,44.8L370.4,45.4L369.8,46L363.9,47L358.6,47.5L356.2,48L360.7,48L354.5,49.4L350.6,50.1L345.3,52.1L340.6,52.5L338.8,53.1L332.3,53.3L334.9,53.7L333,54.1L333.7,55.4L330.9,56.3L327.1,57L325.2,58.1L321.6,58.9L321.4,59.5L325.1,59.4L324.6,60L317.6,61.7L312.5,60.9L305.9,61.3L302.9,61L299,60.9L299.8,59.6L304.3,59L305,57L306.5,56.8L311.1,58L309.8,56.3L306.8,55.8L309.5,54.8L313.8,54.2L315.3,53.3L313.3,52.3L313.8,51L319.3,51.1L320.7,51.4L324.8,50.5L320.5,50.2L313.1,50.3L310.4,49.5L309.8,48.6L308.3,47.9ZM312.8,87.1L310.8,88L308,88.2L308.3,86.7L310.3,85L312.7,84.6L314.1,85.4L313.3,86.7ZM267.8,81L268.3,82.1L266.1,83.2L263.7,82.2L261.5,82.6L259.4,81.2L262.1,80.3L264.7,79L266.5,79.9L267.5,80.4ZM313.8,144.3L314.8,144L318,144.9L320.3,146.3L320.2,146.9L318.8,147L315.7,145.9ZM311.9,154.1L312.3,155.8L314.2,156.2L316.7,156.1L314.9,157.6L313.9,157.8L310.8,156.3L310.5,155.1Z","x":191,"y":114,"a":["usa","gro"]},{"id":"gro","n":"Groenlandia","d":"M400.5,45.4L408.2,44.1L415.1,44.2L418.2,43.4L425.3,43.2L440.8,43.5L452.3,45.2L448.2,46L440.5,46.1L429.6,46.4L430.4,46.8L437.7,46.5L443.3,47.3L447.6,46.6L448.9,47.4L446.1,48.8L451.6,47.9L461.8,47L467.7,47.5L468.5,48.5L459.7,50.2L458.4,50.8L451.7,51.2L456.4,51.3L453.4,53.1L451.3,54.8L450.5,57.7L452.6,59.5L449.2,59.6L445.4,60.5L449,61.9L449,64.3L446.6,64.5L448.8,66.9L443.9,67.1L446.1,68.3L445.2,69.3L441.9,69.7L438.8,69.8L441.1,71.7L440.8,73L436.7,71.8L435.3,72.6L438.2,73.3L440.7,75.1L441,77.5L436.8,78L435.3,76.9L432.9,75.2L433.2,77.2L430.1,78.8L436.1,78.9L439.3,79L432.5,81.6L425.5,84L418.4,85.1L415.8,85.1L413,86.2L408.8,89.5L403,91.6L401.3,91.8L397.9,92.5L394.2,93.2L391.6,95.2L390.8,97.3L388.9,99.4L384.1,101.9L384.3,104.4L382.3,107.1L380,110.2L376.5,110.4L373.6,107.8L368.7,107.7L366.9,106L366.4,102.9L363.6,99L363.2,96.9L364,94.1L361.9,91.3L363.7,89L362.6,87.9L366.4,84.4L370.4,83.2L371.9,82L373.4,79.6L370.3,80.7L368.8,81.1L366.6,81.6L364.2,80.6L364.9,78.6L366.6,77L368.7,77L373,77.7L370,75.9L368.4,74.9L365.9,75.3L364.4,74.5L368.3,71.8L367.4,70.8L366.7,68.8L365.6,65.8L363.4,64.7L364.1,63.5L359.2,61.9L354.8,61.7L348.9,61.8L343.5,62L341.6,61.1L339,59.4L345.3,58.6L349.7,58.4L341.1,57.7L337.1,56.6L338.2,55.6L347.2,54.4L355.8,53.1L357.3,52.2L352.5,51.3L355.1,50.3L363.7,48.7L366.9,48.4L367,47.4L372.3,46.7L378.8,46.4L385,46.4L386.6,47.1L392.9,45.8L397.1,46.7L399.7,46.9L403.4,47.6L399.5,46.4ZM455.4,90.2L454.5,92.1L456.9,94.3L453.4,96.6L446,98.8L443.8,99.4L440.7,98.9L434.1,97.9L436.8,96.5L431.9,95L436.3,94.4L436.4,93.5L431.5,92.8L433.6,90.8L437.3,90.3L440.5,92.4L444.5,90.7L447.3,91.6L451.5,89.9Z","x":395,"y":69,"a":["can","eno","eoc"]},{"id":"usa","n":"Estados Unidos","d":"M155.5,147.3L163.1,147.3L171.1,147.3L173.8,147.3L182,147.3L189.9,147.3L198,147.3L206.1,147.3L215.3,147.3L224.5,147.3L230.1,147.3L230.8,146L231.7,145.9L231.2,147.8L231.8,148.4L233.6,148.6L236.1,149.2L238.2,150.2L240.6,149.8L243.6,150.7L244.5,150.7L247.3,149.7L249.3,150.9L251.4,152.3L253.1,153.4L254.8,154.5L254.7,155.4L255.2,155.8L254.9,156.1L255.6,156.2L256.3,155.9L256.1,156.7L256.4,157.3L257.2,157.3L257.4,157.7L256.8,158.3L259.1,159.9L258.5,163.1L257.9,166.2L256.4,168.2L254.4,170.2L253.3,171.4L253.1,171.8L253.3,172.3L254,172.8L254.7,172.8L258.6,170.9L261.7,170.4L265.9,168.6L266.1,168.3L266.2,167.2L266,166.5L267.5,166L270.2,165.9L272.7,166L274.1,164.6L274.5,164.3L278.3,161.8L279.8,161.2L284,161.1L289.1,161.1L289.6,160.3L290.6,160.1L291.9,159.5L293.4,158L295.2,155.3L298.1,152.6L298.7,153.5L300.8,153L301.6,154L300.1,158.7L301.2,160.7L301.4,161.8L297.9,163.5L294.7,164.7L291.4,165.8L289.3,167.8L288.6,168.6L288,170.5L288.3,172.4L289.5,172.5L289.6,171.2L290.2,171.9L289.7,173L287.6,173.5L286.3,173.5L284,174.1L282.7,174.2L281,174.4L278.4,175.4L282.7,174.8L283.4,175.4L279.1,176.5L277.3,176.5L277.5,176.1L276.4,177.1L277.2,177.2L275.8,179.8L272.9,182.5L273,181.6L272.4,181.4L271.8,180.5L271.8,182.4L272.3,183L272,184.4L270.7,185.8L268.3,188.6L268.1,188.5L269.6,186L268.5,184.7L269.1,181.7L268.1,183.3L268,185.5L266.3,185L267.9,186.1L267.1,189.5L267.9,189.7L267.8,191L267.3,194.5L264.8,197.2L261.5,198.2L259.1,200.3L257.6,200.5L255.8,201.8L255.1,203L251.3,205.3L249.3,207L247.4,209.2L246.3,211.7L246.3,214.2L246.6,217.2L247.3,219.7L247,221.3L247.5,225.4L247,227.8L246.6,229.2L245.4,231.4L244.5,231.8L243.1,231.4L242.9,229.8L241.9,229L241,226L240.2,223.2L240,221.8L241.1,219.5L240.8,217.5L239.2,214.5L238.2,214L234.8,215.6L234.3,215.4L233.3,213.7L231.7,212.9L228.3,213.3L225.8,212.9L223.5,213.2L222.1,213.7L222.4,214.7L222,216.1L222.5,216.8L221.8,217.3L220.8,216.8L219.6,217.4L217.5,217.3L215.7,215.4L213.1,215.9L211.2,215.1L209.3,215.3L206.6,216.1L203.2,218.8L199.9,220.3L197.9,222L196.8,223.6L196.2,226.1L195.9,227.8L196.2,229L195,229.1L193.1,228.3L191.1,227.2L190.6,225.6L190.6,223.1L189.4,221L188.9,218.9L188.1,216.5L186.4,215.1L184,215.1L181.4,218L179.2,216.9L178,215.8L177.8,213.9L177.4,212L176.2,210.4L175,209.3L174.3,208L169.3,208L168.8,209.5L166.5,209.5L160.7,209.5L154.9,207L151.1,205.3L151.6,204.6L147.8,205L144.4,205.3L144.5,203.4L143.4,201.4L142.2,201L142.2,199.9L140.7,199.8L140,198.8L137.5,198.4L136.9,197.9L137.4,195.9L136,192.3L135.7,187.4L136.2,186.6L135.4,185.4L134.5,182.4L135.5,179.6L134.9,177.6L136.9,174.7L138.3,171.7L138.8,169L141.6,165.7L143.6,162.5L145.6,159.3L147.8,154.7L148.6,151.7L148.8,150.1L149.5,149.4L152.7,150.6L152.3,153.9L153.5,152.9L154.7,150.1ZM17.1,249.6L17.6,249.9L17.9,250.4L18.4,251.7L18.3,251.9L16.9,252.6L15.8,253.2L15.2,253.8L14.6,253.3L14.9,252.3L14.8,251L15,250.6L15.7,250L15.7,249.3L15.9,249L16.2,249ZM16,247.2L15.7,247.6L14.6,247.9L14.3,247.1L14,246.8L14,246.6L14.4,246.3L15.4,246.7ZM14.2,245.7L14,246.1L12.4,246L12.7,245.6ZM10.9,243.8L11.1,244L11.6,245.2L11.4,245.4L11.2,245.4L10.2,245.2L10.1,244.4L10,244.3ZM7.5,242L7.3,242.9L6.8,243.2L6,242.6L6.2,242.3L6.8,242ZM72.8,109.3L74.5,109.6L73.5,110.8L71.4,111.3L70.4,110.7L69.8,109.8ZM98.5,117.1L100,117.3L100.1,118.4L96.5,119.9L92.8,121.2L92.3,120.3L93.3,118.8L96.7,117.6ZM165,80.3L153.3,91.6L136.2,109.5L138.6,109.6L140.3,110.5L140.8,111.9L141.2,114.1L145.2,112.2L148.6,111.2L148.5,112.9L149.1,114.2L150.2,115.7L149.9,118L149.6,121.8L152.3,123.9L150.8,126L148.2,127.6L147.7,126.3L146.2,125.3L147.7,122.4L146.5,119.7L147.6,116.6L145.3,116.4L141.4,116.3L139.2,115.4L136.9,112L135,111.4L131.6,110.2L127.9,110.5L124.4,109L122.7,107.7L119.3,108.3L117.7,110.6L116.1,110.8L112.6,111.5L109.3,112.6L105.9,113.2L107.3,111.3L111.5,108.2L115.1,107.2L115.2,106.4L110.3,108.2L106.5,110.3L100.7,112.6L101,114.2L96.5,116.5L92.5,117.9L89,118.9L87,120.4L81.4,122.1L79.2,123.6L74.9,125L73.3,124.8L70.1,125.7L66.4,126.9L63.3,128L57.9,128.9L58,128.4L62.3,126.8L65.8,125.8L70.2,124L73.7,123.6L76.3,122.2L81.7,120.2L82.8,119.6L85.8,118.4L88.6,115.9L91.7,114L87.9,115L87.6,114.4L85.1,115.6L85,114L83.2,115.1L83.8,113.5L80,114.8L78.5,114.8L80.2,112.9L81.8,111.7L81.4,110.5L77.5,111.2L76.9,109.6L76,108.9L77.9,107.1L77.5,105.7L80.4,103.9L84.3,102.1L87,100.5L89.2,100.2L90.3,100.7L93.9,99.2L95.4,99.5L98.3,98.5L99.4,97.1L98.7,96.5L101.8,95.3L100.3,95.4L97,96L95.5,96.7L94.3,96L90.5,96.4L87.8,95.6L88.3,94.4L87.3,92.6L92.2,91.3L99.3,89.8L101.2,89.8L99.1,91.3L104.3,91.2L104.5,89.3L103,88.1L103.1,86.6L102.4,85.3L100.4,84.4L103.6,82.8L107.9,82.7L112.5,81.3L114.8,79.9L118.9,78.4L121.6,78.1L127.5,76.8L129.4,77L134.8,75.4L137.5,76L137.6,77.4L139.3,76.8L142.9,77L142,77.6L144.9,78.2L147.6,77.9L151.4,78.8L155.5,79.1L156.8,79.5L160.4,79L162.9,79.9ZM75.1,99.2L75.5,99.6L77.4,100L76.8,100.3L74.2,101L73.5,100.6L75.1,99.2ZM953.9,100.6L952.8,100.3L951.3,99.7L949.3,99.9L948.4,99.6L947.2,98.5L947.2,98.5L949.4,99.1L950.6,98.7L952.3,99.2L953.9,100.6Z","x":198,"y":182,"a":["can","mex","rus"]},{"id":"mex","n":"México","d":"M144.4,205.3L147.8,205L151.6,204.6L151.1,205.3L154.9,207L160.7,209.5L166.5,209.5L168.8,209.5L169.3,208L174.3,208L175,209.3L176.2,210.4L177.4,212L177.8,213.9L178,215.8L179.2,216.9L181.4,218L184,215.1L186.4,215.1L188.1,216.5L188.9,218.9L189.4,221L190.6,223.1L190.6,225.6L191.1,227.2L193.1,228.3L195,229.1L196.2,229L194.4,232.1L193.3,234.7L192.1,239.5L191.4,241.2L191.6,243.2L192.2,244.9L192.3,247.7L193.8,250.3L194.1,252.3L195,254.1L198.1,255L199.1,256.5L201.9,255.5L204.2,255.2L206.6,254.5L208.6,253.9L210.7,252.5L211.8,250.4L212.5,247.4L213.2,246.4L215.4,245.4L218.7,244.6L221.3,244.7L223.2,244.4L223.8,245.2L223.4,246.9L221.4,249L220.4,251.2L220.8,251.8L220.2,253.3L219,256.1L218.4,255.2L217.7,255.3L217.1,255.3L215.8,257.4L215.3,257L214.9,257.2L214.8,257.7L212,257.7L209.2,257.7L208.9,259.7L207.6,259.7L208.5,260.9L209.5,261.7L209.8,262.5L210.2,262.7L210,263.9L206.1,263.9L204.3,266.8L204.6,267.5L204.2,268.3L204,269.3L201,265.5L199.6,264.4L197.3,263.4L195.5,263.7L192.9,265L191.4,265.4L189.4,264.4L187.2,263.8L184.6,262.1L182.4,261.6L179.2,260L177,258.3L176.4,257.3L174.7,257.1L171.8,256L170.9,254.4L168,252.4L166.9,250.1L166.5,248.4L167.6,248L167.5,247L168.3,246.1L168.6,244.9L167.9,243.3L167.9,241.8L167.3,240L165.5,236.5L163.1,233.7L162.2,231.5L160,230L159.7,229.2L160.7,227L159.4,226.1L158.2,224.4L158.1,221.9L156.6,221.6L155.4,219.8L154.6,218L154.8,216.9L154,214.2L153.8,211.5L154.3,210.1L152.7,208.7L151.6,208.9L150.3,207.9L149.4,209.3L149.3,211L148.7,213.7L149.2,215.2L150.7,217.6L150.9,218.5L151.3,218.7L151.3,220L151.8,219.9L151.8,222.2L152.4,223.1L152.7,224.4L154.1,226.2L154.2,229.5L154.7,231.1L155.1,232.7L154.8,234.6L156.2,234.7L157,236.3L157.7,237.9L157.5,238.6L155.9,239.9L155.4,239.9L155.1,237.7L153.6,235.7L151.9,233.9L150.6,233L151.4,230.4L151.4,228.5L150.3,227.4L148.7,225.8L148.2,226.3L147.7,225.3L146.1,224.5L145,222.4L145.3,222.1L146.4,222.3L147.9,221L148.5,219.4L147,216.9L145.6,215.9L145.2,213.6L144.8,211.3L144.4,208.5Z","x":178,"y":231,"a":["usa","cam"]},{"id":"cam","n":"Centroamérica y Caribe","d":"M267.5,256.9L265.6,256.3L264.1,256.5L262.3,256.3L260.8,256.9L259.3,255.8L259.7,254.7L262.4,255.2L264.7,255.4L265.9,254.7L264.7,253.1L264.9,251.8L263.1,251.2L263.9,250.2L265.7,250.4L268.2,250.9L268.7,250.3L271,250.3L272.7,251.3L273.5,251.2L273.9,252.4L275.5,252.4L275.3,253.4L276.6,253.5L277.9,254.9L276.6,256.3L275.3,255.5L273.9,255.7L272.9,255.5L272.3,256.2L271.1,256.4L270.8,255.5L269.7,256L268.2,258.5L267.5,257.9ZM250.7,225.7L252.1,225.4L254,225.6L253.9,226.5L250.6,227.1ZM254.4,224.8L256.4,226.4L255.4,229L254.9,228.5L255.3,226.7L254.3,225.3ZM251.9,231.4L252.8,231.5L253.3,234.5L253,236.5L252.2,236.7L251.8,234.7L250.9,233.6ZM210.1,272.2L208.6,271.6L206.7,271.5L205.4,270.8L204,269.3L204.2,268.3L204.6,267.5L204.3,266.8L206.1,263.9L210,263.9L210.2,262.7L209.8,262.5L209.5,261.7L208.5,260.9L207.6,259.7L208.9,259.7L209.2,257.7L212,257.7L214.8,257.7L214.9,257.2L215.3,257L215.8,257.4L217.1,255.3L217.7,255.3L217.7,255.8L218.2,255.8L218,256.8L217.3,258.3L217.5,258.8L217,260.1L217.2,260.5L216.6,262.3L215.9,263.2L215.3,263.3L214.5,264.5L215.4,265.2L215.8,264.7L216.6,265.1L216.9,265.2L217.7,264.6L218.5,264.6L218.8,264.9L219.3,264.7L220.6,265L222,264.9L223.1,264.5L223.4,264.1L224.4,264.3L225.1,264.5L225.9,264.5L226.5,264.2L227.8,264.6L228.3,264.7L229.2,265.4L229.9,266.2L231,266.7L231.7,267.7L231.4,268L231.1,268.8L231.3,270.1L230.5,271.3L230,272.8L229.7,274.3L229.8,275.2L229.7,276.8L229.2,277.2L228.8,278.7L228.9,279.6L228.2,280.6L228.3,281.5L228.7,282.1L229.3,284L230.4,285.4L231.7,287L232.7,288.2L232.6,289L233.8,289.1L234.1,288.9L234.9,289.7L236.4,289.5L237.8,288.6L239.7,287.9L240.8,286.8L242.5,287L242.3,287.4L244,287.5L245.3,288.1L246.3,289.2L247.3,290.1L246.9,290.7L247.5,292.7L246.9,293.8L245.9,293.5L245.4,295.3L244.5,294.2L243.9,292.3L244.7,291.4L244,291.1L243.5,290L242,289L240.7,289.2L240,290.4L238.7,291.3L238,291.4L237.7,292.2L239,294.1L238.2,294.6L237.7,295.1L236.3,295.3L235.9,293.2L235.4,293.8L234.4,293.5L233.9,292.1L232.7,291.9L231.9,291.5L230.6,291.5L230.5,292.2L230.1,291.7L228.5,290.9L228,290.2L228.3,289.6L228.3,288.8L227.5,287.9L226.3,287.2L225.3,286.8L225.2,285.7L224.5,285.1L224.6,286.1L223.9,287L223.3,286L222.3,285.7L222,284.9L222.1,283.9L222.6,282.7L221.7,282.2L222.5,281.6L221.6,280.4L220.3,279L219.7,277.8L218.5,276.7L217.2,275.1L217.6,274.6L218,275.1L218.3,274.8L217.8,273.7L217,273.4L216.5,274.3L214.8,274.2L213.7,273.9L212.5,273.2L210.9,272.9ZM284,255.2L285.5,255.5L286,256.2L285.1,257.1L282.9,257.1L281.1,257.2L281.1,255.7L281.6,255.2ZM250,255.3L252,255.6L253.5,256.5L253.9,257.4L251.8,257.5L250.8,258.1L249.1,257.5L247.6,256.2L248.1,255.4L249.4,255.2ZM238.5,238.6L241,238.8L243.4,238.9L246,240.1L246.9,241.4L249.8,241L250.7,241.8L252.9,244L254.5,245.6L255.5,245.6L257.2,246.3L256.8,247.3L259,247.4L261.1,248.9L260.6,249.7L258.6,250.2L256.5,250.4L254.5,250.1L250.1,250.4L252.4,248.4L251.3,247.5L249.4,247.3L248.6,246.3L248.2,244.2L246.5,244.4L243.8,243.4L243,242.7L239.2,242.1L238.3,241.4L239.6,240.5L236.7,240.4L234.2,242.2L233,242.3L232.4,243.1L230.8,243.5L229.6,243.2L231.4,242.1L232.3,240.8L233.7,240L235.4,239.3L237.7,239ZM295.5,282.7L297.3,282.3L298,282.4L297.7,285L295.1,285.4L294.6,285.1L295.5,284.1Z","x":224,"y":271,"a":["mex","col"]},{"id":"col","n":"Colombia y Venezuela","d":"M241.8,315.9L241.4,314.8L242.6,314.6L242.5,312.8L243.2,311.5L244.7,311.3L246.1,309.1L247.3,307.2L246.2,306.4L246.8,304.3L246.3,301.1L246.9,300.1L246.6,297.1L245.4,295.3L245.9,293.5L246.9,293.8L247.5,292.7L246.9,290.7L247.3,290.1L248.9,290.2L251.4,287.8L252.6,287.4L252.7,286.2L253.5,283.2L255.4,281.6L257.3,281.5L257.6,280.8L260,281.1L262.5,279.3L263.7,278.5L265.3,276.8L266.4,277L267.1,277.9L266.4,279.1L266.3,280L264.5,280.4L265.3,282L265.2,283.8L263.7,285.9L264.7,288.7L266,288.5L266.8,285.9L266,284.7L266,282L269.9,280.5L269.6,278.9L270.8,277.8L271.7,280.2L273.8,280.3L275.6,282.3L275.7,283.5L278.4,283.5L281.7,283.1L283.3,284.7L285.6,285.2L287.4,284L287.5,283.1L291.3,282.9L294.9,282.9L292.3,283.9L293.2,285.6L295.6,285.9L297.8,287.6L298.2,290.5L299.8,290.4L300.9,291.2L302.9,292.5L304.7,294.8L304.7,296.6L305.8,296.7L307.4,298.5L308.6,299.7L312.2,300.4L312.6,299.8L315,299.5L318.3,300.5L316.6,303.5L316.8,305.9L318,308L317.4,309.5L317.1,311.2L316.3,312.6L314.6,311.9L313.1,312.3L311.9,311.9L311.6,313L312.1,313.7L311.8,314.4L310.1,314.1L309.4,314.2L307.7,313.9L306.7,314.9L305.3,315.5L304.3,315.6L304,316.3L302.5,316.2L300.6,314.5L300.4,312.9L299.7,311.1L300.2,308.1L301.1,306.8L300.4,305.2L299.4,304.6L299.8,303.1L299.1,302.3L297.5,302.4L297.9,303.4L296.8,304.8L293.3,306.1L291.1,306.7L290.2,307.5L287.8,306.6L285.5,306.1L284.9,306.5L286.3,307.4L286.1,309.8L286.5,312L289.1,312.3L289.3,313L287.1,314L286.7,315.5L285.4,316.1L283.1,317L282.5,318L280.2,318.3L278.5,316.4L277.9,316.8L277.3,314.7L276.5,313.6L275.5,314.8L269.5,314.8L269.5,317L271.3,317.3L271.2,318.7L270.6,318.3L268.9,318.9L268.9,321.5L270.2,322.8L270.7,324.8L270.6,326.3L269.4,336.1L267.9,334.2L267,334.1L268.9,330.5L266.5,328.8L264.7,329.1L263.5,328.5L261.9,329.5L259.6,329L257.7,325.3L256.3,324.4L255.3,322.7L253.3,321L252.5,321.4L252.9,324.1L252,326.4L248.7,330.1L245,331.5L243.2,334.5L242.7,336.9L241.1,338.4L239.7,336.6L238.5,336.2L237.2,336.5L237.1,335.2L237.9,334.4L237.5,332.9L239.1,330.2L238.4,328.7L237.3,330.3L235.4,328.8L236,327.8L235.5,324.6L236.5,324L237.1,321.8L238.3,319.6L238,318.1L239.7,317.4Z","x":261,"y":303,"a":["bra","per","cam"]},{"id":"per","n":"Perú","d":"M269.4,336.1L266.7,335.9L266.3,336.4L263.8,337.1L260.4,339.5L260.2,341.2L259.5,342.4L259.9,344.3L258.1,345.3L258.2,346.8L257.4,347.5L258.8,350.7L260.6,352.8L260.1,354.3L262.1,354.5L263.4,356.4L266.1,356.5L268.5,354.4L268.6,359.8L270,360.2L271.7,359.6L274.8,365.3L274.2,366.5L274.3,369L274.5,372L273.5,373.8L274.1,375.1L273.6,376.3L275.2,379.3L273.7,383.1L273.1,385L271.6,385.9L268.4,383.8L267.9,382.4L261.6,378.8L255.7,374.9L253.2,372.7L251.6,369.8L252,368.8L249,364.1L245.5,357.6L242.1,350.5L240.8,348.9L239.7,346.3L237.2,344L235,342.6L235.9,341L234.3,337.6L235.2,335.1L237.5,332.9L237.9,334.4L237.1,335.2L237.2,336.5L238.5,336.2L239.7,336.6L241.1,338.4L242.7,336.9L243.2,334.5L245,331.5L248.7,330.1L252,326.4L252.9,324.1L252.5,321.4L253.3,321L255.3,322.7L256.3,324.4L257.7,325.3L259.6,329L261.9,329.5L263.5,328.5L264.7,329.1L266.5,328.8L268.9,330.5L267,334.1L267.9,334.2Z","x":262,"y":367,"a":["sur","bra","bol","col"]},{"id":"bra","n":"Brasil","d":"M330.4,440.8L329.2,438.8L330.2,437.1L328.1,434.7L325.5,432.7L322.1,430.4L321,430.5L317.6,427.8L315.8,428.2L318.9,423.3L321.6,419.8L323.4,418.4L325.6,416.4L325.3,413.6L323.5,411.5L322.1,412.2L322.4,410.1L322.6,408L322.3,406.1L321.2,405.4L320.1,406L319,405.8L318.5,404.5L317.8,401.2L317.1,400.1L315,399.2L313.8,399.9L310.6,399.2L310.2,394.4L309.1,392.4L309.9,391.6L309.4,389.6L310.1,388.1L310.4,385.3L309.4,383L307.7,382.1L307.2,380.7L307.5,378.6L301.7,378.4L300.1,374.3L301,374.3L300.9,372.7L300.2,371.7L299.9,369.6L298,368.6L296.1,368.6L294.8,367.6L292.7,366.9L291.4,365.6L287.9,365L284.4,361.8L284.5,359.4L284,358.1L284.2,355.4L280.2,356L278.7,357.3L276.2,358.8L275.5,359.8L274,359.9L271.7,359.6L270,360.2L268.6,359.8L268.5,354.4L266.1,356.5L263.4,356.4L262.1,354.5L260.1,354.3L260.6,352.8L258.8,350.7L257.4,347.5L258.2,346.8L258.1,345.3L259.9,344.3L259.5,342.4L260.2,341.2L260.4,339.5L263.8,337.1L266.3,336.4L266.7,335.9L269.4,336.1L270.6,326.3L270.7,324.8L270.2,322.8L268.9,321.5L268.9,318.9L270.6,318.3L271.2,318.7L271.3,317.3L269.5,317L269.5,314.8L275.5,314.8L276.5,313.6L277.3,314.7L277.9,316.8L278.5,316.4L280.2,318.3L282.5,318L283.1,317L285.4,316.1L286.7,315.5L287.1,314L289.3,313L289.1,312.3L286.5,312L286.1,309.8L286.3,307.4L284.9,306.5L285.5,306.1L287.8,306.6L290.2,307.5L291.1,306.7L293.3,306.1L296.8,304.8L297.9,303.4L297.5,302.4L299.1,302.3L299.8,303.1L299.4,304.6L300.4,305.2L301.1,306.8L300.2,308.1L299.7,311.1L300.4,312.9L300.6,314.5L302.5,316.2L304,316.3L304.3,315.6L305.3,315.5L306.7,314.9L307.7,313.9L309.4,314.2L310.1,314.1L311.8,314.4L312.1,313.7L311.6,313L311.9,311.9L313.1,312.3L314.6,311.9L316.3,312.6L317.6,313.4L318.6,312.4L319.3,312.6L319.7,313.6L321.2,313.3L322.3,312L323.3,309.4L325.2,306.1L326.2,306L327,307.9L328.6,314.1L330.2,314.7L330.3,317.1L328,320L328.9,321.1L334.3,321.7L334.5,325.2L336.8,322.9L340.6,324.2L345.7,326.3L347.2,328.4L346.7,330.4L350.3,329.3L356.3,331.1L360.8,331L365.4,333.9L369.4,337.9L371.7,338.9L374.3,339.1L375.5,340.2L376.6,344.7L377.2,346.8L376.1,352.7L374.7,355L370.6,359.9L368.8,363.9L366.7,367L365.9,367.1L365.2,369.7L365.8,376.4L365.4,381.8L365.2,384.2L364.3,385.6L364.2,390.3L361.5,395L361.3,398.6L359.1,400.2L358.6,402.3L355.3,402.3L350.8,403.7L348.8,405.3L345.6,406.3L342.4,409.1L340.4,412.7L340.3,415.3L341,417.3L341,420.9L340.5,422.7L338.8,424.6L336.5,430.9L334.4,433.7L332.7,435.4L331.9,438.8Z","x":334,"y":360,"a":["sur","bol","per","col","afo"]},{"id":"bol","n":"Bolivia y Paraguay","d":"M296.5,399.8L295.9,399L292.5,398.8L291.7,401.7L289.6,399.1L285.5,398.3L283.5,401.5L281.4,402L279.5,397.1L277.4,393.1L277.9,389.6L276.1,388.1L275.4,385.6L273.7,383.1L275.2,379.3L273.6,376.3L274.1,375.1L273.5,373.8L274.5,372L274.3,369L274.2,366.5L274.8,365.3L271.7,359.6L274,359.9L275.5,359.8L276.2,358.8L278.7,357.3L280.2,356L284.2,355.4L284,358.1L284.5,359.4L284.4,361.8L287.9,365L291.4,365.6L292.7,366.9L294.8,367.6L296.1,368.6L298,368.6L299.9,369.6L300.2,371.7L300.9,372.7L301,374.3L300.1,374.3L301.7,378.4L307.5,378.6L307.2,380.7L307.7,382.1L309.4,383L310.4,385.3L310.1,388.1L309.4,389.6L309.9,391.6L309.1,392.4L310.2,394.4L310.6,399.2L313.8,399.9L315,399.2L317.1,400.1L317.8,401.2L318.5,404.5L319,405.8L320.1,406L321.2,405.4L322.3,406.1L322.6,408L322.4,410.1L322.1,412.2L322.1,415.3L319.8,418.1L317.6,418.6L314.2,418.1L311,417.1L313.1,411.7L312.5,410.1L309.2,408.7L305.2,406.1L302.7,405.6Z","x":289,"y":382,"a":["sur","bra","per"]},{"id":"sur","n":"Cono Sur","d":"M306.3,506.8L307.9,508.4L310.2,510.9L314.4,512.9L318.4,513.7L317.9,515.4L315.5,515.6L313.7,514.4L313.4,515.7L311.6,516.8L310.3,516.7L308.6,516.4L306.3,515.4L303.4,514.9L299.3,513L295.9,511.3L290.7,507.5L293.1,508.2L297.8,510.4L301.7,511.6L302.4,510.1L302.4,507.8L304.2,506.4ZM315.8,441.3L316,443.2L320.3,446.2L320.4,448.7L322.5,450.2L322.7,452L321,456.5L317.2,458.4L311.7,459.1L308.5,458.8L309.6,460.9L309.7,463.5L310.7,465.3L309.3,466.6L306.6,467.1L303.5,465.8L302.7,466.7L304,470.2L306.2,471.3L307.4,470.1L308.8,472L306.5,473.1L304.9,475.2L305.5,478.8L305.5,480.6L302.9,480.7L301.3,482.4L301.3,485L304.8,487.6L307.7,488.3L307.8,491.4L305.2,493.3L304.9,497.4L303,498.7L302.5,500.3L304.7,503.9L307.2,505.8L306,505.7L303.6,505.6L302.7,506.5L300.8,507.7L301.7,510.8L300.6,510.9L297.2,509.8L293.2,507.5L289.1,505.5L287.4,503.4L287.3,501.4L285,499.1L282.4,493.3L282.3,489.9L284.2,487.3L279.7,486.3L281.2,483.2L280.1,477.4L283.6,478.6L282.7,471.3L280.6,470.4L281.1,474.8L279.2,474.3L278.5,469.3L277.5,462.7L278.1,460.3L276.3,456.9L274.9,452.9L276.1,452.7L276.4,447L277,441.3L277,436L275.2,430.7L275.4,427.7L274.2,423.3L275.1,419L274.4,412.1L274.1,404.7L273.9,396.7L272.9,390.9L271.6,385.9L273.1,385L273.7,383.1L275.4,385.6L276.1,388.1L277.9,389.6L277.4,393.1L279.5,397.1L281.4,402L283.5,401.5L285.5,398.3L289.6,399.1L291.7,401.7L292.5,398.8L295.9,399L296.5,399.8L302.7,405.6L305.2,406.1L309.2,408.7L312.5,410.1L313.1,411.7L311,417.1L314.2,418.1L317.6,418.6L319.8,418.1L322.1,415.3L322.1,412.2L323.5,411.5L325.3,413.6L325.6,416.4L323.4,418.4L321.6,419.8L318.9,423.3L315.8,428.2L317.6,427.8L321,430.5L322.1,430.4L325.5,432.7L328.1,434.7L330.2,437.1L329.2,438.8L330.4,440.8L329.5,443L326.6,445L324.4,444.3L322.9,444.7L319.9,443.2L318,443.3ZM324.9,504.1L327.4,502.1L330,502.9L331.1,501.6L333.8,503.1L333.4,504.3L330.1,505.3L328.5,504.1L326.8,505.7Z","x":297,"y":435,"a":["bra","bol","per"]},{"id":"eoc","n":"Europa Occidental","d":"M512.6,152.4L512.7,153L512.3,153.8L513.5,154.5L514.9,154.6L516.6,155.1L516.9,154.4L519.6,153.8L520.2,155L524.1,155.9L523.8,157.6L524.5,159.1L522.3,158.6L520.1,159.8L520.3,161.6L519.9,162.5L520.9,164.3L523.5,166.1L524.9,169L528.1,171.8L530.3,171.8L531,172.6L530.2,173.3L532.8,174.6L534.8,175.6L537.3,177.5L537.6,178.1L537.1,179.4L535.5,177.7L533,177.2L531.9,179.5L534,180.8L533.7,182.6L532.5,182.8L531.1,185.9L529.9,186.1L529.9,185.1L530.4,183.2L531,182.4L529.9,180.3L529,178.6L527.8,178.1L526.9,176.6L525.1,176L523.9,174.5L521.8,174.3L519.6,172.7L517,170.4L515.1,168.4L514.3,164.9L512.9,164.5L510.6,163.4L509.4,163.8L507.7,165.5L506.6,165.7L504,167.7L498.6,166.8L494.5,167.9L494.1,170L494.2,172.1L491.5,174.4L487.9,175.1L487.6,176.3L485.8,178.3L484.6,181.2L485.6,183.2L483.9,184.8L483.2,187.1L481.1,187.8L478.9,190.5L475.3,190.6L472.6,190.5L470.7,191.8L469.6,193.1L468.2,192.8L467.2,191.6L466.5,189.6L463.8,189L462.6,189.9L461.2,189.4L459.7,189.8L460.3,187.1L460.1,184.9L458.9,184.5L458.3,183.2L458.7,180.9L459.9,179.6L460.2,178.2L460.9,176L460.9,174.6L460.5,173.3L460.4,172.1L460.7,169.6L459.7,168.1L463.8,165.5L467.2,166.2L470.9,166.1L473.8,166.7L476.1,166.6L480.6,166.7L482.2,164.6L483,157.6L480.4,154L478.5,152.2L474.4,150.9L474.3,148.4L477.8,147.6L482.3,148.5L481.7,144.6L484.1,146.1L490.5,143.4L491.4,140.6L493.8,139.9L495.9,139.2L497.3,138.3L499.8,133.3L503.4,131.9L505.6,132L506,133.2L505.3,136.3L504.7,137.5L503.1,137.5L503.4,141.1L503.1,143.4L503.6,144.2L503.4,145.7L504.7,146.6L508.6,147.2L507.2,149.6L506.8,152L509.1,152.1L509.7,151.3ZM510.2,169.5L512,168.1L512.5,171.1L511.5,173.9L510.3,173.1L509.6,170.8ZM471.3,130.7L471.5,133.1L469.3,136.1L464.4,138.1L460.7,137.6L463.2,134.1L462.2,130.7L466,128L468.1,126.5L470.3,126.4L472.9,128.4ZM527.2,185.3L529.4,185L528.4,187.8L528.9,188.9L528.3,190.7L526.1,189.4L524.6,189L520.6,187.2L521,185.4L524.3,185.7ZM510.1,175.6L511.5,174.5L513.2,177L512.8,181.6L511.5,181.4L510.3,182.6L509.3,181.7L509.2,177.4L508.5,175.4ZM479.3,132.3L479.3,132.3L479.8,130.3L478.2,128.3L478.2,128.2L475.1,127.6L474.5,126.7L475.6,125.2L474.8,124.3L473.3,125.9L473.4,122.7L472.3,121L473.5,117.6L475.7,115L477.7,115.2L480.8,114.9L477.8,118.5L480.4,118L483.2,118L482.4,120.7L479.9,123.7L482.5,123.9L482.7,124.3L484.8,128.2L486.5,128.7L487.9,132.5L488.6,133.9L491.8,134.5L491.4,136.7L490,137.7L491,139.4L488.5,141.2L484.9,141.2L480.3,142.1L479.1,141.5L477.2,143.1L474.8,142.7L472.8,144L471.4,143.3L475.6,139.7L478,139L478,139L473.9,138.4L473.3,137.1L476.1,136L474.8,134.2L475.4,132Z","x":495,"y":155,"a":["eno","ees","gro","afn"]},{"id":"eno","n":"Europa Central y Nórdica","d":"M524.4,52.4L525.1,51.6L528.2,51.5L530.8,52.4L537.9,54.3L532.7,55.3L531.7,57.2L529.9,57.7L529,60L526.4,60.1L521.7,58.4L523.6,57.5L520.4,56.7L516.3,54.5L514.6,52.5L520.3,51.6L521.4,52.5ZM546.9,91.5L542.8,92.4L540.7,94.6L541.2,96.5L537.5,99L532.9,101.7L531.4,106.2L533.2,108.5L535.7,110.2L533.6,113.9L531,114.7L530.2,120.2L528.9,123.3L525.7,122.9L524.3,125.6L521.3,125.7L520.5,122.6L518.3,118.8L516.3,114.2L514.6,112.2L509.6,116L506.2,116.8L502.7,115.1L501.9,111.6L501.3,104.2L503.7,102.1L510.2,99.5L515,96.3L519.3,91.9L524.9,86L528.7,83.7L534.9,80L539.8,78.7L543.6,78.8L546.9,76.4L551.1,76.5L555.1,75.9L562.5,78.1L559.7,78.9L562.5,80.7L558.7,82L556.9,82.2L556.8,84.3L560.7,86.4L558.8,88.7L562,92.2L560.8,94.8L563.2,97.1L562.5,99.2L566.4,101.3L565.7,103L563.6,104.8L558.8,108.9L554.3,109.1L550,110.3L546,111L544.4,109.2L541.9,108.2L542.2,105L540.9,102.2L541.9,100.3L544,98.3L549.2,95L550.7,94.3L550.4,93ZM549.7,51.5L546.9,52.8L540.9,53.1L534.7,52.7L534.2,52L531.2,52L528.9,50.8L535.2,50.1L538.2,50.7L540.2,50L545.5,50.6ZM545,57.2L540.4,58.2L536.5,57.6L537.9,56.9L536.6,56.1L540.9,55.6L541.8,56.6ZM546.4,149.3L548,150.2L548.2,151.1L546.6,151.9L545.4,154.2L543.9,156.6L541.7,157.2L540,157.1L537.9,158L536.9,158.5L534.6,157.8L532.5,156.3L531.7,155.9L531.1,154.7L530.6,154.7L530.1,155.3L527.7,155.4L526.4,156.2L524.1,155.9L520.2,155L519.6,153.8L516.9,154.4L516.6,155.1L514.9,154.6L513.5,154.5L512.3,153.8L512.7,153L512.6,152.4L509.7,151.3L509.1,152.1L506.8,152L507.2,149.6L508.6,147.2L504.7,146.6L503.4,145.7L503.6,144.2L503.1,143.4L503.4,141.1L503.1,137.5L504.7,137.5L505.3,136.3L506,133.2L505.6,132L506.1,131.3L508.3,131.1L508.8,131.9L510.6,130.2L510,128.9L509.9,127.1L508.8,125.2L508.8,121.8L509.2,120.9L510,119.9L512.2,119.7L513.1,118.8L515.2,117.9L515.1,119.6L514.3,120.7L514.6,121.6L516,122.1L515.4,123.3L514.7,123L512.8,125.4L513.5,127L513.5,128.3L516.2,129.1L516.2,130.2L518.8,129.6L520.3,128.7L523.2,130L524.5,131.1L526.2,130.1L530.3,128.6L533.5,127.4L536.1,128L536.4,128.8L538.9,128.8L542.1,129.2L546.9,129.2L546.6,128.3L546.9,127.4L545.7,126.9L542.9,126.3L542.2,123.5L542.2,121L543.3,118.9L545.6,117.8L547.8,120.3L549.9,120.2L550.2,117.7L550.3,115.8L549.4,116.2L547.7,115L547.3,113.1L550.4,112.2L553.6,111.8L556.3,112.3L558.9,112.2L559.4,112.8L557.8,114.6L558.8,117.7L557.8,118.7L559.1,119.5L559.5,121.1L560.5,123L557.9,124.3L556.4,124.9L556.7,126.4L554.7,127.4L554.2,129.3L551.5,130.6L549,130.6L549.2,132.1L550,133.3L550.1,134.7L548.6,135.4L549.5,136.9L549.6,138.5L551.2,141.4L550.9,142.4L549.6,142.8L547.4,145.6L548.1,147.2L547.6,147L546.9,147.9ZM519.8,123.2L520.7,124.9L519.1,127.6L516.4,125.7L516,124.3Z","x":521,"y":104,"a":["rus","eoc","ees","gro"]},{"id":"ees","n":"Europa del Este y Balcanes","d":"M558.8,172.3L560.2,173.2L559.5,175.4L558.9,175.8L557.1,175.7L555.6,175.4L552.3,176.3L554.3,178.3L552.9,178.9L551.4,178.9L549.8,177L549.3,177.8L550,179.9L551.5,181.6L550.5,182.4L552.1,184L553.6,185L553.7,187L551,186.1L552,187.9L550.2,188.3L551.4,191.4L549.5,191.5L547.1,189.9L545.9,187.1L545.3,184.7L544.1,183.1L542.6,181.1L542.4,180.1L541.9,179.8L541.8,179L540.2,177.8L539.9,176.2L540.1,173.8L540.4,172.7L539.9,172.1L539.3,171.8L538.5,170.7L537.3,170L534.6,168.7L533,167.4L530.4,166.4L528,163.8L528.6,163.5L527.3,162.1L527.2,160.9L525.4,160.3L524.6,161.8L523.8,160.7L523.8,159.5L523.9,159.4L524.5,159.1L523.8,157.6L524.1,155.9L526.4,156.2L527.7,155.4L530.1,155.3L530.6,154.7L531.1,154.7L531.7,155.9L532.5,156.3L534.6,157.8L536.9,158.5L537.9,158L540,157.1L541.7,157.2L543.9,156.6L545.4,154.2L546.6,151.9L548.2,151.1L548,150.2L546.4,149.3L546.9,147.9L547.6,147L548.1,147.2L547.4,145.6L549.6,142.8L550.9,142.4L551.2,141.4L549.6,138.5L549.5,136.9L548.6,135.4L550.1,134.7L550,133.3L549.2,132.1L549,130.6L551.5,130.6L554.2,129.3L554.7,127.4L556.7,126.4L556.4,124.9L557.9,124.3L560.5,123L563.3,123.9L563.8,124.7L565.1,124.3L567.7,125.1L568.1,126.7L567.7,127.6L569.6,129.7L570.7,130.4L570.6,131L572.4,131.6L573.3,132.5L572.4,133.2L570.2,133.1L569.7,133.4L570.5,134.5L571.4,136.7L572.4,136.8L573,136L573.8,136.2L576.5,135.9L578.4,137.8L577.8,138.5L578.2,139.6L580.3,139.7L581.4,141.2L581.5,141.9L585,143.1L587,142.5L588.8,144.1L590.4,144.1L594.5,145.2L594.7,146.2L593.8,148L594.7,149.9L594.4,151.1L591.8,151.3L590.5,152.3L590.6,153.8L588.5,154.1L586.8,155.2L584.3,155.4L582,156.7L582.4,158.6L581.9,158.5L581.5,157.8L580.6,157.7L578.6,156.9L578,157.8L577.6,157.4L573.2,156.5L572.9,155.2L570.4,155.6L569.6,157.6L567.7,160.1L567.8,161L566.5,161.8L565.6,161.5L565.2,165.7L563.8,167.1L563,169.6L564,171.6L561.6,171.2ZM560.6,195.4L560.3,196.5L556.1,196.8L556.1,196.2L552.6,195.5L553.1,194L554.7,195.2L556.9,195L559.1,195.2L559,195.8ZM579.1,196L579.3,196L579.7,195.1L581.8,195.1L584.3,194.1L582.5,195.6L582.7,196.3L582.8,196.6L580,198L578.5,197.5L577.8,196.1Z","x":563,"y":146,"a":["rus","eno","mor","eoc"]},{"id":"rus","n":"Rusia","d":"M684.7,49.1L688.6,48.6L693.8,49.8L700.9,52.2L702.5,54.5L698.2,54.8L691.7,54L687.4,53.1L684.2,51.3L680.9,50.8ZM707.6,53.4L714.3,54.9L714.6,56L703.6,57L704.4,53.6L705.9,53.3ZM792.8,61.8L798.7,61.9L808.2,63.4L808.8,65.5L800.6,65.4L797.6,66L791.4,64.2L790.5,62.3ZM815.7,64L822,64.7L820.8,65.8L817,65.6L811.7,64.5L811.2,63.6ZM803.3,69.6L804.2,68.4L806.7,68.2L811,69.3L812.1,70L808.7,70L803.8,69.7ZM585.3,50.2L589.1,49.7L592.2,49.7L592.9,50.4L593.8,49.8L595.5,49.4L598.8,49.9L598.2,50.3L595.6,50.6L593.8,50.8L593.7,51.2L591.5,51.6L589,51L589.9,50.2ZM546.9,129.2L542.1,129.2L538.9,128.8L539.4,127.4L542.9,126.3L545.7,126.9L546.9,127.4L546.6,128.3ZM610.4,68.5L614.8,66L613.7,64.7L618,63.3L624.4,61.5L631.4,61L634.6,60L638.6,59.6L640.6,60.7L639.6,61.5L632.6,62.9L626.5,64.2L620.8,66.9L618.5,69.7L616,72.5L617.3,74.9L622.5,77.3L621.2,77.6L613.6,77.2L612.6,75.9L608.2,75.1L607.4,73.5L609.5,72.9L608.9,71.3L612.5,68.8ZM861.9,131.3L865,134.5L867.1,137.9L870.4,141.3L876.9,147.4L872.2,146.2L873.5,151.2L878.2,154.8L879.5,157.2L876.2,155.1L875.9,157.8L873.8,154.9L872.2,151.5L869.7,147.8L868.8,145.2L866.1,140.6L862.4,137.2L859.6,132.6L861,131.1L858.9,129.5L859.7,129.1ZM84.1,91.5L84.2,91.6L83.8,91.8L84.1,91.5ZM943.6,91.8L942.9,93L939.4,93.3L942.8,96.3L942.6,97L940.2,96.9L937.2,95.8L932.9,94.9L930.9,93.5L927.8,93L925.6,93.4L923,92.4L922.3,91.2L920.2,91.9L922.9,93.4L923,94.7L923,94.7L921.4,96.1L918.1,95.9L922,97.5L926.3,100.1L928.3,101L930,102.3L930.2,103.1L924.9,102.4L920.5,104.8L918.6,105.2L917,107.5L915.3,109.4L915.8,110.9L910.1,108.7L906,111.2L903.7,110L902.6,111.4L898.8,110.9L899.9,113.1L899.6,116.2L900.9,117.5L904.4,118.3L908.1,123.1L905.8,123.2L906.9,126L909.2,127.4L906,129.1L908,133L904.7,133.8L906.4,137.2L904.9,140.4L902.2,138L897.5,133.1L890.5,125.7L888.1,121.1L888.6,119.1L887.5,117.6L890.9,116.8L891.9,112.7L893.3,109.4L895.4,106.8L893.1,102.3L890.4,102.6L891.4,105.2L888.3,108.8L882.7,104.8L877.3,105.9L875.7,111.3L879.5,113.3L874.6,114.1L870.9,114.5L869.2,112.1L864.9,111.6L863,113.2L854.9,112.7L847.3,113.6L843.8,120L839.3,127.8L843.7,128.3L846.3,130.4L849.3,131.1L849.9,129.4L852.9,129.6L859.2,133.3L861.1,136.2L861.2,139.6L863.5,143.7L865.6,149.2L864.3,154.2L864.7,156.6L863.1,160.7L861.4,164.7L860.6,166.8L857.9,168.8L856.2,168.9L853.6,167.2L851.1,169.7L851.2,170.9L851.2,170.9L850.5,170.3L849.7,168.5L851.1,168.4L849.5,164.3L847.3,161.3L849.1,160L852.7,160.6L852.8,157.3L851.8,153.5L852.2,152.2L851.9,149.1L848,150.1L846.4,151.5L842.2,151.5L839.4,148.2L834.9,145.8L829.6,144.7L826.8,141.3L824.7,139.2L822.8,137.8L819.2,134.3L816.2,133.1L811.7,132.1L808.3,132.2L805.4,132.8L804.1,134.5L806,135.3L807.1,137.1L806.2,138.2L805.7,141.9L806.5,143.4L803.8,145.5L799.9,144.2L796.8,144.5L794.9,143.4L793.1,143L790.3,145.4L787,146L785,146.8L781.3,146.3L778.8,146.3L776.4,144.6L773,142.9L770.2,142.5L767,142.9L764.7,143.5L760.3,142.1L758.7,139.5L755.1,138.7L752.6,138.3L749,136.9L747.7,140.4L749.7,142.4L748,144.8L743.8,143.9L741.1,143.8L738.7,142.2L735.9,142.2L733.1,141.1L729.7,142.7L725.6,145.7L723,146.3L722.1,146.5L719.9,144.4L716.6,144.9L714.9,143.4L712.8,142.8L710.9,140.8L709.2,140.2L705.7,141.1L701.3,139.1L700.5,140.9L691.7,132.3L687.4,129.7L688,128.6L682.5,131.8L680.1,132L679.7,130.2L676,129L673.5,129.8L671.6,126.4L666.7,125.6L664.8,127L658.7,128.3L657.6,129.1L648.2,130.3L647.3,131.4L649.8,133.7L647.5,134.6L648.2,135.5L646.1,137.2L650.9,139.5L650.7,141.1L646.9,141L646.4,142L642.5,140.2L638.3,140.3L635.8,141.7L632.4,140.3L626,138L621.9,138.1L617.1,141.8L617.2,144.3L614.1,142.3L612.6,146.1L613.5,146.8L612.4,149.4L615.1,151.7L617.1,151.6L619.2,153.9L619.2,155.7L620.7,156.3L619.8,158.3L617.2,158.9L615,162.5L618,165.8L618.1,168.2L621.7,172.4L620.2,173.8L619.9,174.7L618.6,174.4L616.4,172.3L615.6,172.2L613.7,171.3L612.7,169.9L610,169.2L608.4,169.7L607.8,169.1L603.8,167.4L599.6,166.8L597.2,166.2L596.9,166.6L593,163.7L589.7,162.4L587.1,160.3L589.1,159.7L591,156.8L589.3,155.4L593.2,154L593,153.3L590.6,153.8L590.5,152.3L591.8,151.3L594.4,151.1L594.7,149.9L593.8,148L594.7,146.2L594.5,145.2L590.4,144.1L588.8,144.1L587,142.5L585,143.1L581.5,141.9L581.4,141.2L580.3,139.7L578.2,139.6L577.8,138.5L578.4,137.8L576.5,135.9L573.8,136.2L573,136L572.4,136.8L571.4,136.7L570.5,134.5L569.7,133.4L570.2,133.1L572.4,133.2L573.3,132.5L572.4,131.6L570.6,131L570.7,130.4L569.6,129.7L567.7,127.6L568.1,126.7L567.7,125.1L565.1,124.3L563.8,124.7L563.3,123.9L560.5,123L559.5,121.1L559.1,119.5L557.8,118.7L558.8,117.7L557.8,114.6L559.4,112.8L558.9,112.2L561.6,110.4L558.8,108.9L563.6,104.8L565.7,103L566.4,101.3L562.5,99.2L563.2,97.1L560.8,94.8L562,92.2L558.8,88.7L560.7,86.4L556.8,84.3L556.9,82.2L558.7,82L562.5,80.7L564.7,79.7L568.8,81.5L575.3,82.2L584.8,85.6L586.9,87.1L587.5,89.1L585.2,90.7L581.5,91.6L570.4,89.2L568.7,89.6L573,91.9L573.4,93.3L574,96.5L577.3,97.4L579.4,98.2L579.4,96.7L577.7,95.4L579,94.2L585.2,96.2L587.1,95.4L585.1,93.1L590,90.1L592.2,90.3L594.7,91.3L595.6,89.2L593.2,87.4L593.9,85.6L591.8,83.7L598.5,84.7L600.3,86.4L597.4,86.8L597.8,88.5L600,89.5L603.5,88.8L603.5,86.9L608.1,85.4L615.5,82.9L617.3,83L615.5,84.8L618.5,85.1L619.9,84.1L624.2,84L627.3,82.8L630.6,84.6L632.5,82.6L629.5,80.9L630.3,79.9L637.5,80.8L641,81.7L650.8,85.2L651.8,83.6L648.7,82L648.4,81.4L645.5,81.1L645.7,79.6L643.5,77.3L643,76.4L646.1,73.7L646.4,71.1L647.8,70.5L654.1,71.3L655.3,72.9L654.3,75.3L656.1,76.2L657.8,78.3L659.1,82.4L662.5,84.2L662.4,86.2L659.6,90.6L662.5,91L663,89.9L665.3,89.1L665.2,87.6L666.6,86.2L664.5,84.4L664.7,82.5L662,82.2L660.7,80.5L661.2,77.6L657.1,75.2L660.2,73.2L658.7,71.1L659.8,71.1L661.7,72.7L662.2,75.5L664.9,76L662.8,73.9L666,72.8L670.6,72.6L675.7,74.3L672.4,71.8L670.5,68.8L674,68.2L679.4,68.3L684,68L681.3,66.5L682.7,64.6L685.2,64.6L688.5,63.2L694,62.8L694.2,62L699.7,61.8L701.9,62.4L705.7,60.9L709.7,61L709.3,59.8L710.4,58.7L714.5,57.6L719,58.4L716.6,59.1L721.8,59.5L723.6,60.9L725,60.2L731.3,60.2L737.3,61.6L740,62.6L740.7,64L739,64.9L734.5,66.4L733.5,67.3L736.6,67.7L740.5,68.4L742,67.8L744.6,69.7L745,68.9L748.2,68.5L755.7,69L757.4,70.3L767.1,70.7L765.3,68.5L770.5,69L774,69L779,70.5L781.7,72.4L781.5,73.6L786.4,75.9L791,77.1L790.5,74L795.3,75.3L798.4,74.5L803.7,75.4L804.6,74.6L808.7,75L804.4,72.3L806.1,71.1L828.4,73L832.1,74.7L840.4,76.9L849.1,76.4L854.1,76.9L857.4,78.1L859.5,80.3L863.2,81.1L865.6,80.5L869.7,80.4L874.7,81L878.7,80.7L885.7,83.3L887.5,82.4L883.5,80.5L883,79.1L891.3,80L895.9,79.8L904.2,81.2L909,82.5L917.5,84.8L927.3,87.9L929.3,89.8L931.8,90.5L928.6,88.3L935.6,88.8L943.3,91.5L943.6,91.8ZM899.7,75L899.9,74.8L901.8,74.8L906.2,75.7L906.5,76.1L905,76.8L902.3,77L899.9,77.1L898.4,76.2ZM578,157.8L578.6,156.9L580.6,157.7L581.5,157.8L581.9,158.5L582.4,158.6L582.4,158.9L583.9,159.7L586.6,159.5L586.2,160.8L583.3,161.4L579.7,163.4L578.1,162.7L578.6,161L575.5,160L575.9,159.3L578.4,158.2Z","x":600,"y":119,"a":["acn","eno","jap","ees","chn","mor","usa"]},{"id":"mor","n":"Medio Oriente","d":"M586.8,216.1L586.5,215.1L584.5,209.9L585.3,208.8L585.1,208.6L585.7,206.9L586.1,204.2L586.5,203.3L586.6,203.3L587.4,200.4L588.6,197.9L588.7,197.7L588.2,195L588.8,193.6L587.6,191.9L588.6,190.6L586.9,190.9L584.4,190.1L582.6,192.1L578.3,192.5L575.8,190.6L572.7,190.5L572.1,192L570.2,192.4L567.3,190.5L564.2,190.6L562.3,187L560.1,185.1L561.3,182.3L559.4,180.6L562.4,177.2L566.7,177.1L567.7,174.4L573.1,174.9L576.3,172.6L579.5,171.6L584.1,171.5L589.2,174L593.4,175.4L596.6,174.8L599,175.2L602.1,173.3L602.4,171.8L601.4,169.4L599.6,168.1L598.1,167.7L596.9,166.6L597.2,166.2L599.6,166.8L603.8,167.4L607.8,169.1L608.4,169.7L610,169.2L612.7,169.9L613.7,171.3L615.6,172.2L616.4,172.3L618.6,174.4L619.9,174.7L620.2,173.8L621.7,172.4L623.5,174.2L625.2,176.7L626.6,176.9L627.6,177.8L625.3,178.1L625.2,180.9L624.9,182.1L623.9,182.9L624.2,184.7L625.5,187.3L628.3,188L630.5,189.8L634.6,190.4L639,189.5L639.1,188.7L641.5,188L643.3,185.9L645.2,186L646.3,185.4L648.4,185.7L651.9,187.5L654.2,187.9L658,191L660.1,191.2L660.8,194.2L660.3,198.6L659.9,201.2L661.3,201.7L660.3,203.7L661.6,206.5L662.2,208.8L664.5,209.4L665,211.7L662.8,214.9L664.5,216.8L665.9,218.9L668.9,220.5L669.4,223.6L670.9,224.2L671.3,225.9L667.3,227.7L666.6,231.8L660.9,230.8L657.6,229.9L654.2,229.5L652.5,225.1L651,224.5L648.8,225.1L646,226.8L642.3,225.7L639,222.9L636.1,221.9L633.8,218.5L631.1,213.8L629.6,214.3L627.6,213.2L626.7,214.6L624.9,214.4L625.7,216L625.5,216.8L626.7,219.5L628.1,222.5L629.7,223.3L630.3,224.6L632.4,226.1L632.7,227.6L632.5,228.8L633,230L634,230.9L634.5,232.1L635,233L634.6,230.4L635.2,228.5L636,228.1L637,229.3L637.2,231.3L636.7,233.4L637.4,234.8L637.9,234.6L638.1,235.6L640.4,235L642.9,235.1L644.7,235.2L646.5,232.8L648.5,230.5L650.2,228.4L650.9,227.1L651.3,227.4L651.2,228.9L650.8,229.6L651.5,232.4L653.1,234.8L654.9,236.1L657.1,236.6L658.9,237.2L660.4,239.3L661.4,240.4L662.5,240.9L662.5,241.7L661.6,243.8L661.3,244.8L660.1,246L659.2,248.4L657.8,248.2L657.2,249.1L656.9,250.9L657.4,253.2L657.2,253.7L655.8,253.7L654,255L653.8,256.7L653.2,257.5L651.3,257.4L650.2,258.3L650.3,259.8L648.9,260.8L647.2,260.4L645.3,261.6L643.9,261.8L641.8,262.8L641.3,264.4L641.3,265.6L638.3,267.1L633.6,268.7L631,271.2L629.6,271.4L628.7,271.2L627,272.7L625.1,273.4L622.6,273.5L621.8,273.8L621.2,274.7L620.4,274.9L620,275.8L618.5,275.8L617.5,276.3L615.4,276.1L614.5,274L614.6,272.1L614,271L613.3,268.4L612.4,266.9L613,266.8L612.6,265.1L613,264.4L612.8,262.9L612.3,261.4L611.3,260.3L611,258.9L609.4,257.6L607.7,254.6L606.7,251.7L604.5,249.3L603.1,248.7L601,245.3L600.5,242.8L600.5,240.7L598.6,236.8L597.1,235.4L595.5,234.7L594.4,232.6L594.5,231.8L593.6,230L592.6,229.2L591.3,226.5L589.4,223.6L587.7,221.2L586.3,221.2L586.6,219.3L586.7,218L586.9,216.6ZM558.8,172.3L561.6,171.2L564,171.6L564.5,173L567,174.1L566.5,175L563.2,175.2L562.1,176.3L559.8,178.2L558.9,176.5L558.9,175.8L559.5,175.4L560.2,173.2Z","x":609,"y":201,"a":["rus","afn","acn","ees","afe"]},{"id":"acn","n":"Asia Central","d":"M693.9,180.7L695.3,184L696.2,183.7L698.1,184.5L698.2,185.9L699.1,187.9L699.8,188.9L702.3,190.6L703.7,193.3L708.7,194.7L706.5,197.7L703.4,198.2L698.9,197.4L697.8,198.9L699.4,202L700.8,204.4L703.5,206.2L701.3,208.3L701.8,210.8L699.6,214.4L698.3,218L695.8,221.7L692.3,221.5L689.6,225.2L691.7,226.8L692.4,229.5L694.3,231.4L695.3,234.4L688.7,234.4L687,236.8L684.7,235.9L683.6,233.3L680.9,230.6L675.5,231.3L670.7,231.3L666.6,231.8L667.3,227.7L671.3,225.9L670.9,224.2L669.4,223.6L668.9,220.5L665.9,218.9L664.5,216.8L662.8,214.9L665,211.7L664.5,209.4L662.2,208.8L661.6,206.5L660.3,203.7L661.3,201.7L659.9,201.2L660.3,198.6L660.8,194.2L660.1,191.2L658,191L654.2,187.9L651.9,187.5L648.4,185.7L646.3,185.4L645.2,186L643.3,185.9L641.5,188L639.1,188.7L638.2,186.2L638.1,182.4L635.7,181.2L636.1,178.8L634.2,178.6L634.4,175.6L637.1,176.5L639.4,175.4L637.1,173.3L635.9,171.2L633.8,172.1L633.9,174.7L632.7,172.4L632.4,171.6L632.9,170.1L632.1,168.9L628.7,167.7L627,164.5L625.3,163.7L625,162.5L627.8,162.8L627.4,160.3L629.7,159.7L632.2,160.2L632.1,156.8L631.2,154.7L628.5,154.9L626,154L623.1,155.5L620.7,156.3L619.2,155.7L619.2,153.9L617.1,151.6L615.1,151.7L612.4,149.4L613.5,146.8L612.6,146.1L614.1,142.3L617.2,144.3L617.1,141.8L621.9,138.1L626,138L632.4,140.3L635.8,141.7L638.3,140.3L642.5,140.2L646.4,142L646.9,141L650.7,141.1L650.9,139.5L646.1,137.2L648.2,135.5L647.5,134.6L649.8,133.7L647.3,131.4L648.2,130.3L657.6,129.1L658.7,128.3L664.8,127L666.7,125.6L671.6,126.4L673.5,129.8L676,129L679.7,130.2L680.1,132L682.5,131.8L688,128.6L687.4,129.7L691.7,132.3L700.5,140.9L701.3,139.1L705.7,141.1L709.2,140.2L710.9,140.8L712.8,142.8L714.9,143.4L716.6,144.9L719.9,144.4L722.1,146.5L720.8,148.8L718.7,149.2L719.7,152.6L718.7,154.2L712.9,153L712.9,159.3L711.7,160L706.6,161.4L710.8,167.5L709.1,168.4L709.9,170.4L709.7,171.2L705.8,173.1L705.1,174.5L701.6,175L701.1,177.2L698,176.7L696.2,177.4L693.9,179.1L694.5,179.9ZM723,146.3L725.6,145.7L729.7,142.7L733.1,141.1L735.9,142.2L738.7,142.2L741.1,143.8L743.8,143.9L748,144.8L749.7,142.4L747.7,140.4L749,136.9L752.6,138.3L755.1,138.7L758.7,139.5L760.3,142.1L764.7,143.5L767,142.9L770.2,142.5L773,142.9L776.4,144.6L778.8,146.3L781.3,146.3L785,146.8L787,146L790.3,145.4L793.1,143L794.9,143.4L796.8,144.5L799.9,144.2L799.9,146.8L799.6,150.3L800.9,151.7L802.3,151.2L805.2,151.8L806.7,150.5L809.4,151.6L813,154L813.3,155.3L810.9,154.9L807.2,155.3L805.7,156.3L804.7,158.6L801.1,160L799.2,161.8L796,161.1L794.3,160.8L793.8,163.1L795.2,164.4L796.2,165.6L794.7,166.7L793.4,168.6L790.6,169.8L786.5,170L782.4,171.2L779.8,173.1L778.2,172L774.8,172L769.9,169.9L767,169.3L763.5,169.8L757.4,169L754.4,169.1L752.1,167L749.7,163.8L747.9,163.4L743.8,161.2L739.9,160.7L736.5,160.2L735,158.6L734.7,154.6L731.8,151.8L727.5,150.5L724.6,148.7Z","x":670,"y":163,"a":["rus","chn","ind","mor"]},{"id":"ind","n":"India","d":"M750,242.6L749.8,243.9L747.7,243.9L744.1,244.6L744.7,247.3L743.3,249.4L739.3,251.8L736.4,256L734.4,258.2L731.6,260.5L731.8,262.2L730.4,263L727.7,264.3L726.4,264.5L725.7,267.2L726.7,271.8L727.1,274.8L726,278.1L726.4,284.2L724.8,284.3L723.6,287L724.6,288.2L721.8,289.2L720.9,291.6L719.8,292.6L716.7,289.3L715.1,284.4L713.7,280.8L712.5,279.1L710.7,275.7L709.6,271.3L708.9,269L705.8,264.2L703.9,257.3L702.6,252.7L702.2,248.4L701.2,245.1L697.1,247.2L694.9,246.8L690.6,242.5L691.9,241.2L690.9,239.8L687,236.8L688.7,234.4L695.3,234.4L694.3,231.4L692.4,229.5L691.7,226.8L689.6,225.2L692.3,221.5L695.8,221.7L698.3,218L699.6,214.4L701.8,210.8L701.3,208.3L703.5,206.2L700.8,204.4L699.4,202L697.8,198.9L698.9,197.4L703.4,198.2L706.5,197.7L708.7,194.7L712.7,198.9L712.9,201.8L714.5,203.6L714.7,205.4L712.5,205L714.1,208.9L717.4,211.1L721.9,213.6L722.9,212.8L725.5,213.9L728.9,216.2L730.6,216.7L731.9,218.4L734.3,219.1L737,220.7L740.4,221.5L743.9,221.9L745.6,221.1L746.4,223.9L747.8,221.3L749.3,220.4L751.5,221.2L753.1,221.3L754.6,222.2L756.9,221.8L759,219.1L761.9,216.9L764.6,217.7L766.4,216.2L768.2,218.5L767.5,220L770.8,220.5L771.3,221.8L770.4,222.5L771.1,224.7L768.8,224L765.5,226.5L765.9,228.5L764.9,231.5L765,233.3L764.2,236.2L761.7,235.4L762.2,239.1L761.7,240.3L762.3,241.8L760.9,242.7L761.2,245.2L760.1,244.7L760.7,247.5L759.6,245.7L759.1,243.9L758.3,242.1L756.8,240.1L754,239.9L754.5,241.4L753.8,243.4L752.5,242.7L752.1,243.3L751.2,242.9ZM732.8,294.2L732.5,297.9L731.2,298.9L728.6,299.7L727,296.9L726.3,291.8L727.4,286L729.6,288L731.1,290.5Z","x":722,"y":238,"a":["sea","acn","chn"]},{"id":"chn","n":"China","d":"M813.4,256.3L810.7,255.2L810.2,252.2L811.4,250.6L814.5,249.6L816.3,249.6L817.2,251L816.1,252.6L815.7,254.6ZM709.9,170.4L709.1,168.4L710.8,167.5L706.6,161.4L711.7,160L712.9,159.3L712.9,153L718.7,154.2L719.7,152.6L718.7,149.2L720.8,148.8L722.1,146.5L723,146.3L724.6,148.7L727.5,150.5L731.8,151.8L734.7,154.6L735,158.6L736.5,160.2L739.9,160.7L743.8,161.2L747.9,163.4L749.7,163.8L752.1,167L754.4,169.1L757.4,169L763.5,169.8L767,169.3L769.9,169.9L774.8,172L778.2,172L779.8,173.1L782.4,171.2L786.5,170L790.6,169.8L793.4,168.6L794.7,166.7L796.2,165.6L795.2,164.4L793.8,163.1L794.3,160.8L796,161.1L799.2,161.8L801.1,160L804.7,158.6L805.7,156.3L807.2,155.3L810.9,154.9L813.3,155.3L813,154L809.4,151.6L806.7,150.5L805.2,151.8L802.3,151.2L800.9,151.7L799.6,150.3L799.9,146.8L799.9,144.2L803.8,145.5L806.5,143.4L805.7,141.9L806.2,138.2L807.1,137.1L806,135.3L804.1,134.5L805.4,132.8L808.3,132.2L811.7,132.1L816.2,133.1L819.2,134.3L822.8,137.8L824.7,139.2L826.8,141.3L829.6,144.7L834.9,145.8L839.4,148.2L842.2,151.5L846.4,151.5L848,150.1L851.9,149.1L852.2,152.2L851.8,153.5L852.8,157.3L852.7,160.6L849.1,160L847.3,161.3L849.5,164.3L851.1,168.4L849.7,168.5L850.5,170.3L847.8,168.2L847.6,170.2L843.9,171.7L845.2,173.6L842.7,173.4L840.9,172.3L840,174.8L837.7,176.7L836.3,179L832.8,180L831.3,181.7L828.6,182.6L829.5,181L828.4,179.6L829.7,177.2L827.5,175.4L825.5,176.6L823.3,179.1L822.4,181.4L819.7,181.6L818.9,183.2L821.2,185.6L823.8,186.2L824.4,187.8L827.1,188.8L829.3,186.3L832.4,187.7L834.2,187.7L835.4,189.6L831.7,190.6L831,192.5L828.8,194.3L828.2,196.8L831.9,198.8L834.2,202.3L836.9,205.5L839.7,208.3L840.5,210.9L838.9,211.9L840.2,213.8L842.2,214.9L842.5,217.8L842.5,220.6L841,220.9L839.8,224.8L838.5,229.5L836.7,233.7L833.3,237L829.8,240L826.5,240.4L825,242L823.8,240.8L822.4,242.6L818.5,244.4L815.5,244.9L815.1,248.7L813.5,248.9L812.2,246.3L812.7,245L808.5,243.8L807.2,244.4L804,243.5L802.3,242L802.4,240L799.6,239.3L797.9,238L795.7,239.9L792.9,240.3L790.5,240.3L789,241.1L787.6,241.7L788.7,245.7L787.1,245.6L786.7,244.8L786.4,243.3L784.3,244.4L782.9,243.7L780.5,242.4L780.9,239.4L778.9,238.7L777.6,235.5L774.6,236L774.2,231.8L776.4,228.8L776,225.9L775.3,223.2L773.9,222.3L772.5,220.2L770.8,220.5L767.5,220L768.2,218.5L766.4,216.2L764.6,217.7L761.9,216.9L759,219.1L756.9,221.8L754.6,222.2L753.1,221.3L751.5,221.2L749.3,220.4L747.8,221.3L746.4,223.9L745.6,221.1L743.9,221.9L740.4,221.5L737,220.7L734.3,219.1L731.9,218.4L730.6,216.7L728.9,216.2L725.5,213.9L722.9,212.8L721.9,213.6L717.4,211.1L714.1,208.9L712.5,205L714.7,205.4L714.5,203.6L712.9,201.8L712.7,198.9L708.7,194.7L703.7,193.3L702.3,190.6L699.8,188.9L699.1,187.9L698.2,185.9L698.1,184.5L696.2,183.7L695.3,184L693.9,180.7L694.5,179.9L693.9,179.1L696.2,177.4L698,176.7L701.1,177.2L701.6,175L705.1,174.5L705.8,173.1L709.7,171.2ZM846.1,234.3L845.6,240L844.9,242.9L842.7,239.9L841.8,237.3L842.8,233.8L844.6,231.1L846.2,232.1Z","x":799,"y":205,"a":["acn","rus","sea","jap","ind"]},{"id":"jap","n":"Japón y Corea","d":"M844.7,186.7L843.1,186L843,186.7L842.3,187L841.9,186.3L841.1,186L840.1,185.4L840.3,183.9L840.8,183.5L840.3,182.8L840.3,180.9L839.8,180.3L838,179.9L836.3,179L837.7,176.7L840,174.8L840.9,172.3L842.7,173.4L845.2,173.6L843.9,171.7L847.6,170.2L847.8,168.2L850.5,170.3L851.2,170.9L850,170.7L849.4,171.9L849,173.1L850.2,175.6L849.1,176.4L848.9,177L848.3,178.1L846.6,178.6L845.8,179.6L846.3,181.1L846.2,181.5L847.5,182.1L849.7,183.6L853.8,187.8L855.4,190.1L857,194.2L856.6,196.2L854.2,196.9L852.4,198.3L849.9,198.6L848.9,196.7L848.5,194L845.9,190.3L847.8,189.7ZM887.3,181.6L886.2,185.2L887.8,188.9L887.9,191.7L889.2,193.5L888.6,196L885.6,197.7L880.6,197.9L878,201.9L875.6,200.6L874.5,197.9L869.7,198.7L866.9,200.4L863.6,200.4L867.4,203.1L867.5,209.1L866.1,210.6L864.2,209.2L863.9,206L861.7,205L859.7,202.5L862.1,201.4L862.8,199.2L865.1,197.4L866.3,194.9L871.6,193.9L874.9,194.6L875.5,188.3L878,190L880.8,186.4L881.8,185.1L881.7,180.7L879.4,176.7L879.5,174.5L882.2,173.9L886.1,178.8ZM886.7,164.8L887.8,163.3L890.6,167.2L886.9,168.2L886.2,171.7L880.7,169.3L881,173.1L877.9,173.2L875.8,169.7L875.9,167L878.7,166.8L877,161.9L876.4,159.2L881.6,162.9L884.3,164ZM868.1,201.9L868.9,199.8L870.7,200.2L871.4,198.7L873.8,199.5L874.6,200.7L873.7,202.9L872.1,201.7L870.9,202.6L870.9,204.7L868.7,203.6Z","x":883,"y":192,"a":["rus","chn"]},{"id":"sea","n":"Sudeste Asiático","d":"M914.4,330L914,341.6L913.1,353.1L910.6,350.2L907.6,349.5L906.8,350.5L902.9,350.6L904.4,347.7L906.4,346.7L905.9,342.9L904.6,339.9L898.8,336.9L896.3,336.6L891.9,333.4L890.9,335.1L889.7,335.4L889.1,334.1L889.1,332.6L886.8,330.8L890.2,329.5L892.3,329.6L892.1,328.7L887.6,328.7L886.4,326.6L883.7,325.9L882.5,324.2L886.6,323.3L888.2,322.1L893.1,323.6L893.5,324.9L894.3,330.6L897.4,332.8L900,329L903.6,326.9L906.3,326.9L908.9,328.1L911.2,329.4ZM864.4,354.1L862.2,356.7L859.5,357.5L859.2,357.1L859.6,355.9L861.1,353.7L864.2,352.3L864.6,351.5L867.3,350.7L869.4,350.6L870.4,350.1L871.6,350.6L870.4,351.5L867.1,353.1ZM892.9,345.2L892.8,342.6L893.4,341.3L894.1,340.1L894.8,341.1L894.7,342.8ZM835.9,301.6L838.2,299.1L839.5,296.3L840.8,296.3L842.4,298.1L842.7,299.6L844.7,300.6L847.3,301.7L847.2,303.1L845.1,303.3L845.7,305L843.5,306.2L841.9,309.4L844.2,312.7L843.7,314.4L847.2,317.6L843.6,318.1L842.6,320.5L842.7,323.7L839.7,326.1L839.6,329.6L838.3,335L837.8,333.8L834.3,335.4L833.2,333.2L831,333L829.5,331.9L825.8,333.1L824.8,331.4L822.8,331.6L820.2,331.2L819.9,326.5L818.4,325.5L816.9,322.5L816.5,319.4L816.8,316.1L818.6,313.7L820.9,314.9L823.2,314.3L823.8,311.3L825.1,310.6L828.7,309.8L830.8,307.1L832.2,304.8L833.4,303.5ZM878.8,330.8L882.2,331.8L883.2,334.5L880.7,333L878.1,332.7L876.4,333L874.3,332.8L875,330.9ZM871.1,334.3L869,333.6L868.4,332.1L871.5,331.9L872.3,333.1ZM874.5,313.1L874.7,315.1L876.5,315.4L876.8,316.8L876.7,319.9L875.1,319.6L874.7,321.7L875.9,323.6L875,324L873.8,321.8L872.9,317.3L873.5,314.4ZM859.2,317.7L862.7,317.6L865.7,315L866.3,315.8L863.9,319.3L861.6,320L858.6,319.3L853.5,319.5L850.8,320L850.4,322.7L853.1,325.8L854.8,324.2L860.5,323L860.2,324.6L858.9,324.1L857.6,326.2L854.8,327.6L857.6,332.1L857,333.3L859.6,337.4L859.5,339.7L857.8,340.8L856.7,339.5L858.3,336.6L855.2,338L854.5,337L855,335.7L852.8,333.6L853.2,330.1L851.1,331.2L851.2,335.3L851.1,340.4L849.2,340.9L847.9,339.9L848.9,336.6L848.6,333.2L847.3,333.2L846.4,330.8L847.7,328.4L848.2,325.6L849.7,320.3L850.4,318.8L853,316.2L855.4,317.2ZM849.5,357.2L845.7,354.7L848.6,354L850.1,355.1L851.1,356.1L850.8,357.1ZM853.2,351.1L855.3,350.8L858.1,349.5L857.5,351.5L852.9,352.5L848.8,352L848.9,350.7L851.4,350ZM843.9,350.4L845.8,350.2L846.4,351.7L842.9,352.4L840.7,352.8L839.1,352.8L840.3,350.8L842,350.7L842.9,349.5ZM814.5,343.6L814.8,344.8L820.7,345.2L821.4,343.7L827,345.4L828,347.7L832.5,348.4L836.1,350.5L832.5,351.8L829.3,350.4L826.5,350.5L823.4,350.2L820.5,349.6L817.1,348.2L814.9,347.9L813.6,348.3L808.1,346.9L807.7,345.4L804.9,345.1L807.1,341.7L810.8,341.9L813.2,343.3ZM802.4,324.7L802.9,327.1L804,329.1L806.2,329.4L807.7,331.7L806.8,336.1L806.4,341.6L803,341.6L800.6,338.7L796.8,335.8L795.5,333.6L793.3,330.7L791.8,328.1L789.5,323.1L786.8,320.2L785.9,317.1L784.8,314.4L782,312.2L780.3,309.1L778,307.1L774.7,303.2L774.3,301.4L776.3,301.6L781,302.3L783.9,305.7L786.3,308.1L788,309.6L791,313.4L794.1,313.5L796.7,315.9L798.5,318.8L800.8,320.5L799.6,323.4L801.3,324.6ZM788.8,297.9L787.5,296.6L786.9,294.8L785.2,292.8L783.6,291.2L783.2,293.2L782.6,291.3L782.7,289.1L783.4,285.7L782.9,283L783.7,280.3L782.5,278.2L782.4,274.3L780.9,272.5L779.5,268.3L778.5,263.8L776.8,260.8L775.1,262.6L771.9,265.1L770.2,264.8L768.2,264L768.8,259.6L767.7,256.3L764.8,252.2L765,250.9L763.2,250.4L760.7,247.5L760.1,244.7L761.2,245.2L760.9,242.7L762.3,241.8L761.7,240.3L762.2,239.1L761.7,235.4L764.2,236.2L765,233.3L764.9,231.5L765.9,228.5L765.5,226.5L768.8,224L771.1,224.7L770.4,222.5L771.3,221.8L770.8,220.5L772.5,220.2L773.9,222.3L775.3,223.2L776,225.9L776.4,228.8L774.2,231.8L774.6,236L777.6,235.5L778.9,238.7L780.9,239.4L780.5,242.4L782.9,243.7L784.3,244.4L786.4,243.3L786.7,244.8L787.1,245.6L788.7,245.7L787.6,241.7L789,241.1L790.5,240.3L792.9,240.3L795.7,239.9L797.9,238L799.6,239.3L802.4,240L802.3,242L804,243.5L807.2,244.4L803.7,247.4L801.7,250.8L801.4,253.3L804.3,257L807.7,261.7L810.8,263.9L813,266.7L815.1,273.3L815.3,279.5L813,281.8L809.7,284.1L807.4,287.1L803.9,290.4L802.6,288.1L803.3,285.7L800.9,283.7L798.3,283.2L796.9,281.3L795,277.7L792.2,276L789.6,276.1L789.8,273.3L787.1,273.3L787.2,277.2L786,282.4L785.2,285.6L785.6,288.1L787.6,288.2L789.1,291.5L789.8,294.5L791.6,296.6L793.5,297L795.1,298.8L795.9,299.1L797.7,301.3L799.1,303.6L799.4,306L799.1,307.6L799.4,308.9L799.7,311L800.8,311.9L802,315.1L802,316.3L799.8,316.5L796.9,313.9L793.2,311.1L792.8,309.3L791,306.9L790.5,304L789.3,302L789.6,299.4ZM850.3,275.8L848.4,273.1L851,273.3L852.3,274.5L851.8,277.6ZM856.6,285.5L857.3,284.5L857.4,282.3L859.1,282.1L858.8,284.5L860.7,281.1L860.8,284.4L859.8,285.6L859,287.8L858.1,288.9L856.1,286.4ZM868.6,291L869.1,293.4L869.4,295.4L868.6,298.6L867.2,295L865.9,296.8L867.1,299.4L866.3,301.1L862.6,299L861.6,296.5L862.4,294.8L860.3,293.1L859.5,294.6L858,294.4L855.9,296.4L855.3,295.4L856.3,292.4L858.2,291.4L859.7,290.1L860.9,291.7L863.2,290.7L863.6,289.1L865.7,289L865.3,286.3L867.9,288L868.3,289.7ZM844.4,287.8L840.6,291.2L841.9,288.7L843.9,286.5L845.5,284.1L846.8,280.6L847.6,283.5L845.8,285.4ZM852.1,256.2L851.9,257.7L853.3,260.2L852.9,263.2L851.3,264.4L851.3,267.2L852.3,270.1L854,270.5L855.3,270L859.3,272L859.2,273.9L860.3,274.8L860.2,276.4L857.6,274.7L856.3,272.8L855.7,274.1L853.5,272L850.8,272.5L849.2,271.7L849.2,270.3L850,269.4L849,268.6L848.7,269.8L847,267.8L846.3,266.2L845.7,262.8L847.1,264L846.6,258.5L847.1,255.2L848.9,255.2L850.9,256.2L851.7,255.3ZM854.4,280.4L853.8,278.7L855.7,279.8L857.7,279.8L857.8,281.3L856.5,282.8L854.7,283.9L854.4,282.2ZM864.7,277.8L866,281.7L863.5,280.8L863.7,282L864.7,284.1L863.3,284.9L862.9,282.5L862,282.3L861.3,280.1L863.1,280.4L862.9,279.1L860.8,276.4L863.7,276.4Z","x":791,"y":261,"a":["oce","chn","ind"]},{"id":"oce","n":"Oceanía","d":"M914.4,330L919.6,332.5L925.2,334.5L927.2,336.3L928.9,338.1L929.2,340.2L934.2,342.4L934.8,344.2L931.9,344.6L932.4,347L935,349.3L936.6,353.1L938.3,353L938,354.5L940.3,355.1L939.3,355.8L942.4,357.3L942,358.3L939.9,358.6L939.3,357.6L936.7,357.2L933.7,356.7L931.6,354.4L930,352.5L928.7,349.4L924.9,347.8L922.2,348.9L920.3,350L920.4,352.6L917.9,353.9L916.2,353.3L913.1,353.1L914,341.6ZM949.9,333.8L951,334.9L951.3,336.8L950.3,337.7L949.8,335.6L949.1,334.2L947.8,333.1L946.1,331.6L944,330.5L944.8,329.7L946.5,330.7L947.5,331.5L948.7,332.3ZM945.4,341.5L943.6,342.4L942,343.2L940.4,343.2L938,342.2L936.3,341.2L936.6,340.1L939.3,340.6L941,340.3L941.6,338.6L942,338.5L942.2,340.4L944,340.1L944.9,338.9L946.7,337.7L946.4,335.6L948.3,335.5L948.9,336.1L948.7,338.1L947.5,340.2L945.9,340.5ZM956.1,339.7L956.9,340.5L958.3,342.8L959.6,344L959.1,345L958.2,345.3L957,344L955.8,341.7L955.4,339L955.8,338.7ZM989.1,377.2L990.6,379.2L989.5,379.7L988.8,378.1ZM988,376.4L987.7,375.4L988.2,372.7L989.4,373.7L989.4,376.6L988.6,376.2ZM980.4,395.6L982.3,397.8L983.4,399.4L982,400.3L980.6,399.3L978.9,397.7L977.5,395.8L976.2,393.3L976.1,392.1L977.4,392.2L978.7,393.4L979.7,394.6ZM976.8,358L977.5,359.2L975.4,359.2L974.5,357L976.2,357.8ZM975.8,354.8L975.3,355.5L973.4,352.4L973,350.3L974,350.3L974.8,353.1ZM973.2,355.8L972,355.9L970.2,355.5L969.6,355L970,353.6L971.9,354.1L972.8,354.9ZM970.2,349.2L970.8,350.4L970.9,351.1L968.6,349.6L967.1,348.3L966,347.1L966.5,346.7L967.9,347.6ZM962.9,345.7L964,346.9L963.4,347L962.1,346.2L961,344.8L961.2,344.2ZM984.6,463.2L982.4,465.1L979.6,467.5L976.6,468.9L976.6,468L975.8,467.5L979.1,464.6L979.3,462.6L977.1,461.2L977.9,459.9L980.6,458.7L982.6,455.9L983.7,453.7L983.8,451.3L984.2,450.7L983.6,449.2L982.9,446L982.9,443.5L984.1,443.2L984.7,445.2L986.5,446.1L985.7,449.3L985.9,453L987.2,450.6L988,451.6L987,454.3L988.6,455.4L990.4,455.7L992.8,454.4L994,454.8L991.6,457.9L989.5,460L987.4,459.9L986,461L985.4,462.5ZM957,475.5L960.5,473.6L963.3,471.8L966.1,469.2L967.7,468.3L969.3,466.3L972.2,464.7L972,466.2L971.7,467.6L974.6,466.2L974.5,467.7L973.6,469.2L971.6,470.8L968.1,473.4L965.8,474.8L965.8,476.5L963.6,476.5L960.4,477.9L958.2,480.2L954.3,483.7L951.1,485.2L949.1,486.2L946.6,486.2L945.6,485L942.8,484.8L943.2,483.5L946.3,480.9L952,477.5L954.2,476.8ZM900.9,465.8L902.5,466L900.6,470.2L899,471.4L897.2,474.3L896.8,473.3L893.5,475.7L893.1,475.5L891.4,475.4L891.3,472.4L892.1,470.1L892,467L892.8,465.4L894.5,465.7L896.6,467L898.4,466.5ZM851.5,435.3L847.8,437.1L845.1,437.9L843.9,439.8L842.4,441.2L839.9,441.3L838,441.6L835.6,441L833.4,441.4L831.4,441.5L829.1,443.4L828.3,443.3L826.5,444.3L824.7,445.4L822.7,445.3L820.8,445.3L818.4,443L817.1,442.3L817.8,440.3L819.3,439.8L820.1,439L820.3,437.7L821.4,435.2L821.7,433.1L821.1,429.5L821.2,427.5L821.9,425.5L821.3,423.1L821.5,422.1L820.5,420.7L820.8,417.9L819.8,415.1L819.7,413.5L820.7,415.1L820.4,411.8L821.7,412.8L822.2,414.2L822.6,412.4L821.7,409.5L821.7,408.4L821.2,407.4L822,405.3L822.7,404.4L823.5,402.6L823.6,400.6L825.3,398L825,400.7L826.8,398.3L829.4,397.1L831.1,395.6L833.7,394.2L835.1,394L835.8,394.4L838.4,393.1L840.3,392.7L840.9,391.9L841.8,391.6L843.4,391.7L846.8,390.6L848.7,389L849.8,387.1L851.8,385.3L852.2,383.9L852.6,382L855.2,379L856,382L857.4,381.3L856.5,379.7L857.8,377.9L859,378.7L859.7,376L861.6,374.2L862.6,372.8L864.2,372.2L864.3,371.3L865.6,371.7L865.8,370.8L867.2,370.3L868.7,369.8L870.7,371.4L872.1,373.5L874,373.5L875.9,373.9L875.5,371.9L877.4,369.1L878.9,368.2L878.5,367.3L880.1,365.2L882.1,364L883.6,364.4L886.2,363.7L886.4,361.9L884.3,360.8L885.9,360.2L887.9,361.1L889.3,362.6L891.8,363.5L892.7,363.1L894.4,364.2L896.3,363.2L897.4,363.5L898.2,362.8L899.4,364.6L898.3,366.5L897,367.9L895.9,368L896.1,369.5L895,371.2L893.6,373L893.7,374L895.8,375.9L897.9,377.1L899.3,378.3L901.1,380.4L902,380.4L903.4,381.3L903.7,382.4L906.3,383.6L908.5,382.4L909.5,380.5L910.4,378.9L911.1,377L912.4,374.1L912.3,372.4L912.7,371.4L912.6,369.4L913.4,366.7L914.1,366L913.8,364.8L914.7,362.9L915.5,361L915.7,359.9L917,358.6L917.7,360.3L917.6,362.6L918.3,363L918.3,364.5L919.1,366.3L919.1,368.3L918.8,369.6L919.4,372.4L921.6,371L922.4,372.5L923.6,373.9L923,375.5L923.1,378.5L923.3,380.3L924,380.8L924.2,383.8L923.5,385.6L924,388L926.9,389.9L928.6,391.6L930.3,393.1L929.7,394L930.9,396.2L931.1,400.1L932.5,399.3L933.3,400.8L934.2,400.3L933.7,404.1L935.2,406.3L936.2,407.6L937.7,410.5L937.6,413.4L937.1,415.4L936.2,417.6L936.6,420.6L935.3,423.8L934.2,425.4L932.3,428.6L931.6,430.7L930.1,433.2L927.5,436.5L924.7,438.2L922.5,441L920.8,442.7L918.7,445.8L916.8,447.6L915,450.2L913.5,452.7L913.2,453.8L911,455L907.7,455.2L904.4,456.6L902.5,458L900.1,459.5L898.4,458L897,457.3L898.3,455.5L896.4,456.2L892.8,458.7L890.7,457.8L889.4,457.2L887.9,456.9L885.5,455.9L884.6,453.7L885.2,451L885.3,449.2L884.5,447.8L881.9,447.4L883.5,445.6L883.8,443L881.4,445.5L878.6,446.1L880.9,444.1L882.1,442.1L883.8,440.4L884.6,437.7L881.1,440.8L878.9,442L876.7,444.8L875,443.3L875.8,441.5L874.9,438.9L873.8,437.5L874.6,436.7L871.6,434.5L869.6,434.4L867.4,432.7L862.1,433L857.9,434.3L854.2,435.5Z","x":881,"y":405,"a":["sea"]},{"id":"afn","n":"Norte de África","d":"M518,203.1L521.4,204.3L522.6,204L525.1,204.6L528.9,206.2L530.4,209.4L533,210.1L537.1,211.6L540.3,213.3L541.7,212.4L543.1,210.8L542.3,208L543.2,206.3L545.2,204.6L547.2,204.2L551.1,204.9L552.2,206.5L553.3,206.5L554.2,207.1L557.1,207.5L557.9,208.7L561.8,208.6L564.6,209.6L567.6,210.6L568.9,211.2L571.1,210.1L572.3,209L574.8,208.7L576.9,209.2L577.8,211L578.4,209.8L580.8,210.6L583.1,210.8L584.5,209.9L586.5,215.1L586.8,216.1L586.1,217.5L585.6,220.2L584.9,222.1L584.2,222.7L583.2,221.5L581.8,219.9L579.4,214.8L579.1,215.1L580.5,218.9L582.6,222.5L585.1,228L586.3,230L587.3,232L590.2,235.9L589.6,236.6L589.9,238.9L593.5,242.1L594,242.8L582.2,242.8L570.6,242.8L558.6,242.8L558.7,249.9L555.3,249.9L555.3,251.4L543.2,244.6L531.2,237.8L528.2,239.7L526.1,241.1L524.4,239.1L519.7,237.6L509.4,244.3L500.7,251.3L496.5,252.9L493.1,253.3L493.1,251L491.7,250.4L489.9,249.4L489.2,247.7L479.2,240L469.4,232.2L458.6,223.6L458.3,229L448.6,228.8L448.3,237.9L445.5,238.2L444.7,240.1L445,245.2L433.3,245.2L432.6,246.4L432.8,244.9L433,243.2L434.2,242.2L435.3,240.4L435.1,239.2L436.3,236.7L438.1,234.4L439.1,233.8L440,231.7L440.2,229.8L441.3,227.6L443.4,226.3L445.5,222.7L445.5,222.7L447.1,221.3L449.8,220.9L452.3,218.5L453.8,217.5L456.4,214.5L455.9,210.1L457.1,207L457.6,205.1L459.6,202.7L462.6,201.1L464.8,199.6L466.9,196L467.9,193.8L470.1,193.8L471.7,195.3L474.5,195.1L477.4,195.8L478.7,195.9L481.5,193.9L484.6,193.3L486.5,191.8L489.3,190.8L494.1,190.1L498.9,189.8L500.3,190.4L503,189L506.1,188.9L507.2,189.8L509.2,189.6L512.3,188.1L514.3,188.5L514.2,190.3L516.6,189L516.8,189.7L515.4,191.5L515.4,193.1L516.4,194L516,197.1L514.1,198.9L514.7,200.8L516.2,200.9L516.9,202.6Z","x":494,"y":218,"a":["afo","afe","afc","mor","eoc"]},{"id":"afo","n":"África Occidental","d":"M432.6,246.4L433.3,245.2L445,245.2L444.7,240.1L445.5,238.2L448.3,237.9L448.6,228.8L458.3,229L458.6,223.6L469.4,232.2L479.2,240L489.2,247.7L489.9,249.4L491.7,250.4L493.1,251L493.1,253.3L496.5,252.9L500.7,251.3L509.4,244.3L519.7,237.6L524.4,239.1L526.1,241.1L528.2,239.7L529,245.3L530.1,246.2L530.1,247.3L531.4,248.5L530.8,250.1L529.7,257.3L529.6,261.9L525.7,265.3L524.4,269.9L525.7,271.2L525.7,273.5L527.6,273.6L527.3,275.3L526.5,275.5L526.4,276.6L527.6,278L527.3,278.7L527.1,279.8L524.6,282.6L523.8,284.9L523.3,286.7L522.7,287.5L522.1,290L520.5,291.4L520,293.2L519.3,294.6L519,296.1L516.9,297.3L515.2,295.9L514.1,295.9L512.2,298L511.4,298L509.9,301.4L509.1,303.9L505.9,305.2L504.8,305L503.6,305.8L501.2,305.7L499.5,303.5L498.5,301L496.4,298.6L494.1,298.7L491.4,298.7L488.9,299.1L486.4,299.8L481.6,301.9L479.9,303.1L477.1,304.2L474.4,303.2L473,303.2L470.9,302.5L468.9,302.5L465.3,303.2L463.2,304.2L460.1,305.5L459.5,305.4L458.7,305.4L455.6,303.7L452.9,301L450.3,299.1L448.2,296.8L447.4,296.5L445.2,295.1L443.7,293.2L443.2,291.9L442.8,289.3L441.5,287.2L440.4,285.8L439.6,285.4L438.9,284.7L438.5,283.1L438.1,282.3L437.2,281.7L435.6,280.2L434.4,280L433.7,279L433.7,278.5L432.8,277.7L432.7,277L432.2,274.2L432.7,272.7L431.5,269.9L430,268.6L431.4,268L432.9,265.5L433.7,263.7L433.5,261.7L434.4,260L434.9,256.6L434.7,253.1L434.4,251.4L434.8,249.6L434.1,247.9Z","x":468,"y":271,"a":["afn","afc","bra"]},{"id":"afc","n":"África Central","d":"M517,334.9L513.9,331.3L511.9,328.4L510,324.8L510.1,323.6L510.8,322.5L511.5,319.9L512.1,317.3L511.6,316.7L512.6,312.7L513.1,310L511.9,307.6L510.5,307L509.9,305.4L509.1,304.9L509.1,303.9L509.9,301.4L511.4,298L512.2,298L514.1,295.9L515.2,295.9L516.9,297.3L519,296.1L519.3,294.6L520,293.2L520.5,291.4L522.1,290L522.7,287.5L523.3,286.7L523.8,284.9L524.6,282.6L527.1,279.8L527.3,278.7L527.6,278L526.4,276.6L526.5,275.5L527.3,275.3L527.6,273.6L525.7,273.5L525.7,271.2L524.4,269.9L525.7,265.3L529.6,261.9L529.7,257.3L530.8,250.1L531.4,248.5L530.1,247.3L530.1,246.2L529,245.3L528.2,239.7L531.2,237.8L543.2,244.6L555.3,251.4L555.7,265.5L553.1,265.3L551.8,267.9L551,270.1L551.6,270.9L550.6,272L551,273.5L550.2,274.9L550,276.2L551,276L551.7,277.4L551.7,279.5L552.9,280.5L552.8,281.4L553.2,282.9L555,285.1L555,286.5L554.5,288L554.7,289.1L555.8,290.1L558.1,291.7L559.8,293.1L559.9,294.3L561.9,296.1L563.2,297.7L564,299.8L566.3,301.2L566.8,302.3L568.7,305.2L570,305.7L570.9,305.1L572.3,305.3L574,304.5L574.7,306.1L577.4,308.4L577.3,312.6L578.5,313L577.5,314.3L576.3,315.2L575.2,317.1L574.5,318.7L574.3,321.6L573.6,322.9L573.6,325.6L574.3,325.9L576.2,324.9L577.4,326.8L577.2,328.9L576.3,329.4L576.5,330.8L577.1,331.6L577.2,332.7L576.4,333.5L575.2,335.3L574.1,336.6L572.8,336.8L573.3,340L573,341.9L573.6,343.9L575.4,345.9L577,350.4L575.8,350L571.7,350.6L570.8,351L569.9,353.3L570.6,354.9L570,359L569.6,362.6L570.4,363.2L572.5,364.6L573.3,364L573.5,367.8L571.2,367.8L570,365.8L568.9,364.3L566.5,363.8L565.9,361.9L564,363.1L561.6,362.6L560.6,361L558.7,360.6L557.2,360.7L557.1,359.6L556,359.5L554.6,359.3L552.8,359.9L551.4,359.8L550.7,360.1L550.9,355.9L549.9,354.6L549.7,352.4L550.1,350.2L549.5,348.9L549.5,346.6L545.8,346.7L546.1,345.4L544.5,345.4L544.3,346L542.4,346.2L541.7,348.2L541.2,349.1L539.5,348.6L538.5,349.1L536.5,349.4L535.3,347.5L534.6,346.4L533.8,344.3L533,341.6L524,341.6L522.9,342L522.1,342L520.8,342.4L520.4,341.3L521.1,341L521.2,339.4L521.7,338.5L522.9,337.8L521.7,336.5L520.8,337.1L519.6,338.7Z","x":541,"y":315,"a":["afe","afs","afo","afn"]},{"id":"afe","n":"África Oriental","d":"M603,337.4L601.5,341.7L601.6,343.8L603.6,345.1L603.7,346L602.8,348.1L602.9,349.2L602.7,350.9L603.7,353.1L604.9,356.6L606,357.4L603.5,359.4L600.2,360.8L598.3,360.7L597.2,361.8L595.1,361.9L594.3,362.3L590.7,361.3L588.4,361.6L587.6,356.8L586.6,355.2L586,354.2L583.1,353.5L581.4,352.5L579.4,351.9L578.2,351.3L577,350.4L575.4,345.9L573.6,343.9L573,341.9L573.3,340L572.8,336.8L574.1,336.6L575.2,335.3L576.4,333.5L577.2,332.7L577.1,331.6L576.5,330.8L576.3,329.4L577.2,328.9L577.4,326.8L576.2,324.9L574.3,325.9L573.6,325.6L573.6,322.9L574.3,321.6L574.5,318.7L575.2,317.1L576.3,315.2L577.5,314.3L578.5,313L577.3,312.6L577.4,308.4L574.7,306.1L574,304.5L572.3,305.3L570.9,305.1L570,305.7L568.7,305.2L566.8,302.3L566.3,301.2L564,299.8L563.2,297.7L561.9,296.1L559.9,294.3L559.8,293.1L558.1,291.7L555.8,290.1L554.7,289.1L554.5,288L555,286.5L555,285.1L553.2,282.9L552.8,281.4L552.9,280.5L551.7,279.5L551.7,277.4L551,276L550,276.2L550.2,274.9L551,273.5L550.6,272L551.6,270.9L551,270.1L551.8,267.9L553.1,265.3L555.7,265.5L555.3,251.4L555.3,249.9L558.7,249.9L558.6,242.8L570.6,242.8L582.2,242.8L594,242.8L595.2,246.3L594.5,246.9L595.1,250.6L596.4,254.8L597.6,255.7L599.3,257L601.2,261.2L602.2,264.4L603.9,266.1L608.2,269.5L609.9,271.5L611.6,273.6L612.6,274.8L614.2,275.8L614.9,276.9L614.9,278.4L613.2,279.3L614.5,280.2L615.5,280.9L616.2,282.4L617.6,283.8L619.1,283.9L621.9,282.9L625.2,282.5L627.9,281.4L629.4,281.2L630.4,280.5L632.2,280.4L633.1,280.4L634.5,279.8L636.1,279.5L637.5,278.3L638.6,278.2L638.8,279.2L638.6,281.3L638.6,283.1L638,284.4L637.3,288.3L635.9,292.2L634.2,296.7L631.6,301.9L629.1,305.9L625.5,310.7L622.5,313.6L617.9,317.1L615.1,319.8L611.7,324.1L611,326L610.3,326.8L608.2,328.2L607.4,329.7L606.3,329.9L605.8,332.4L604.8,333.9L604.2,336.2Z","x":579,"y":276,"a":["afc","afs","afn","mor"]},{"id":"afs","n":"África Austral","d":"M518.9,382.2L518.7,379.9L519.1,376.8L520.1,373.6L520.3,372L521.3,368.8L522,367.4L523.8,365.1L524.7,363.5L525.1,360.8L524.9,358.8L524,357.6L523.2,355.4L522.5,353.3L522.6,352.6L523.6,351.2L522.7,347.7L522,345.4L520.5,343.1L520.8,342.4L522.1,342L522.9,342L524,341.6L533,341.6L533.8,344.3L534.6,346.4L535.3,347.5L536.5,349.4L538.5,349.1L539.5,348.6L541.2,349.1L541.7,348.2L542.4,346.2L544.3,346L544.5,345.4L546.1,345.4L545.8,346.7L549.5,346.6L549.5,348.9L550.1,350.2L549.7,352.4L549.9,354.6L550.9,355.9L550.7,360.1L551.4,359.8L552.8,359.9L554.6,359.3L556,359.5L557.1,359.6L557.2,360.7L558.7,360.6L560.6,361L561.6,362.6L564,363.1L565.9,361.9L566.5,363.8L568.9,364.3L570,365.8L571.2,367.8L573.5,367.8L573.3,364L572.5,364.6L570.4,363.2L569.6,362.6L570,359L570.6,354.9L569.9,353.3L570.8,351L571.7,350.6L575.8,350L577,350.4L578.2,351.3L579.4,351.9L581.4,352.5L583.1,353.5L586,354.2L586.6,355.2L587.6,356.8L588.4,361.6L590.7,361.3L594.3,362.3L595.1,361.9L597.2,361.8L598.3,360.7L600.2,360.8L603.5,359.4L606,357.4L606.5,359L606.2,362.5L606.5,365.6L606.5,371.1L606.9,372.9L605.9,375.4L604.7,377.9L602.6,380.1L599.8,381.4L596.4,383.2L592.8,387L591.6,387.6L589.4,390.2L588.2,391L587.8,393.5L589.1,396.2L589.6,398.3L589.6,399.4L590.1,399.2L589.9,402.7L589.3,404.3L590,404.9L589.5,406.4L588.2,407.7L585.6,408.9L582,410.8L580.6,412.1L580.8,413.6L581.5,413.9L581.2,415.8L580.3,418.4L579.8,421.3L579,422.9L576.9,424.7L576.3,425.2L574.9,427.1L574,428.9L572.2,431.4L568.7,435.1L566.6,437.3L564.3,438.9L561.2,440.3L559.7,440.4L559.3,441.4L557.6,440.9L556.1,441.6L553,440.9L551.3,441.3L550.1,441.1L547,442.6L544.5,443.1L542.7,444.5L541.4,444.5L540.2,443.3L539.3,443.2L538,441.6L537.9,442.1L537.5,441.2L537.6,439.1L536.7,436.7L537.7,436L537.7,433.3L535.8,430L534.4,426.9L534.4,426.9L532.4,422.3L530.2,419.6L529.1,417L528.5,413.5L527.8,411L526.8,405.5L526.8,401.2L526.4,399.3L525.3,397.8L523.7,394.9L522.2,390.6L521.5,388.4L519.1,384.9ZM522.9,337.8L521.7,338.5L521.2,339.4L521.1,341L520.4,341.3L519.6,338.7L520.8,337.1L521.7,336.5ZM633.8,365L634.6,366.5L635.2,368.9L635.5,373.1L636.2,374.8L635.8,376.5L635.2,377.5L634.3,375.5L633.7,376.5L634.1,379.1L633.8,380.6L632.9,381.5L632.5,384.5L631.1,388.6L629.3,393.5L627,400.3L625.5,405.2L623.9,409.3L621.4,410.2L618.7,411.7L617.1,410.8L614.8,409.5L614.1,407.6L614.1,404.5L613.2,401.6L613.1,399.1L613.8,396.5L615.2,395.9L615.3,394.7L616.9,392L617.3,389.7L616.7,388.1L616.2,385.8L616.1,382.5L617.3,380.6L617.8,378.3L619.3,378.2L621,377.4L622.2,376.8L623.5,376.8L625.3,374.7L627.9,372.5L628.9,370.8L628.6,369.2L629.8,369.7L631.6,367.2L631.8,365.1L632.8,363.5Z","x":556,"y":394,"a":["afe","afc"]}],"S":["M338.6 88.5Q349.9 98.0 364.4 94.7","M453.5 94.7Q475.6 109.0 501.4 104.1","M445.4 99.4Q455.3 114.6 472.9 118.7","M96.6 93.1Q89.8 93.1 83.1 93.1","M900.4 91.6Q921.4 91.6 942.4 91.6","M875.1 154.2Q873.8 160.6 878.8 164.7","M469.3 190.8Q466.9 193.0 468.5 195.8","M881.5 363.3Q877.3 354.1 867.4 352","M376.2 342.1Q421.7 320.6 431.8 271.2","M615.4 276.2Q613.9 281.4 618.7 284"]};
+const T = MAP.T, TI = {}; T.forEach(t => TI[t.id] = t);
+const COLORS = ['#d64541', '#2e86de', '#2fa866', '#e0a526'];
+const CAT = {
+  geo: ['Geografía', '#2f8f88'], his: ['Historia', '#a8652b'], cie: ['Ciencia', '#5b8a23'], dep: ['Deportes', '#2e6fb8'],
+  ent: ['Entretenimiento', '#9a4fb5'], art: ['Arte y Letras', '#b8434d'], tec: ['Tecnología', '#4a5fc9'], per: ['Perú', '#c62f2f']
+};
+/* Opción múltiple: [categoría, pregunta, CORRECTA, incorrecta, incorrecta, incorrecta] */
+const MQ = [
+['geo','¿Cuál es la capital de Australia?','Canberra','Sídney','Melbourne','Perth'],
+['geo','¿Cuál es la capital de Canadá?','Ottawa','Toronto','Montreal','Vancouver'],
+['geo','¿Cuál es el río más largo de Europa?','Volga','Danubio','Rin','Sena'],
+['geo','¿Qué país tiene más habitantes del mundo?','India','China','Estados Unidos','Indonesia'],
+['geo','¿Cuál es el desierto no polar más árido del mundo?','Atacama','Sahara','Gobi','Kalahari'],
+['geo','¿Cuál es la capital de Turquía?','Ankara','Estambul','Esmirna','Antalya'],
+['geo','¿Cuál es el país más grande de Sudamérica?','Brasil','Argentina','Perú','Colombia'],
+['geo','¿Cuál es la montaña más alta de América?','Aconcagua','Huascarán','Chimborazo','Denali'],
+['geo','¿Cuál es el océano más grande?','Pacífico','Atlántico','Índico','Ártico'],
+['geo','¿Cuál es la capital constitucional de Bolivia?','Sucre','La Paz','Cochabamba','Santa Cruz'],
+['geo','¿Cuál es la capital de Nueva Zelanda?','Wellington','Auckland','Christchurch','Queenstown'],
+['geo','¿Cuál es la capital de Brasil?','Brasilia','Río de Janeiro','São Paulo','Salvador'],
+['geo','¿Qué país tiene forma de bota?','Italia','Grecia','Portugal','Croacia'],
+['geo','¿Cuál es el país más pequeño del mundo?','Ciudad del Vaticano','Mónaco','San Marino','Liechtenstein'],
+['geo','¿Cuál es la capital de Corea del Sur?','Seúl','Busan','Pionyang','Incheon'],
+['geo','¿Cuál de estos países NO limita con el Perú?','Venezuela','Ecuador','Bolivia','Chile'],
+['geo','¿En qué país está el monte Kilimanjaro?','Tanzania','Kenia','Uganda','Etiopía'],
+['geo','¿Cuál es la capital de Marruecos?','Rabat','Casablanca','Marrakech','Fez'],
+['geo','¿Cuál es el río más caudaloso del mundo?','Amazonas','Nilo','Congo','Yangtsé'],
+['geo','¿Qué estrecho separa Europa de África?','Gibraltar','Bósforo','Magallanes','Ormuz'],
+['geo','¿En qué país está la ciudad de Petra?','Jordania','Egipto','Israel','Siria'],
+['geo','¿Cuál es la capital de Suiza?','Berna','Zúrich','Ginebra','Basilea'],
+['geo','¿Cuál es la capital de Escocia?','Edimburgo','Glasgow','Aberdeen','Dublín'],
+['geo','¿Cuál es el país más extenso del mundo?','Rusia','Canadá','China','Estados Unidos'],
+['geo','¿Cuál es la capital de Egipto?','El Cairo','Alejandría','Luxor','Giza'],
+['geo','¿Qué cordillera recorre Sudamérica de norte a sur?','Los Andes','Los Alpes','El Himalaya','Los Urales'],
+['geo','¿En qué continente está Mongolia?','Asia','Europa','África','Oceanía'],
+['geo','¿Cuál es la capital de Argentina?','Buenos Aires','Córdoba','Rosario','Mendoza'],
+['geo','¿Qué país tiene la ciudad de Marrakech?','Marruecos','Túnez','Argelia','Egipto'],
+['geo','¿Cuál es la capital de Colombia?','Bogotá','Medellín','Cali','Cartagena'],
+['geo','¿Cuál es la capital de Portugal?','Lisboa','Oporto','Coímbra','Braga'],
+['geo','¿En qué país está la Gran Barrera de Coral?','Australia','Indonesia','Filipinas','Nueva Zelanda'],
+['geo','¿Qué país es famoso por sus fiordos?','Noruega','Irlanda','Polonia','Hungría'],
+['his','¿Quién fue el primer presidente de Estados Unidos?','George Washington','Abraham Lincoln','Thomas Jefferson','John Adams'],
+['his','¿Quién proclamó la independencia del Perú?','José de San Martín','Simón Bolívar','Antonio José de Sucre','Ramón Castilla'],
+['his','¿Qué inca fue capturado por Pizarro en Cajamarca?','Atahualpa','Huáscar','Pachacútec','Manco Cápac'],
+['his','¿Qué presidente abolió la esclavitud en el Perú?','Ramón Castilla','Agustín Gamarra','Nicolás de Piérola','Manuel Pardo'],
+['his','¿Quién fue el héroe peruano del combate de Angamos?','Miguel Grau','Francisco Bolognesi','Andrés A. Cáceres','Alfonso Ugarte'],
+['his','¿Quién dijo "Tengo deberes sagrados que cumplir y los cumpliré hasta quemar el último cartucho"?','Francisco Bolognesi','Miguel Grau','Alfonso Ugarte','José Olaya'],
+['his','¿Qué cultura construyó la ciudadela de Chan Chan?','Chimú','Moche','Inca','Nasca'],
+['his','¿A qué cultura pertenece el Señor de Sipán?','Moche','Chimú','Chavín','Paracas'],
+['his','¿Cuál fue la capital del Imperio inca?','Cusco','Lima','Cajamarca','Quito'],
+['his','¿Quién fue el primer emperador de Roma?','Augusto','Julio César','Nerón','Calígula'],
+['his','¿Sobre qué ciudad se lanzó la primera bomba atómica en una guerra?','Hiroshima','Nagasaki','Tokio','Osaka'],
+['his','¿Qué país regaló la Estatua de la Libertad a Estados Unidos?','Francia','Reino Unido','España','Italia'],
+['his','¿Quién lideró la Revolución cubana?','Fidel Castro','Hugo Chávez','Salvador Allende','Juan Perón'],
+['his','¿En qué batalla fue derrotado Napoleón definitivamente?','Waterloo','Austerlitz','Trafalgar','Jena'],
+['his','¿Quién fue el primer ser humano en pisar la Luna?','Neil Armstrong','Buzz Aldrin','Yuri Gagarin','John Glenn'],
+['his','¿Quién fue el primer ser humano en viajar al espacio?','Yuri Gagarin','Neil Armstrong','Valentina Tereshkova','Alan Shepard'],
+['his','¿Contra qué país lucharon Perú y Bolivia en la Guerra del Pacífico?','Chile','Ecuador','Argentina','Colombia'],
+['his','¿Cuál era la capital del Imperio bizantino?','Constantinopla','Roma','Atenas','Alejandría'],
+['his','¿De qué faraón descubrió Howard Carter la tumba en 1922?','Tutankamón','Ramsés II','Keops','Akenatón'],
+['his','¿En qué país nacieron los Juegos Olímpicos antiguos?','Grecia','Italia','Egipto','Turquía'],
+['his','¿Cómo se llamaba la nave principal de Colón en 1492?','Santa María','La Pinta','La Niña','Victoria'],
+['his','¿Quién encabezó la gran rebelión indígena de 1780 en el Perú?','Túpac Amaru II','Manco Inca','Juan Santos Atahualpa','Mateo Pumacahua'],
+['his','¿Qué muro cayó en 1989 simbolizando el fin de la Guerra Fría?','Muro de Berlín','Muralla China','Muro de Adriano','Muro de las Lamentaciones'],
+['his','¿Qué civilización construyó Machu Picchu?','Inca','Maya','Azteca','Moche'],
+['his','¿Qué imperio tenía su capital en Tenochtitlan?','Azteca','Maya','Inca','Olmeca'],
+['cie','¿Cuál es el símbolo químico del oro?','Au','Ag','Or','Go'],
+['cie','¿Cuál es el símbolo químico del hierro?','Fe','Hi','Ir','F'],
+['cie','¿Cuál es el planeta más grande del sistema solar?','Júpiter','Saturno','Neptuno','Urano'],
+['cie','¿Cuál es el planeta más cercano al Sol?','Mercurio','Venus','Marte','Tierra'],
+['cie','¿Qué gas es el más abundante en la atmósfera terrestre?','Nitrógeno','Oxígeno','Dióxido de carbono','Argón'],
+['cie','¿Qué órgano produce la insulina?','Páncreas','Hígado','Riñón','Bazo'],
+['cie','¿Cuál es el hueso más largo del cuerpo humano?','Fémur','Tibia','Húmero','Peroné'],
+['cie','¿Cuál es la fórmula química de la sal común?','NaCl','KCl','NaOH','CaCO₃'],
+['cie','¿Quién formuló la teoría de la relatividad?','Albert Einstein','Isaac Newton','Nikola Tesla','Stephen Hawking'],
+['cie','¿Quién descubrió la penicilina?','Alexander Fleming','Louis Pasteur','Marie Curie','Robert Koch'],
+['cie','¿Cuál es la unidad de fuerza en el Sistema Internacional?','Newton','Joule','Pascal','Vatio'],
+['cie','¿Cuál es el animal terrestre más rápido?','Guepardo','León','Antílope','Caballo'],
+['cie','¿Cuál es el animal más grande que existe?','Ballena azul','Elefante africano','Tiburón ballena','Calamar gigante'],
+['cie','¿Qué partícula del átomo tiene carga negativa?','Electrón','Protón','Neutrón','Núcleo'],
+['cie','¿Qué valor de pH es neutro?','7','0','14','1'],
+['cie','¿Qué vitamina produce la piel con la luz del sol?','Vitamina D','Vitamina C','Vitamina A','Vitamina B12'],
+['cie','¿Qué grupo sanguíneo es el donante universal?','O negativo','AB positivo','A negativo','B positivo'],
+['cie','¿Cuál es la estrella más cercana a la Tierra?','El Sol','Próxima Centauri','Sirio','Betelgeuse'],
+['cie','¿Quién propuso la evolución por selección natural?','Charles Darwin','Gregor Mendel','Jean-Baptiste Lamarck','Louis Pasteur'],
+['cie','¿Qué metal es líquido a temperatura ambiente?','Mercurio','Plomo','Estaño','Aluminio'],
+['cie','¿Qué gas liberan las plantas en la fotosíntesis?','Oxígeno','Dióxido de carbono','Nitrógeno','Hidrógeno'],
+['cie','¿Qué planeta es conocido como el planeta rojo?','Marte','Venus','Júpiter','Mercurio'],
+['cie','¿Qué tipo de animal es la ballena?','Mamífero','Pez','Reptil','Anfibio'],
+['cie','¿Qué órgano bombea la sangre?','Corazón','Pulmón','Hígado','Riñón'],
+['cie','¿Cuál es el estado del agua cuando es hielo?','Sólido','Líquido','Gaseoso','Plasma'],
+['dep','¿Qué selección ganó el Mundial de Catar 2022?','Argentina','Francia','Brasil','Croacia'],
+['dep','¿Qué selección ganó el Mundial de Brasil 2014?','Alemania','Argentina','Brasil','España'],
+['dep','¿Qué selección ganó el Mundial de Sudáfrica 2010?','España','Países Bajos','Alemania','Italia'],
+['dep','¿Qué selección tiene más Copas del Mundo?','Brasil','Alemania','Italia','Argentina'],
+['dep','¿Con qué club ganó Paolo Guerrero el Mundial de Clubes 2012?','Corinthians','Flamengo','Internacional','Vasco da Gama'],
+['dep','¿Qué países organizaron el Mundial 2026?','EE. UU., México y Canadá','Brasil y Argentina','España y Portugal','Catar y Arabia Saudita'],
+['dep','¿En qué deporte destacó Usain Bolt?','Atletismo','Natación','Ciclismo','Boxeo'],
+['dep','¿Cuántos sets como máximo tiene un partido de vóley?','5','3','4','7'],
+['dep','¿A qué Mundial volvió el Perú después de 36 años?','Rusia 2018','Brasil 2014','Catar 2022','Sudáfrica 2010'],
+['dep','¿Qué tenista tiene más títulos de Grand Slam en la rama masculina?','Novak Djokovic','Rafael Nadal','Roger Federer','Pete Sampras'],
+['dep','¿En qué deporte se disputa el Tour de Francia?','Ciclismo','Automovilismo','Atletismo','Motociclismo'],
+['dep','¿A qué club se le conoce como "los merengues"?','Real Madrid','Barcelona','Atlético de Madrid','Valencia'],
+['dep','¿Qué club peruano ganó la Copa Sudamericana 2003?','Cienciano','Universitario','Alianza Lima','Sporting Cristal'],
+['dep','¿Qué peruana fue campeona mundial de surf en 2004?','Sofía Mulánovich','Analí Gómez','Kina Cury','Cecilia Tait'],
+['dep','¿Cuántos puntos vale un touchdown?','6','3','7','5'],
+['dep','¿Quién es el máximo anotador de la historia de la NBA?','LeBron James','Kareem Abdul-Jabbar','Michael Jordan','Kobe Bryant'],
+['dep','¿Cuántos jugadores tiene un equipo de básquet en cancha?','5','6','7','4'],
+['dep','¿En qué país se inventó el fútbol moderno?','Inglaterra','Brasil','Italia','Uruguay'],
+['dep','¿Qué selección ganó el primer Mundial de la historia (1930)?','Uruguay','Argentina','Brasil','Italia'],
+['dep','¿En qué deporte se usa un "tee"?','Golf','Tenis','Críquet','Hockey'],
+['ent','¿Quién dirigió la película "Titanic" (1997)?','James Cameron','Steven Spielberg','Christopher Nolan','Ridley Scott'],
+['ent','¿Qué banda grabó "Bohemian Rhapsody"?','Queen','The Beatles','Led Zeppelin','The Rolling Stones'],
+['ent','¿De qué país es el grupo BTS?','Corea del Sur','Japón','China','Tailandia'],
+['ent','¿En qué película animada aparecen Woody y Buzz?','Toy Story','Shrek','Cars','Monsters, Inc.'],
+['ent','¿Quién es el autor de "One Piece"?','Eiichiro Oda','Akira Toriyama','Masashi Kishimoto','Tite Kubo'],
+['ent','¿Quién creó "Dragon Ball"?','Akira Toriyama','Eiichiro Oda','Masashi Kishimoto','Hajime Isayama'],
+['ent','¿Quién es el autor de "Naruto"?','Masashi Kishimoto','Akira Toriyama','Eiichiro Oda','Kentaro Miura'],
+['ent','¿En qué videojuego aparecen los "creepers"?','Minecraft','Terraria','Roblox','Fortnite'],
+['ent','¿A qué cantante llaman "la reina del pop"?','Madonna','Lady Gaga','Britney Spears','Beyoncé'],
+['ent','¿Quién canta "Thriller"?','Michael Jackson','Prince','Stevie Wonder','Lionel Richie'],
+['ent','¿Cómo se llama el profesor de química protagonista de "Breaking Bad"?','Walter White','Jesse Pinkman','Saul Goodman','Hank Schrader'],
+['ent','¿Qué empresa creó "Fortnite"?','Epic Games','Valve','Riot Games','Blizzard'],
+['ent','¿En qué saga aparece Darth Vader?','Star Wars','Star Trek','Dune','Alien'],
+['ent','¿Qué superhéroe es Peter Parker?','Spider-Man','Batman','Superman','Iron Man'],
+['ent','¿En qué ciudad vive Batman?','Gotham','Metrópolis','Star City','Central City'],
+['ent','¿En qué película de Disney se canta "Hakuna Matata"?','El Rey León','Aladdín','Tarzán','Mulán'],
+['ent','¿Qué compañía creó la consola PlayStation?','Sony','Nintendo','Microsoft','Sega'],
+['ent','¿Qué estudio creó "Pokémon" junto a Nintendo y Creatures?','Game Freak','Capcom','Square Enix','Konami'],
+['ent','¿Qué anime trata sobre titanes que devoran humanos?','Shingeki no Kyojin','Death Note','Bleach','Fullmetal Alchemist'],
+['art','¿Quién pintó la Mona Lisa?','Leonardo da Vinci','Miguel Ángel','Rafael','Botticelli'],
+['art','¿Quién escribió "Cien años de soledad"?','Gabriel García Márquez','Mario Vargas Llosa','Julio Cortázar','Isabel Allende'],
+['art','¿Quién escribió "Don Quijote de la Mancha"?','Miguel de Cervantes','Lope de Vega','Francisco de Quevedo','Calderón de la Barca'],
+['art','¿Quién escribió "La ciudad y los perros"?','Mario Vargas Llosa','Alfredo Bryce Echenique','Julio Ramón Ribeyro','Ciro Alegría'],
+['art','¿Quién escribió "Los heraldos negros"?','César Vallejo','José Santos Chocano','Abraham Valdelomar','Ricardo Palma'],
+['art','¿Quién escribió "Tradiciones peruanas"?','Ricardo Palma','César Vallejo','Manuel González Prada','Ciro Alegría'],
+['art','¿Quién escribió "Los ríos profundos"?','José María Arguedas','Ciro Alegría','Mario Vargas Llosa','César Vallejo'],
+['art','¿Quién escribió "Romeo y Julieta"?','William Shakespeare','Charles Dickens','Oscar Wilde','Molière'],
+['art','¿Quién pintó "La noche estrellada"?','Vincent van Gogh','Claude Monet','Paul Cézanne','Pablo Picasso'],
+['art','¿Quién esculpió el "David" de Florencia?','Miguel Ángel','Donatello','Bernini','Rodin'],
+['art','¿Quién pintó el "Guernica"?','Pablo Picasso','Salvador Dalí','Joan Miró','Diego Velázquez'],
+['art','¿Quién escribió "La metamorfosis"?','Franz Kafka','Hermann Hesse','Thomas Mann','Albert Camus'],
+['art','¿Quién escribió "1984"?','George Orwell','Aldous Huxley','Ray Bradbury','H. G. Wells'],
+['art','¿Quién escribió "El principito"?','Antoine de Saint-Exupéry','Julio Verne','Victor Hugo','Alejandro Dumas'],
+['art','¿Quién compuso la Novena Sinfonía con la "Oda a la alegría"?','Beethoven','Mozart','Bach','Chopin'],
+['art','¿Quién compuso "Las cuatro estaciones"?','Vivaldi','Mozart','Händel','Haydn'],
+['art','¿Quién compuso "La flor de la canela"?','Chabuca Granda','Eva Ayllón','Susana Baca','Lucha Reyes'],
+['art','¿Quién compuso "El cóndor pasa"?','Daniel Alomía Robles','Felipe Pinglo','Chabuca Granda','Augusto Polo Campos'],
+['art','¿Qué chilena ganó el Nobel de Literatura en 1945?','Gabriela Mistral','Isabel Allende','Violeta Parra','María Luisa Bombal'],
+['art','¿A qué movimiento artístico pertenece Salvador Dalí?','Surrealismo','Cubismo','Impresionismo','Barroco'],
+['art','¿Quién pintó "Las meninas"?','Diego Velázquez','Francisco de Goya','El Greco','Murillo'],
+['tec','¿Qué significan las siglas CPU?','Unidad central de procesamiento','Unidad de control de pantalla','Computadora personal universal','Centro de programas útiles'],
+['tec','¿Qué empresa desarrolla el sistema Android?','Google','Apple','Microsoft','Samsung'],
+['tec','¿Quién creó el núcleo Linux?','Linus Torvalds','Richard Stallman','Bill Gates','Steve Wozniak'],
+['tec','¿Quién cofundó Microsoft junto a Paul Allen?','Bill Gates','Steve Jobs','Larry Page','Mark Zuckerberg'],
+['tec','¿Qué puerto usa HTTPS por defecto?','443','80','21','22'],
+['tec','¿Qué puerto usa SSH por defecto?','22','23','25','443'],
+['tec','¿En qué capa del modelo OSI trabaja el protocolo IP?','Red (capa 3)','Enlace (capa 2)','Transporte (capa 4)','Física (capa 1)'],
+['tec','¿Cuántos bits tiene una dirección IPv4?','32','64','128','16'],
+['tec','¿Cuántos bits tiene una dirección IPv6?','128','64','32','256'],
+['tec','¿Qué protocolo asigna direcciones IP automáticamente?','DHCP','DNS','FTP','SMTP'],
+['tec','¿Qué servicio traduce nombres de dominio a direcciones IP?','DNS','DHCP','HTTP','NAT'],
+['tec','¿Qué lenguaje se usa para dar estilos a una página web?','CSS','HTML','SQL','PHP'],
+['tec','¿Qué comando de Windows muestra la configuración IP?','ipconfig','ifconfig','netstat','tracert'],
+['tec','¿Qué máscara de subred equivale a /24?','255.255.255.0','255.255.0.0','255.255.255.128','255.0.0.0'],
+['tec','¿Qué lenguaje de programación lleva el nombre de un grupo de comedia británico?','Python','Ruby','Java','Perl'],
+['tec','¿Qué conector usa normalmente un cable de red Ethernet?','RJ45','RJ11','HDMI','USB-C'],
+['tec','¿Con qué viaja la información por la fibra óptica?','Luz','Electricidad','Ondas de radio','Sonido'],
+['tec','¿Qué significa RAM?','Memoria de acceso aleatorio','Memoria de solo lectura','Red de área metropolitana','Registro automático de memoria'],
+['tec','¿Qué comando prueba la conexión con otro equipo enviando paquetes ICMP?','ping','ipconfig','nslookup','arp'],
+['tec','¿Qué empresa fabrica los procesadores Ryzen?','AMD','Intel','NVIDIA','Qualcomm'],
+['per','¿Qué plato es pescado crudo marinado en limón?','Ceviche','Tiradito de pollo','Causa','Chupe'],
+['per','¿Qué ingrediente da la espuma al pisco sour?','Clara de huevo','Leche','Crema de leche','Azúcar'],
+['per','¿Cuál es la moneda del Perú?','Sol','Peso','Inti','Real'],
+['per','¿Cuál es el ave nacional del Perú?','Gallito de las rocas','Cóndor andino','Colibrí','Pelícano'],
+['per','¿Cuál es la flor nacional del Perú?','Cantuta','Orquídea','Rosa','Girasol'],
+['per','¿Cuál de estos es un plato típico de Arequipa?','Rocoto relleno','Juane','Carapulcra','Causa limeña'],
+['per','¿Qué plato de la selva se envuelve en hojas de bijao?','Juane','Tacacho','Pachamanca','Patarashca de carne'],
+['per','¿Qué danza es emblema de la festividad de la Candelaria en Puno?','Diablada','Marinera','Huaylas','Tondero'],
+['per','¿Qué danza tiene su festival nacional en Trujillo?','Marinera','Diablada','Huaylas','Festejo'],
+['per','¿En qué ciudad se celebra el Inti Raymi?','Cusco','Puno','Arequipa','Cajamarca'],
+['per','¿En qué región está la fortaleza de Kuélap?','Amazonas','Cajamarca','San Martín','Loreto'],
+['per','¿Cómo se conoce a Arequipa?','La Ciudad Blanca','La Ciudad de los Reyes','La Ciudad Imperial','La Ciudad de la Eterna Primavera'],
+['per','¿De qué está hecho el sillar de las casonas de Arequipa?','Piedra volcánica','Adobe','Ladrillo','Granito'],
+['per','¿En qué región está el Cañón del Colca?','Arequipa','Cusco','Puno','Ayacucho'],
+['per','¿En qué región están las Líneas de Nasca?','Ica','Arequipa','Lima','Ayacucho'],
+['per','¿A qué ciudad llaman "la Ciudad de la Eterna Primavera"?','Trujillo','Arequipa','Cusco','Chiclayo'],
+['per','¿Qué río atraviesa la ciudad de Arequipa?','Chili','Rímac','Mantaro','Ucayali'],
+['per','¿Qué volcán se ve desde la Plaza de Armas de Arequipa?','Misti','Ubinas','Sabancaya','Coropuna'],
+['per','¿Cuál es la capital del Perú?','Lima','Cusco','Arequipa','Trujillo'],
+['per','¿Qué fruta peruana se conoce como "la reina de las frutas"?','Chirimoya','Lúcuma','Aguaymanto','Camu camu']
+];
+/* Numéricas: [categoría, pregunta, respuesta, unidad] */
+const NQ = [
+['his','¿En qué año llegó Cristóbal Colón a América?',1492,''],
+['his','¿En qué año se proclamó la independencia del Perú?',1821,''],
+['his','¿En qué año cayó el Muro de Berlín?',1989,''],
+['his','¿En qué año terminó la Segunda Guerra Mundial?',1945,''],
+['his','¿En qué año empezó la Primera Guerra Mundial?',1914,''],
+['his','¿En qué año llegó el ser humano a la Luna?',1969,''],
+['his','¿En qué año Hiram Bingham dio a conocer Machu Picchu al mundo?',1911,''],
+['his','¿En qué año fue fundada Lima?',1535,''],
+['his','¿En qué año fue fundada Arequipa por los españoles?',1540,''],
+['his','¿En qué año nació Miguel Grau?',1834,''],
+['his','¿En qué año fue el combate de Angamos?',1879,''],
+['his','¿En qué año fue ejecutado Túpac Amaru II?',1781,''],
+['his','¿En qué año fue la batalla de Ayacucho?',1824,''],
+['his','¿En qué año se hundió el Titanic?',1912,''],
+['his','¿En qué año comenzó la Revolución francesa?',1789,''],
+['his','¿En qué año se independizó Estados Unidos?',1776,''],
+['his','¿En qué año capturó Pizarro a Atahualpa en Cajamarca?',1532,''],
+['his','¿En qué año fue el terremoto que sepultó Yungay?',1970,''],
+['his','¿En qué año se inauguró el Canal de Panamá?',1914,''],
+['his','¿En qué año se terminó de construir la Torre Eiffel?',1889,''],
+['his','¿Cuántos años duró la Guerra de los Cien Años?',116,'años'],
+['his','¿En qué año se inauguró el Estadio Nacional de Lima?',1952,''],
+['geo','¿Cuántos metros mide el monte Everest?',8849,'m'],
+['geo','¿Cuántos países miembros tiene la ONU?',193,'países'],
+['geo','¿Cuántos departamentos tiene el Perú (sin contar el Callao)?',24,''],
+['geo','¿A cuántos metros sobre el nivel del mar está el lago Titicaca?',3812,'m'],
+['geo','¿Cuántos kilómetros de costa tiene el Perú, aproximadamente?',3080,'km'],
+['geo','¿Cuántos metros mide la Torre Eiffel con sus antenas, aprox.?',330,'m'],
+['geo','¿Cuántos países independientes hay en Sudamérica?',12,'países'],
+['geo','¿Cuántos países de África son miembros de la ONU?',54,'países'],
+['geo','¿Cuántos estados tiene Estados Unidos?',50,'estados'],
+['geo','¿Cuántos países forman la Unión Europea?',27,'países'],
+['geo','¿Cuántos husos horarios tiene Rusia?',11,''],
+['geo','¿Cuál es la superficie del Perú en km²?',1285216,'km²'],
+['cie','¿Cuántos huesos tiene el cuerpo humano adulto?',206,'huesos'],
+['cie','¿A cuántos grados Fahrenheit hierve el agua a nivel del mar?',212,'°F'],
+['cie','¿Cuántos kilómetros recorre la luz en un segundo, aprox.?',299792,'km'],
+['cie','¿Cuántos elementos tiene la tabla periódica?',118,''],
+['cie','¿Cuál es el número atómico del oro?',79,''],
+['cie','¿Cuál es el número atómico del carbono?',6,''],
+['cie','¿Cuántos corazones tiene un pulpo?',3,''],
+['cie','¿Cuántas patas tiene una araña?',8,''],
+['cie','¿Cuántos cromosomas tiene una célula humana?',46,''],
+['cie','¿Cuántos dientes tiene una dentadura adulta completa?',32,''],
+['cie','¿Cuántos litros de sangre tiene un adulto, aprox.?',5,'L'],
+['cie','¿A cuántos millones de km está la Tierra del Sol, aprox.?',150,'millones de km'],
+['cie','¿Cuántos grados suman los ángulos internos de un pentágono?',540,'°'],
+['cie','¿Cuántos grados suman los ángulos internos de un triángulo?',180,'°'],
+['cie','¿Cuánto es 15 × 15?',225,''],
+['cie','¿Cuál es la raíz cuadrada de 1764?',42,''],
+['cie','¿Cuántos minutos tiene un día?',1440,'min'],
+['cie','¿Cuántos segundos tiene una hora?',3600,'s'],
+['cie','¿A cuántos metros por segundo viaja el sonido en el aire, aprox.?',343,'m/s'],
+['cie','¿Cuántos planetas tiene el sistema solar?',8,''],
+['tec','¿En qué año se fundó Google?',1998,''],
+['tec','¿En qué año salió el primer iPhone?',2007,''],
+['tec','¿En qué año se lanzó Facebook?',2004,''],
+['tec','¿En qué año se lanzó YouTube?',2005,''],
+['tec','¿En qué año se fundó Microsoft?',1975,''],
+['tec','¿En qué año se fundó Apple?',1976,''],
+['tec','¿En qué año se publicó la primera página web?',1991,''],
+['tec','¿Cuántos bits tiene un byte?',8,'bits'],
+['tec','¿Cuántos MB tiene 1 GB (en binario)?',1024,'MB'],
+['tec','¿En qué año salió la primera PlayStation en Japón?',1994,''],
+['tec','¿En qué año salió la versión completa de Minecraft?',2011,''],
+['dep','¿En qué año se jugó el primer Mundial de fútbol?',1930,''],
+['dep','¿Cuántos Mundiales ha ganado Brasil?',5,''],
+['dep','¿En qué año ganó el Perú su última Copa América?',1975,''],
+['dep','¿En qué año ganó Argentina su primer Mundial?',1978,''],
+['dep','¿Cuántos Mundiales ha ganado Alemania?',4,''],
+['dep','¿Cuántos Balones de Oro ganó Lionel Messi?',8,''],
+['dep','¿En qué año nació Cristiano Ronaldo?',1985,''],
+['dep','¿Cuántos títulos de Grand Slam ganó Rafael Nadal?',22,''],
+['dep','¿Cuántas medallas de oro olímpicas ganó Michael Phelps?',23,''],
+['dep','¿En qué año se jugaron los Juegos Panamericanos de Lima?',2019,''],
+['dep','¿En qué año se fundó el club Alianza Lima?',1901,''],
+['dep','¿En qué año se fundó el club Universitario de Deportes?',1924,''],
+['dep','¿Cuántos kilómetros tiene una maratón (sin decimales)?',42,'km'],
+['dep','¿Cuántos anillos tiene la bandera olímpica?',5,''],
+['ent','¿En qué año se estrenó la primera película de Toy Story?',1995,''],
+['ent','¿En qué año se estrenó la primera película de Star Wars?',1977,''],
+['ent','¿En qué año murió Michael Jackson?',2009,''],
+['ent','¿Cuántas teclas tiene un piano estándar?',88,'teclas'],
+['ent','¿Cuántas cuerdas tiene una guitarra clásica?',6,''],
+['art','¿En qué año se publicó la primera parte del Quijote?',1605,''],
+['art','¿En qué año ganó Mario Vargas Llosa el Nobel de Literatura?',2010,''],
+['art','¿Cuántos libros tiene la saga principal de Harry Potter?',7,'libros']
+];
+
+/* ======================= FIREBASE / CUENTA ======================= */
+const FB = {
+  apiKey:"AIzaSyBfrs6B-j22O67pnUb5DYq5CevrIg0dtEs",
+  authDomain:"project-349e4491-0828-4f64-bb5.firebaseapp.com",
+  databaseURL:"https://project-349e4491-0828-4f64-bb5-default-rtdb.firebaseio.com",
+  projectId:"project-349e4491-0828-4f64-bb5",
+  storageBucket:"project-349e4491-0828-4f64-bb5.firebasestorage.app",
+  messagingSenderId:"180444249462",
+  appId:"1:180444249462:web:bdf189d171d908a0274e57"
+};
+firebase.initializeApp(FB);
+const db = firebase.database();
+const ACCT_UID = localStorage.getItem('cc_uid') || '';
+if (!ACCT_UID) { try { location.replace('../') } catch (e) {} }
+try {
+  firebase.auth().onAuthStateChanged(u => {
+    if (!u) { localStorage.removeItem('cc_uid'); localStorage.removeItem('cc_name'); location.replace('../'); return }
+    if (u.uid !== ACCT_UID) { localStorage.setItem('cc_uid', u.uid); location.reload() }
+  });
+  if (window.ClubXP && ACCT_UID) ClubXP.init({ db, uid: ACCT_UID, game: 'conquista', legacy: 0 });
+  if (window.ClubAvatar && ACCT_UID) ClubAvatar.init({ db });
+} catch (e) {}
+
+let OFF = 0; db.ref('.info/serverTimeOffset').on('value', s => OFF = s.val() || 0);
+const now = () => Date.now() + OFF;
+
+/* ======================= UTILIDADES ======================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const arr = v => !v ? [] : Array.isArray(v) ? v.filter(x => x != null) : Object.keys(v).sort((a, b) => a - b).map(k => v[k]);
+const fmt = n => Number(n).toLocaleString('es-PE');
+function hash(s) { s = String(s); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
+function rng(seed) { let a = hash(seed); return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+function shuffle(a, r = Math.random) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a }
+let tt; function toast(m) { clearTimeout(tt); $('toast').textContent = m; $('toast').classList.add('on'); tt = setTimeout(() => $('toast').classList.remove('on'), 2600) }
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); if (id === 'game') fitMap() }
+
+const PID = localStorage.getItem('tv_pid') || ('p' + Math.random().toString(36).slice(2, 11));
+localStorage.setItem('tv_pid', PID);
+$('inName').value = localStorage.getItem('tv_name') || localStorage.getItem('cc_name') || '';
+if (window.ClubName) ClubName.lock(['inName'], n => localStorage.setItem('tv_name', n));
+
+/* ======================= SALA ======================= */
+let ROOM = '', R = null, ref = null, roomOD = false, lastKey = '', hbT = null;
+const RREF = () => db.ref('conquista/' + ROOM);
+const isHost = () => R && R.host === PID;
+const P = id => (R && R.players && R.players[id]) || null;
+const N = id => (P(id) ? P(id).name : '¿?');
+const PC = id => COLORS[(P(id) || {}).col ?? 0] || '#888';
+const seatOrder = () => Object.entries(R.players || {}).sort((a, b) => (a[1].seat || 0) - (b[1].seat || 0)).map(e => e[0]);
+const isBot = id => !!(P(id) && P(id).bot);
+const isAuto = id => { const x = P(id); return !x || x.bot || x.online === false };
+
+function getName() { const n = $('inName').value.trim(); if (!n) { toast('Escribe tu nombre'); $('inName').focus(); return null } localStorage.setItem('tv_name', n); return n }
+async function createRoom() {
+  const name = getName(); if (!name) return;
+  let code; do { code = Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random() * 32 | 0]).join('') } while ((await db.ref('conquista/' + code + '/host').once('value')).exists());
+  const cfg = Object.assign({ rounds: 3, time: 15 }, JSON.parse(localStorage.getItem('tv_cfg') || 'null') || {});
+  await db.ref('conquista/' + code).set({ host: PID, status: 'lobby', created: Date.now(), lastActive: Date.now(), cfg,
+    players: { [PID]: { name, uid: ACCT_UID, seat: 0, online: true } } });
+  enter(code);
+}
+async function joinRoom() {
+  const name = getName(); if (!name) return;
+  const code = $('inCode').value.trim().toUpperCase(); if (code.length < 5) return toast('Código incompleto');
+  const s = await db.ref('conquista/' + code).once('value');
+  if (!s.exists()) return toast('Esa sala no existe');
+  const r = s.val(), ps = r.players || {};
+  if (!ps[PID]) {
+    if (r.status !== 'lobby') return toast('La partida ya empezó');
+    if (Object.keys(ps).length >= 4) return toast('La sala está llena (4)');
+    const seat = Math.max(-1, ...Object.values(ps).map(p => p.seat || 0)) + 1;
+    await db.ref(`conquista/${code}/players/${PID}`).set({ name, uid: ACCT_UID, seat, online: true });
+  } else await db.ref(`conquista/${code}/players/${PID}`).update({ name, online: true });
+  enter(code);
+}
+function enter(code) {
+  ROOM = code; roomOD = false; lastKey = ''; sessionStorage.setItem('tv_room', code);
+  const pr = db.ref(`conquista/${code}/players/${PID}/online`); pr.onDisconnect().set(false); pr.set(true);
+  if (ref) ref.off(); ref = RREF(); ref.on('value', onRoom);
+  clearInterval(hbT); const hb = () => RREF().child('lastActive').set(Date.now()); hb(); hbT = setInterval(hb, 30000);
+}
+function reset() { if (ref) ref.off(); ref = null; roomOD = false; clearInterval(hbT); R = null; ROOM = ''; sessionStorage.removeItem('tv_room'); show('home') }
+async function leave() {
+  const r = ROOM; if (!r) return reset();
+  const s = await db.ref('conquista/' + r).once('value'); const v = s.val();
+  if (v) {
+    const humans = Object.entries(v.players || {}).filter(([id, p]) => !p.bot && id !== PID && p.online);
+    if (!humans.length) { await db.ref('conquista/' + r).onDisconnect().cancel(); await db.ref('conquista/' + r).remove() } // último humano: se borra la sala
+    else {
+      if (v.status === 'lobby') await db.ref(`conquista/${r}/players/${PID}`).remove();
+      else { await db.ref(`conquista/${r}/players/${PID}/online`).onDisconnect().cancel(); await db.ref(`conquista/${r}/players/${PID}/online`).set(false) }
+      if (v.host === PID) await db.ref(`conquista/${r}/host`).set(humans[0][0]);
+      await db.ref('conquista/' + r).onDisconnect().cancel();
+    }
+  }
+  reset();
+}
+function share() {
+  const t = `¡Juguemos Conquista! Código de sala: ${ROOM}\n${location.href.split('?')[0]}`;
+  if (navigator.share) navigator.share({ text: t }).catch(() => {});
+  else navigator.clipboard.writeText(t).then(() => toast('Copiado'), () => toast(ROOM));
+}
+
+function onRoom(s) {
+  if (!s.exists()) { toast('La sala se cerró'); return reset() }
+  const v = s.val(), key = JSON.stringify({ ...v, lastActive: 0 });
+  if (key === lastKey) return; lastKey = key; R = v;
+  if (!R.players || !R.players[PID]) { toast('Saliste de la sala'); return reset() }
+  // si soy el único humano conectado, al cerrar se borra la sala
+  const onl = Object.entries(R.players).filter(([id, p]) => !p.bot && (id === PID || p.online)).length, rr = RREF();
+  if (onl <= 1 && !roomOD) { roomOD = true; rr.onDisconnect().remove() }
+  else if (onl > 1 && roomOD) { roomOD = false; rr.onDisconnect().cancel().then(() => RREF().child(`players/${PID}/online`).onDisconnect().set(false)) }
+  // el anfitrión se fue: toma el mando el primer humano conectado
+  const hp = P(R.host);
+  if (!hp || hp.bot || hp.online === false) {
+    const first = seatOrder().find(id => !isBot(id) && (id === PID || P(id).online));
+    if (first === PID) RREF().child('host').set(PID);
+  }
+  if (R.status === 'lobby') renderLobby();
+  else if (R.status === 'play') { if (!$('game').classList.contains('on')) show('game'); renderGame(); hostTick() }
+  else if (R.status === 'end') renderEnd();
+}
+
+/* ======================= LOBBY ======================= */
+const BOTN = ['Magallanes', 'Marco Polo', 'Ibn Battuta', 'Amundsen', 'Raimondi', 'Humboldt'];
+function renderLobby() {
+  if (!$('lobby').classList.contains('on')) show('lobby');
+  $('lCode').textContent = ROOM;
+  const ids = seatOrder(), host = isHost();
+  $('lCount').textContent = `(${ids.length}/4)`;
+  $('lPlayers').innerHTML = ids.map((id, i) => { const p = P(id);
+    return `<div class="pl" style="--pc:${COLORS[i]}">${avHtml(id, i)}<span class="nm">${esc(p.name)}</span>
+      <span class="tg">${id === R.host ? 'anfitrión' : p.bot ? 'bot' : p.online === false ? 'desconectado' : ''}</span>
+      ${host && p.bot ? `<button class="xbtn" onclick="kick('${id}')">✕</button>` : ''}</div>` }).join('');
+  paintAv($('lPlayers'));
+  $('btnBot').classList.toggle('hide', !host || ids.length >= 4);
+  $('lCfg').classList.toggle('hide', !host);
+  $('btnStart').classList.toggle('hide', !host);
+  $('btnStart').disabled = ids.length < 2;
+  $('lWait').textContent = host ? (ids.length < 2 ? 'Necesitas al menos 2 jugadores (puedes agregar bots).' : '') : `Esperando a que ${N(R.host)} empiece…`;
+  const c = R.cfg || {};
+  $('cfgRounds').innerHTML = [2, 3, 4, 5].map(n => `<button class="${c.rounds === n ? 'on' : ''}" onclick="setCfg('rounds',${n})">${n}</button>`).join('');
+  $('cfgTime').innerHTML = [10, 15, 20, 25].map(n => `<button class="${c.time === n ? 'on' : ''}" onclick="setCfg('time',${n})">${n}s</button>`).join('');
+}
+function setCfg(k, v) { if (!isHost()) return; RREF().child('cfg/' + k).set(v); const c = Object.assign({}, R.cfg, { [k]: v }); localStorage.setItem('tv_cfg', JSON.stringify(c)) }
+function addBot() {
+  const ids = seatOrder(); if (ids.length >= 4) return;
+  const used = new Set(ids.map(id => P(id).name)); const name = BOTN.find(n => !used.has(n)) || 'Bot';
+  const seat = Math.max(...ids.map(id => P(id).seat || 0)) + 1;
+  RREF().child('players/bot' + Math.random().toString(36).slice(2, 7)).set({ name, bot: true, seat, online: true });
+}
+function kick(id) { if (isHost() && isBot(id)) RREF().child('players/' + id).remove() }
+
+/* avatares del Club */
+function avHtml(id, col) { const p = P(id) || {}; const c = col != null ? COLORS[col] : PC(id);
+  return `<div class="av" style="--pc:${c}"${p.uid ? ` data-uid="${esc(p.uid)}" data-name="${esc(p.name)}"` : ''}>${esc((p.name || '?')[0]).toUpperCase()}</div>` }
+function paintAv(root, size) { if (!window.ClubAvatar || !root) return; root.querySelectorAll('[data-uid]').forEach(el => { const u = el.dataset.uid; if (u) ClubAvatar.render(u, el, { name: el.dataset.name || '', size: size || el.offsetWidth || 34, shape: 'circle' }) }) }
+
+/* ======================= REGLAS ======================= */
+const PICKMS = 12000, CHOOSEMS = 15000, REVEAL = 5000;
+const PICKS = { 2: [2, 1], 3: [2, 1, 0], 4: [2, 1, 1, 0] };
+const owner = (g, t) => (g.own || {})[t] || null;
+const alive = g => seatOrder().filter(p => !(g.dead && g.dead[p]));
+const freeT = g => T.filter(t => !owner(g, t.id)).map(t => t.id);
+const ownedBy = (g, p) => T.filter(t => owner(g, t.id) === p).map(t => t.id);
+function pickOpts(g, p) { const free = freeT(g); const adj = free.filter(id => TI[id].a.some(n => owner(g, n) === p)); return adj.length ? adj : free }
+function targets(g, p) { const mine = new Set(ownedBy(g, p)); return T.filter(t => { const o = owner(g, t.id); return o && o !== p && !(g.dead && g.dead[o]) && t.a.some(n => mine.has(n)) }).map(t => t.id) }
+function score(g, p) { return ownedBy(g, p).reduce((s, t) => s + ((g.val || {})[t] || 200), 0) }
+function qDur(k) { return ((R.cfg && R.cfg.time) || 15) * 1000 + (k === 'n' ? 5000 : 0) }
+
+/* capitales lo más separadas posible */
+function dist(a) { const d = { [a]: 0 }, q = [a]; while (q.length) { const x = q.shift(); TI[x].a.forEach(n => { if (d[n] == null) { d[n] = d[x] + 1; q.push(n) } }) } return d }
+function placeCaps(ps) { const caps = []; const D = {}; T.forEach(t => D[t.id] = dist(t.id));
+  ps.forEach(() => { let best = [], bv = -1;
+    shuffle(T.map(t => t.id)).forEach(id => { if (caps.includes(id)) return; const m = caps.length ? Math.min(...caps.map(c => D[c][id] ?? 9)) : 9; if (m > bv) { bv = m; best = [id] } else if (m === bv) best.push(id) });
+    caps.push(best[Math.random() * best.length | 0]) });
+  return caps }
+
+function setPath(o, path, v) { const k = path.split('/'); let x = o; for (let i = 0; i < k.length - 1; i++) { if (x[k[i]] == null || typeof x[k[i]] !== 'object') x[k[i]] = {}; x = x[k[i]] } x[k[k.length - 1]] = v }
+
+async function startGame() {
+  if (!isHost()) return; const ps = seatOrder(); if (ps.length < 2) return toast('Faltan jugadores');
+  const t = now(), caps = placeCaps(ps);
+  const g = { seq: 1, phase: 'expand', own: {}, val: {}, cap: {}, hp: {}, used: {}, msg: '¡Comienza la expansión!' };
+  ps.forEach((p, i) => { g.own[caps[i]] = p; g.val[caps[i]] = 1000; g.cap[p] = caps[i]; g.hp[p] = 3 });
+  const root = { status: 'play', startedAt: t, g };
+  ps.forEach((p, i) => root['players/' + p + '/col'] = i);
+  const nq = newQ(g, t, 'n', ps); Object.entries(nq).forEach(([k, v]) => setPath(root, k, v));
+  pend = null; await RREF().update(root);
+}
+async function rematch() {
+  if (!isHost()) return;
+  const u = { status: 'lobby', g: null, startedAt: null };
+  Object.entries(R.players).forEach(([id, p]) => { if (!p.bot && p.online === false) u['players/' + id] = null });
+  await RREF().update(u);
+}
+
+/* ---------- preguntas ---------- */
+function pickQ(g, k, u) {
+  const n = k === 'm' ? MQ.length : NQ.length, used = g.used || {};
+  let pool = []; for (let i = 0; i < n; i++) if (!used[k + i]) pool.push(i);
+  if (!pool.length) { pool = Array.from({ length: n }, (_, i) => i); const keep = {}; Object.keys(used).forEach(x => { if (x[0] !== k) keep[x] = 1 }); u['g/used'] = keep }
+  const i = pool[Math.random() * pool.length | 0];
+  if (u['g/used']) u['g/used'][k + i] = 1; else u['g/used/' + k + i] = 1;
+  return i;
+}
+function newQ(g, t, k, who, tb) {
+  const u = {}; const i = pickQ(g, k, u);
+  return Object.assign(u, { 'g/st': 'q', 'g/q': { k, i, t0: t, who, tb: !!tb }, 'g/ans': null, 'g/t0': t, 'g/t1': t + qDur(k), 'g/req': null });
+}
+function optOrder(q) { return shuffle([0, 1, 2, 3], rng('o' + q.t0 + '_' + q.i)) }
+function botAnswer(q, p) {
+  const r = rng(p + '_' + q.t0), dur = qDur(q.k);
+  const ms = Math.round(2500 + r() * Math.max(1000, dur - 5000));
+  let v;
+  if (q.k === 'm') v = r() < .62 ? 0 : 1 + Math.floor(r() * 3);
+  else { const A = NQ[q.i][2]; const yr = A >= 1000 && A <= 2100 && Number.isInteger(A);
+    v = yr ? Math.round(A + (r() - .5) * 70) : Math.max(0, Math.round(A * (1 + (r() - .5) * .5))) }
+  return { v, ms, q: q.t0 };
+}
+
+/* ======================= MOTOR (solo el anfitrión) ======================= */
+let busy = false, pend = null;
+setInterval(hostTick, 350);
+async function hostTick() {
+  if (!R || !isHost() || R.status !== 'play' || busy || !R.g) return;
+  busy = true;
+  try {
+    const g = R.g; if (pend !== null && pend === g.seq) return;
+    const t = now(); let u = null;
+    if (g.st === 'q') u = stepQ(g, t);
+    else if (g.st === 'res') { if (t >= g.t1) u = afterRes(g, t) }
+    else if (g.st === 'pick') u = stepPick(g, t);
+    else if (g.st === 'choose') u = stepChoose(g, t);
+    if (u) { u['g/seq'] = g.seq + 1; pend = g.seq; try { await RREF().update(u) } catch (e) { console.error(e); pend = null } }
+  } catch (e) { console.error(e) } finally { busy = false }
+}
+function stepQ(g, t) {
+  const q = g.q, ans = g.ans || {}, w = {};
+  arr(q.who).forEach(p => { if (isBot(p) && !(ans[p] && ans[p].q === q.t0)) { const b = botAnswer(q, p); if (t >= q.t0 + b.ms) w['g/ans/' + p] = b } });
+  if (Object.keys(w).length) { RREF().update(w); return null }
+  const got = p => ans[p] && ans[p].q === q.t0;
+  const all = arr(q.who).every(p => got(p) || (isAuto(p) && !isBot(p)));
+  if (!all && t < g.t1) return null;
+  return resolveQ(g, t);
+}
+function resolveQ(g, t) {
+  const q = g.q, ans = g.ans || {}, who = arr(q.who);
+  const A = p => ans[p] && ans[p].q === q.t0 ? ans[p] : null;
+  const snap = {}; who.forEach(p => { const a = A(p); if (a) snap[p] = { v: a.v, ms: a.ms } });
+  const u = { 'g/st': 'res', 'g/t0': t, 'g/t1': t + REVEAL };
+  if (q.k === 'n') {
+    const V = NQ[q.i][2]; const d = p => A(p) ? Math.abs(A(p).v - V) : 1e15, ms = p => A(p) ? A(p).ms : 1e9;
+    const rank = who.slice().sort((a, b) => (d(a) - d(b)) || (ms(a) - ms(b)));
+    const res = { k: 'n', i: q.i, a: snap, rank, tb: !!q.tb };
+    if (g.phase === 'expand') {
+      const cnt = PICKS[who.length] || [2, 1, 1, 0], ord = [];
+      rank.forEach((p, j) => { if (A(p)) for (let k = 0; k < (cnt[j] || 0); k++) ord.push(p) });
+      res.ord = ord.slice(0, freeT(g).length);
+      u['g/pk'] = { ord: res.ord, i: 0 };
+      u['g/msg'] = res.ord.length ? `${N(rank[0])} fue quien más se acercó` : 'Nadie respondió: otra pregunta';
+    } else {
+      const { att, def } = g.bt;
+      res.out = (A(att) || A(def)) && rank[0] === att ? 'att' : 'def';
+      applyBattle(g, res.out, u);
+    }
+    u['g/res'] = res;
+  } else {
+    const ok = {}; who.forEach(p => ok[p] = !!A(p) && A(p).v === 0);
+    const { att, def } = g.bt, res = { k: 'm', i: q.i, a: snap, ok, t0: q.t0 };
+    res.out = ok[att] && ok[def] ? 'tb' : ok[att] ? 'att' : 'def';
+    if (res.out !== 'tb') applyBattle(g, res.out, u); else u['g/msg'] = 'Ambos acertaron: ¡desempate!';
+    u['g/res'] = res;
+  }
+  return u;
+}
+function applyBattle(g, out, u) {
+  const { att, def, tid } = g.bt, cap = g.cap || {};
+  if (out === 'att') {
+    if (cap[def] === tid) {
+      const hp = ((g.hp || {})[def] || 1) - 1; u['g/hp/' + def] = hp;
+      if (hp <= 0) {
+        ownedBy(g, def).forEach(k => u['g/own/' + k] = att);
+        u['g/val/' + tid] = 400; u['g/cap/' + def] = null; u['g/dead/' + def] = true;
+        u['g/msg'] = `${N(att)} destruyó la capital de ${N(def)} y se quedó con todo su imperio`;
+      } else u['g/msg'] = `${N(att)} golpeó la capital de ${N(def)} (le quedan ${hp})`;
+    } else { u['g/own/' + tid] = att; u['g/val/' + tid] = 400; u['g/msg'] = `${N(att)} conquistó ${TI[tid].n}` }
+  } else {
+    if (cap[def] !== tid) u['g/val/' + tid] = ((g.val || {})[tid] || 200) + 100;
+    u['g/msg'] = `${N(def)} defendió ${TI[tid].n}`;
+  }
+}
+function afterRes(g, t) {
+  if (g.phase === 'expand') {
+    const free = freeT(g).length, ord = arr((g.pk || {}).ord);
+    if (!free) return startBattle(g, t);
+    if (!ord.length) return newQ(g, t, 'n', alive(g));
+    return { 'g/st': 'pick', 'g/pk/i': 0, 'g/t0': t, 'g/t1': t + PICKMS, 'g/req': null };
+  }
+  const r = g.res || {};
+  if (r.k === 'm' && r.out === 'tb') return newQ(g, t, 'n', [g.bt.att, g.bt.def], true);
+  return turnUpd(g, t, (g.bt.turn || 0) + 1);
+}
+function stepPick(g, t) {
+  const pk = g.pk || {}, ord = arr(pk.ord), p = ord[pk.i]; const free = freeT(g);
+  if (!free.length || !p) return free.length ? newQ(g, t, 'n', alive(g)) : startBattle(g, t);
+  const opts = pickOpts(g, p), rq = g.req; let tid = null;
+  if (rq && rq.p === p && rq.s === g.seq && opts.includes(rq.t)) tid = rq.t;
+  if (!tid && ((isAuto(p) && t >= g.t0 + 1300) || t >= g.t1)) tid = botPick(g, p, opts);
+  if (!tid) return null;
+  const u = { ['g/own/' + tid]: p, ['g/val/' + tid]: 200, 'g/req': null, 'g/msg': `${N(p)} tomó ${TI[tid].n}` };
+  const g2 = JSON.parse(JSON.stringify(g)); g2.own = g2.own || {}; g2.own[tid] = p;
+  if (free.length - 1 <= 0) return Object.assign(u, startBattle(g2, t));
+  if (pk.i + 1 >= ord.length) return Object.assign(u, newQ(g2, t, 'n', alive(g2)));
+  return Object.assign(u, { 'g/pk/i': pk.i + 1, 'g/t0': t, 'g/t1': t + PICKMS });
+}
+function botPick(g, p, opts) {
+  // prefiere territorios con más vecinos libres (para seguir creciendo)
+  const sc = id => TI[id].a.filter(n => !owner(g, n)).length + Math.random() * 2;
+  return opts.slice().sort((a, b) => sc(b) - sc(a))[0];
+}
+function startBattle(g, t) {
+  const ord = shuffle(alive(g));
+  const bt = { ord, turn: 0, total: ((R.cfg && R.cfg.rounds) || 3) * ord.length, att: null, def: null, tid: null };
+  const g2 = Object.assign({}, g, { phase: 'battle', bt });
+  const k = findTurn(g2, 0);
+  if (k < 0) return Object.assign({ 'g/phase': 'battle', 'g/bt': bt }, endUpd(g2, t));
+  bt.turn = k; bt.att = ord[k % ord.length];
+  return { 'g/phase': 'battle', 'g/bt': bt, 'g/st': 'choose', 'g/t0': t, 'g/t1': t + CHOOSEMS, 'g/req': null, 'g/msg': '¡Empieza la batalla!' };
+}
+function findTurn(g, from) {
+  const b = g.bt, ord = arr(b.ord), L = ord.length;
+  if (alive(g).length <= 1) return -1;
+  for (let k = from; k < b.total; k++) { const p = ord[k % L]; if (!(g.dead && g.dead[p]) && targets(g, p).length) return k }
+  return -1;
+}
+function turnUpd(g, t, from) {
+  const k = findTurn(g, from); if (k < 0) return endUpd(g, t);
+  const ord = arr(g.bt.ord);
+  return { 'g/st': 'choose', 'g/t0': t, 'g/t1': t + CHOOSEMS, 'g/req': null, 'g/bt/turn': k, 'g/bt/att': ord[k % ord.length], 'g/bt/def': null, 'g/bt/tid': null };
+}
+function stepChoose(g, t) {
+  const p = g.bt.att, tg = targets(g, p);
+  if (!tg.length) return turnUpd(g, t, (g.bt.turn || 0) + 1);
+  const rq = g.req; let tid = null;
+  if (rq && rq.p === p && rq.s === g.seq && tg.includes(rq.t)) tid = rq.t;
+  if (!tid && ((isAuto(p) && t >= g.t0 + 1600) || t >= g.t1)) tid = botTarget(g, p, tg);
+  if (!tid) return null;
+  const def = owner(g, tid);
+  return Object.assign({ 'g/bt/tid': tid, 'g/bt/def': def, 'g/msg': `${N(p)} ataca ${TI[tid].n} de ${N(def)}` }, newQ(g, t, 'm', [p, def]));
+}
+function botTarget(g, p, tg) {
+  const cap = g.cap || {}, isCap = id => Object.values(cap).includes(id);
+  const sc = id => (isCap(id) ? (((g.hp || {})[owner(g, id)] || 3) === 1 ? 6 : -1) : 2) - ((g.val || {})[id] || 200) / 400 + Math.random() * 2;
+  return tg.slice().sort((a, b) => sc(b) - sc(a))[0];
+}
+function endUpd(g, t) {
+  const rank = seatOrder().map(p => ({ p, s: score(g, p) })).sort((a, b) => b.s - a.s).map(x => x.p);
+  return { status: 'end', 'g/st': 'over', 'g/t0': t, 'g/rank': rank };
+}
+
+/* ======================= ACCIONES DEL JUGADOR ======================= */
+function sendReq(tid) { RREF().child('g/req').set({ p: PID, t: tid, s: R.g.seq }) }
+function onTerr(id) {
+  const g = R && R.g; if (!g) return; const t = TI[id];
+  if (g.st === 'pick') { const ord = arr((g.pk || {}).ord); if (ord[g.pk.i] === PID) { if (pickOpts(g, PID).includes(id)) { sendReq(id); return } toast(owner(g, id) ? `${t.n} ya tiene dueño` : 'Debe ser vecino de tu imperio'); return } }
+  if (g.st === 'choose' && g.bt && g.bt.att === PID) { if (targets(g, PID).includes(id)) { sendReq(id); return } toast(owner(g, id) === PID ? 'Ese territorio ya es tuyo' : 'Solo puedes atacar territorios enemigos vecinos'); return }
+  const o = owner(g, id); toast(`${t.n} · ${o ? N(o) : 'libre'}${o && (g.cap || {})[o] === id ? ' (capital)' : ''}`);
+}
+let localPick = {};   // respuesta de práctica de los espectadores
+function answerMC(k) {
+  const g = R.g, q = g.q; if (g.st !== 'q') return;
+  if (arr(q.who).includes(PID)) { if ((g.ans || {})[PID] && g.ans[PID].q === q.t0) return; RREF().child('g/ans/' + PID).set({ v: k, ms: Math.max(0, now() - q.t0), q: q.t0 }) }
+  else { if (localPick[q.t0] != null) return; localPick[q.t0] = k; panelKey = ''; renderPanel() }
+}
+let numBuf = '', numFor = 0;
+function padKey(k) {
+  const g = R && R.g; if (!g || g.st !== 'q' || g.q.k !== 'n' || !arr(g.q.who).includes(PID)) return;
+  if ((g.ans || {})[PID] && g.ans[PID].q === g.q.t0) return;
+  if (k === 'del') numBuf = numBuf.slice(0, -1);
+  else if (k === 'ok') { if (!numBuf) return toast('Escribe un número'); RREF().child('g/ans/' + PID).set({ v: +numBuf, ms: Math.max(0, now() - g.q.t0), q: g.q.t0 }); return }
+  else if (numBuf.length < 9) numBuf = (numBuf + k).replace(/^0+(?=\d)/, '');
+  const d = $('numD'); if (d) d.firstChild.textContent = numBuf ? fmt(numBuf) : '—';
+}
+document.addEventListener('keydown', e => {
+  if (!$('game').classList.contains('on')) return;
+  if (/^\d$/.test(e.key)) padKey(e.key); else if (e.key === 'Backspace') padKey('del'); else if (e.key === 'Enter') padKey('ok');
+});
+
+/* ======================= MAPA ======================= */
+const W = MAP.W, H = MAP.H; let vb = { x: 0, y: 0, w: W, h: H }, mapBuilt = false;
+function buildMap() {
+  const svg = $('map'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let h = `<rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="#0b1a22"/><g stroke="#1e3a4a" stroke-width=".6">`;
+  for (let x = 0; x <= W; x += 50) h += `<line x1="${x}" y1="0" x2="${x}" y2="${H}"/>`;
+  for (let y = 0; y <= H; y += 50) h += `<line x1="0" y1="${y}" x2="${W}" y2="${y}"/>`;
+  h += `</g><g id="routes" stroke="#c49a52" stroke-opacity=".28" stroke-width="1" stroke-dasharray="3 4" fill="none"></g>`;
+  T.forEach(t => h += `<path class="ter" id="t_${t.id}" data-t="${t.id}" d="${t.d}"/>`);
+  T.forEach(t => h += `<g class="bd" id="b_${t.id}" data-t="${t.id}" transform="translate(${t.x},${t.y})"></g>`);
+  T.forEach(t => h += `<text class="lblT" x="${t.x}" y="${t.y + 18}">${esc(t.n)}</text>`);
+  svg.innerHTML = h;
+  // rutas marítimas (conexiones por mar)
+  $('routes').innerHTML = (MAP.S || []).map(d => `<path d="${d}"/>`).join('');
+  mapBuilt = true; bindMap();
+}
+function setVB() { const s = $('map'); s.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`); s.classList.toggle('z2', W / vb.w >= 1.6) }
+function clampVB() { vb.w = Math.min(W, Math.max(W / 5, vb.w)); vb.h = vb.w * H / W; vb.x = Math.min(W - vb.w, Math.max(0, vb.x)); vb.y = Math.min(H - vb.h, Math.max(0, vb.y)) }
+function zoomAt(f, cx, cy) { const nw = vb.w / f; vb.x = cx - (cx - vb.x) * (nw / vb.w); vb.y = cy - (cy - vb.y) * (nw / vb.w); vb.w = nw; clampVB(); setVB() }
+function zoomBy(f) { zoomAt(f, vb.x + vb.w / 2, vb.y + vb.h / 2) }
+function fitMap() { if (!mapBuilt) buildMap(); vb = { x: 0, y: 0, w: W, h: H }; setVB() }
+function toSvg(cx, cy) { const r = $('map').getBoundingClientRect(); return { x: vb.x + (cx - r.left) * vb.w / r.width, y: vb.y + (cy - r.top) * vb.h / r.height } }
+function bindMap() {
+  const svg = $('map'), pts = new Map(); let moved = false, downT = null, last = null, pinch = null;
+  svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) { moved = false; const el = e.target.closest('[data-t]'); downT = el ? el.dataset.t : null; last = { x: e.clientX, y: e.clientY } } if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; moved = true } });
+  svg.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const r = svg.getBoundingClientRect();
+    if (pts.size === 1 && last) { const dx = e.clientX - last.x, dy = e.clientY - last.y; if (!moved && Math.hypot(dx, dy) < 7) return; moved = true; vb.x -= dx * vb.w / r.width; vb.y -= dy * vb.h / r.height; last = { x: e.clientX, y: e.clientY }; clampVB(); setVB() }
+    else if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); const c = toSvg((a.x + b.x) / 2, (a.y + b.y) / 2); zoomAt(d / pinch.d, c.x, c.y); pinch.d = d }
+  });
+  const up = e => { const was = pts.size; pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 1) last = [...pts.values()][0]; if (was === 1 && !moved && downT) onTerr(downT); if (!pts.size) { last = null; downT = null } };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', e => { pts.delete(e.pointerId); pinch = null; last = null; moved = true });
+  svg.addEventListener('wheel', e => { e.preventDefault(); const c = toSvg(e.clientX, e.clientY); zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, c.x, c.y) }, { passive: false });
+}
+const TOWER = 'M-6 5h12v-7h-1.6v-3h-2v3h-1.4v-3h-2v3h-1.4v-3h-2v3H-6z';
+let prevOwn = {};
+function renderMap(g) {
+  if (!mapBuilt) buildMap();
+  const own = g.own || {}, cap = g.cap || {}, hp = g.hp || {};
+  const capOf = {}; Object.entries(cap).forEach(([p, t]) => { if (t) capOf[t] = p });
+  let can = [];
+  if (g.st === 'pick' && arr((g.pk || {}).ord)[g.pk.i] === PID) can = pickOpts(g, PID);
+  if (g.st === 'choose' && g.bt && g.bt.att === PID) can = targets(g, PID);
+  const atk = g.phase === 'battle' && (g.st === 'q' || g.st === 'res') && g.bt ? g.bt.tid : null;
+  T.forEach(t => {
+    const o = own[t.id], el = $('t_' + t.id);
+    el.style.fill = o ? PC(o) : '';
+    el.classList.toggle('own', !!o); el.classList.toggle('can', can.includes(t.id)); el.classList.toggle('atk', atk === t.id);
+    if (prevOwn[t.id] !== undefined && prevOwn[t.id] !== o) { el.classList.remove('flash'); void el.getBBox(); el.classList.add('flash') }
+    prevOwn[t.id] = o;
+    const b = $('b_' + t.id), cp = capOf[t.id];
+    const key = (cp ? 'c' + hp[cp] : 'n') + (o || '');
+    if (b.dataset.k !== key) {
+      b.dataset.k = key;
+      if (cp) { const n = hp[cp] || 0; b.setAttribute('class', 'bd cap');
+        b.innerHTML = `<circle r="11" style="fill:${PC(cp)}"/><path d="${TOWER}" transform="translate(0,-1)"/>` + [0, 1, 2].map(i => `<circle class="pip ${i < n ? 'on' : ''}" r="2.3" cx="${(i - 1) * 6}" cy="15"/>`).join('') }
+      else { b.setAttribute('class', 'bd'); b.innerHTML = o ? `<circle r="4" style="fill:${PC(o)}"/>` : `<circle r="3.2" style="fill:#d8c79c;stroke:#5c4a2a"/>` }
+    }
+  });
+}
+
+/* ======================= PANTALLA DE JUEGO ======================= */
+let panelKey = '';
+function actor(g) {
+  if (g.st === 'pick') return arr((g.pk || {}).ord)[(g.pk || {}).i];
+  if (g.st === 'choose' && g.bt) return g.bt.att;
+  return null;
+}
+function renderGame() {
+  const g = R.g; if (!g) return;
+  renderMap(g);
+  // jugadores
+  const act = actor(g), inQ = g.st === 'q' ? arr(g.q.who) : [];
+  $('gPlayers').innerHTML = seatOrder().map(id => { const p = P(id), dead = g.dead && g.dead[id], n = (g.hp || {})[id] || 0;
+    return `<div class="chip ${act === id || inQ.includes(id) ? 'turn' : ''} ${dead ? 'dead' : ''}" style="--pc:${PC(id)}">${avHtml(id)}
+      <div class="ci"><div class="cn">${esc(p.name)}${p.online === false && !p.bot ? ' ⚠' : ''}</div><div class="cs">${fmt(score(g, id))}</div>
+      <div class="hp">${[0, 1, 2].map(i => `<i class="${i < n ? '' : 'off'}"></i>`).join('')}</div></div></div>` }).join('');
+  paintAv($('gPlayers'), 26);
+  // estado
+  let s = '';
+  const ord = arr((g.pk || {}).ord);
+  if (g.st === 'q') s = g.phase === 'expand' ? 'Expansión: <b>el más cercano elige primero</b>' : g.q.tb ? `Desempate: <b>${esc(N(g.bt.att))}</b> vs <b>${esc(N(g.bt.def))}</b>` : `<b>${esc(N(g.bt.att))}</b> ataca ${esc(TI[g.bt.tid].n)} de <b>${esc(N(g.bt.def))}</b>`;
+  else if (g.st === 'pick') { const p = ord[g.pk.i], left = ord.slice(g.pk.i).filter(x => x === p).length;
+    s = p === PID ? `<b>Te toca:</b> toca un territorio libre${left > 1 ? ` (te quedan ${left})` : ''}` : `<b>${esc(N(p))}</b> está eligiendo territorio…` }
+  else if (g.st === 'choose') { const b = g.bt, rd = Math.floor(b.turn / arr(b.ord).length) + 1, tot = Math.round(b.total / arr(b.ord).length);
+    s = (b.att === PID ? '<b>Tu turno:</b> toca un territorio enemigo vecino para atacar' : `<b>${esc(N(b.att))}</b> elige a quién atacar…`) + ` · Ronda ${rd}/${tot}` }
+  else if (g.st === 'res') s = esc(g.msg || '');
+  $('sTxt').innerHTML = s;
+  renderPanel();
+}
+function whoChips(ids, inSet) { return `<div class="wait">${ids.map(id => avHtml(id).replace('class="av"', `class="av ${inSet.has(id) ? 'in' : ''}"`)).join('')}</div>` }
+function renderPanel() {
+  const g = R.g, pan = $('panel');
+  const ansIn = g.st === 'q' ? arr(g.q.who).filter(p => g.ans && g.ans[p] && g.ans[p].q === g.q.t0) : [];
+  const key = [g.st, g.seq, ansIn.join(), localPick[g.q && g.q.t0]].join('|');
+  if (key === panelKey) return; panelKey = key;
+  let h = '';
+  if (g.st === 'q') {
+    const q = g.q, who = arr(q.who), me = who.includes(PID), mine = me && g.ans && g.ans[PID] && g.ans[PID].q === q.t0 ? g.ans[PID] : null;
+    const data = q.k === 'm' ? MQ[q.i] : NQ[q.i], c = CAT[data[0]];
+    const kind = g.phase === 'expand' ? 'Expansión' : q.tb ? 'Desempate' : 'Batalla';
+    h += `<div class="qcard"><div class="qhd"><span class="cat" style="--cc:${c[1]}">${c[0]}</span><span class="qk">${kind}${me ? '' : ' · mirando'}</span></div><div class="qt">${esc(data[1])}</div>`;
+    if (q.k === 'm') {
+      const o = optOrder(q), pick = me ? (mine ? mine.v : null) : localPick[q.t0];
+      h += `<div class="opts">${o.map((k, j) => `<button class="opt ${pick === k ? 'sel' : ''}" ${pick != null ? 'disabled' : ''} onclick="answerMC(${k})"><span class="lt">${'ABCD'[j]}</span>${esc(data[2 + k])}</button>`).join('')}</div>`;
+      if (!me) h += `<div class="prac">Responden ${who.map(x => esc(N(x))).join(' y ')} · tú juegas de práctica</div>`;
+    } else {
+      if (numFor !== q.t0) { numFor = q.t0; numBuf = '' }
+      if (me && !mine) h += `<div class="num"><div class="numD" id="numD"><span>${numBuf ? fmt(numBuf) : '—'}</span>${data[3] ? `<span class="u">${esc(data[3])}</span>` : ''}</div>
+        <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button onclick="padKey('${n}')">${n}</button>`).join('')}<button onclick="padKey('del')">⌫</button><button onclick="padKey('0')">0</button><button class="go" onclick="padKey('ok')">✓</button></div></div>`;
+      else if (mine) h += `<div class="sent">Enviaste ${fmt(mine.v)} ${esc(data[3] || '')}</div>`;
+      else h += `<div class="prac">Responden ${who.map(x => esc(N(x))).join(' y ')}</div>`;
+    }
+    h += whoChips(who, new Set(ansIn)) + `</div>`;
+  } else if (g.st === 'res' && g.res) {
+    const r = g.res;
+    if (r.k === 'n') {
+      const d = NQ[r.i], c = CAT[d[0]], cnt = {}; arr(r.ord).forEach(p => cnt[p] = (cnt[p] || 0) + 1);
+      h += `<div class="qcard"><div class="qhd"><span class="cat" style="--cc:${c[1]}">${c[0]}</span><span class="qk">${r.tb ? 'Desempate' : 'Expansión'}</span></div><div class="qt">${esc(d[1])}</div>
+        <div class="ans"><small>Respuesta</small><b>${fmt(d[2])}</b> ${esc(d[3] || '')}</div><div class="rank">`;
+      arr(r.rank).forEach((p, j) => { const a = (r.a || {})[p];
+        h += `<div class="rk" style="--pc:${PC(p)}"><span class="p">${j + 1}</span>${avHtml(p)}<span class="nm">${esc(N(p))}</span>
+          ${cnt[p] ? `<span class="pk">elige ${cnt[p]}</span>` : ''}<span class="v">${a ? fmt(a.v) : '—'}<small>${a ? (a.v === d[2] ? '¡exacto!' : '±' + fmt(Math.abs(a.v - d[2]))) + ' · ' + (a.ms / 1000).toFixed(1) + 's' : 'sin respuesta'}</small></span></div>` });
+      h += `</div>`;
+      if (r.tb) h += `<div class="out ${r.out}">${r.out === 'att' ? 'Gana el atacante' : 'Resiste el defensor'}</div>`;
+      h += `</div>`;
+    } else {
+      const d = MQ[r.i], c = CAT[d[0]], o = optOrder({ t0: r.t0, i: r.i }), lp = localPick[r.t0];
+      h += `<div class="qcard"><div class="qhd"><span class="cat" style="--cc:${c[1]}">${c[0]}</span><span class="qk">Batalla</span></div><div class="qt">${esc(d[1])}</div><div class="opts">`;
+      o.forEach((k, j) => { const by = Object.entries(r.a || {}).filter(([p, a]) => a.v === k).map(e => e[0]);
+        h += `<button class="opt ${k === 0 ? 'good' : by.length || lp === k ? 'bad' : ''}" disabled><span class="lt">${'ABCD'[j]}</span>${esc(d[2 + k])}<span class="who">${by.map(p => avHtml(p)).join('')}</span></button>` });
+      h += `</div><div class="out ${r.out}">${r.out === 'tb' ? '¡Ambos acertaron! Desempate…' : r.out === 'att' ? '¡Ataque exitoso!' : '¡Defensa exitosa!'}</div>`;
+      if (lp != null) h += `<div class="prac">Tu práctica: ${lp === 0 ? '¡acertaste!' : 'fallaste'}</div>`;
+      h += `</div>`;
+    }
+  } else {
+    const ord = arr((g.pk || {}).ord);
+    h += `<div class="info">`;
+    if (g.phase === 'expand') h += `Fase de <b>expansión</b>. Quedan <b>${freeT(g).length}</b> territorios libres. Debes elegir vecinos de tu imperio cuando los haya.`;
+    else { const b = g.bt; h += `Fase de <b>batalla</b>. Atacas territorios enemigos vecinos (también por las rutas marítimas punteadas). Capital: 3 golpes para destruirla.` }
+    if (g.st === 'pick' && ord.length) h += `<br><br>Orden: ${ord.slice(g.pk.i).map(p => `<b style="color:${PC(p)}">${esc(N(p))}</b>`).join(' → ')}`;
+    h += `</div>`;
+    if (g.msg) h += `<div class="log">${esc(g.msg)}</div>`;
+  }
+  pan.innerHTML = h; paintAv(pan);
+}
+/* barra de tiempo */
+(function loop() {
+  const g = R && R.g;
+  if (g && R.status === 'play' && g.t1) { const p = Math.max(0, Math.min(1, (g.t1 - now()) / (g.t1 - g.t0))); $('tBar').style.width = (p * 100) + '%' }
+  requestAnimationFrame(loop);
+})();
+
+/* ======================= FIN ======================= */
+let xpDone = '';
+function renderEnd() {
+  if (!$('end').classList.contains('on')) show('end');
+  const g = R.g || {}, rank = arr(g.rank).length ? arr(g.rank) : seatOrder();
+  const w = rank[0];
+  $('eTitle').textContent = w === PID ? '¡Conquistaste el mundo!' : `Ganó ${N(w)}`;
+  $('eSub').textContent = alive(g).length <= 1 ? 'Fue el último imperio en pie.' : 'Más puntos al terminar las rondas.';
+  $('ePod').innerHTML = rank.map((p, i) => `<div class="pl" style="--pc:${PC(p)}"><span class="pos">${i + 1}</span>${avHtml(p)}<span class="nm">${esc(N(p))}${g.dead && g.dead[p] ? ' <span class="tg">eliminado</span>' : ''}</span><span class="sc">${fmt(score(g, p))}</span></div>`).join('');
+  paintAv($('ePod'));
+  $('btnAgain').classList.toggle('hide', !isHost());
+  $('eWait').textContent = isHost() ? '' : `Esperando a que ${N(R.host)} pida revancha…`;
+  const key = ROOM + '_' + R.startedAt;
+  if (window.ClubXP && R.startedAt && xpDone !== key && rank.includes(PID)) {
+    xpDone = key; const pos = rank.indexOf(PID);
+    ClubXP.add(40 + (pos === 0 ? 110 : pos === 1 ? 50 : 15), 'conquista', { key });
+  }
+}
+
+/* volver a la sala si recargas */
+(async () => { const c = sessionStorage.getItem('tv_room'); if (!c) return;
+  const s = await db.ref('conquista/' + c).once('value'); if (s.exists() && s.val().players && s.val().players[PID]) enter(c); else sessionStorage.removeItem('tv_room') })();
+$('inCode').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom() });
+</script>
+</body>
+</html>
