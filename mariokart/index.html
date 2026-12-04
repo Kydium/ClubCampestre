@@ -155,7 +155,7 @@
       <input type="file" id="romFile" hidden accept=".z64,.n64,.v64,.zip">
       <div id="romBtns"></div>
       <ul class="tips mut small">
-        <li>Usa <b>tu propia copia</b> del juego (versión <b>USA</b>). El archivo se queda en este dispositivo: nunca se sube a internet.</li>
+        <li>Usa <b>tu propia copia</b> del juego (versión <b>USA</b> o <b>europea</b>). El archivo se queda en este dispositivo: nunca se sube a internet.</li>
         <li>Sirve el <b>.z64</b>, <b>.n64</b> o <b>.v64</b> (unos 12 MB), o el <b>.zip</b> tal cual lo descargaste.</li>
         <li>2 jugadores en el mismo equipo: dos mandos, o el teclado (mira la pestaña <b>Controles</b>).</li>
       </ul>
@@ -250,7 +250,7 @@ const firebaseConfig = {
   messagingSenderId: "180444249462",
   appId: "1:180444249462:web:bdf189d171d908a0274e57"
 };
-const APP_V = 'v1.0';   // versión de la página: súbela en cada cambio
+const APP_V = 'v1.1';   // versión de la página: súbela en cada cambio
 const GAME = 'Mario Kart 64';
 const ACC_DOMAIN = 'clubcampestre.app';
 const P_PLAYERS = 'mk64_players', P_MATCHES = 'mk64_matches', P_ROOMS = 'mk64_rooms';
@@ -550,7 +550,7 @@ async function prepareRom(files){
   const info = romInfo(h);
   let warn = '';
   if (!/MARIO ?KART/i.test(info.name)) warn = 'Ese juego dice "' + info.name + '": no parece Mario Kart 64.';
-  else if (info.region !== 'E') warn = 'Esa es la versión ' + ({P:'europea', J:'japonesa'}[info.region] || info.region) + ': el ganador automático está hecho para la versión USA.';
+  else if (info.region !== 'E' && !isPal(h)) warn = 'Esa es la versión ' + ({J:'japonesa'}[info.region] || info.region) + ': el ganador automático solo funciona con la USA o la europea.';
   return {file:f, warn};
 }
 $('romFile').onchange = async e => {
@@ -655,23 +655,38 @@ function rdW(a){ const H = EJS_emulator.gameManager.Module.HEAPU8, p = RD.base +
 function rdH(a){ const w = rdW(a & ~3), v = (a & 2) ? (w & 0xffff) : (w >>> 16); return (v << 16) >> 16; }
 
 // ============ GANADOR AUTOMÁTICO ============
-// Mario Kart 64 (USA) guarda la vuelta de cada jugador: -1 antes de la largada, 0, 1, 2 en las 3 vueltas y 3 al cruzar la meta.
+// Mario Kart 64 guarda la vuelta de cada jugador: -1 antes de la largada, 0, 1, 2 en las 3 vueltas y 3 al cruzar la meta.
 // El primero que pasa de 2 a 3 ganó. Se mira 20 veces por segundo, así sale apenas cruza la meta.
-const MK = {LAPS:0x164390, MODE:0x0DC53C, COURSE:0x0DC5A0};
-const race = {armed:false, prev:[null, null]};
+// Cada versión lo guarda en otra posición (la europea está corrida unos bytes respecto a la USA).
+const MKV = {
+  E:  [{laps:0x164390, mode:0x0DC53C, course:0x0DC5A0}],   // USA (con el modo de juego: solo cuenta VS)
+  P1: [{laps:0x1643F0, course:0x0DC5C0}],                   // Europa 1.1
+  P0: [{laps:0x1644D0, course:0x0DC630}]                    // Europa 1.0
+};
+const isPal = h => !!h && 'PDFXY'.includes(String.fromCharCode(h[0x3E]));
+function mkTargets(){
+  const h = RD.head;
+  if (!isPal(h)) return MKV.E;
+  return h[0x3F] === 1 ? MKV.P1 : MKV.P0.concat(MKV.P1);   // si no se sabe cuál europea, se miran las dos
+}
 function raceTick(){
   if (!started || RD.base < 0 || !emuReady()) return;
-  let l0, l1, mode;
-  try { l0 = rdW(MK.LAPS); l1 = rdW(MK.LAPS + 4); mode = rdW(MK.MODE); } catch(e){ return; }
-  const [p0, p1] = race.prev; race.prev = [l0, l1];
-  if (mode >= 0 && mode <= 3 && mode !== 2) { race.armed = false; return; }   // solo cuenta el modo VS
-  if (l0 >= -1 && l0 <= 0 && l1 >= -1 && l1 <= 0) race.armed = true;          // empezó una carrera
-  if (!race.armed) return;
-  const f0 = p0 === 2 && l0 === 3, f1 = p1 === 2 && l1 === 3;
-  if (f0 === f1) return;                                                       // nadie llegó (o empate exacto)
-  race.armed = false;
-  let cr = ''; try { cr = COURSES[rdH(MK.COURSE)] || ''; } catch(e){}
-  raceOver(f0, cr);
+  const list = mkTargets();
+  for (const T of list) {
+    const S = T.st || (T.st = {armed:false, prev:[null, null]});
+    let l0, l1, mode = 2;
+    try { l0 = rdW(T.laps); l1 = rdW(T.laps + 4); if (T.mode != null) mode = rdW(T.mode); } catch(e){ return; }
+    const [p0, p1] = S.prev; S.prev = [l0, l1];
+    if (mode >= 0 && mode <= 3 && mode !== 2) { S.armed = false; continue; }   // solo cuenta el modo VS
+    if (l0 >= -1 && l0 <= 0 && l1 >= -1 && l1 <= 0) S.armed = true;            // empezó una carrera
+    if (!S.armed) continue;
+    const f0 = p0 === 2 && l0 === 3, f1 = p1 === 2 && l1 === 3;
+    if (f0 === f1) continue;                                                     // nadie llegó (o empate exacto)
+    list.forEach(U => { if (U.st) U.st.armed = false; });
+    let cr = ''; try { cr = COURSES[rdH(T.course)] || ''; } catch(e){}
+    raceOver(f0, cr);
+    return;
+  }
 }
 setInterval(raceTick, 50);
 let lastGuestIn = 0;
@@ -1008,7 +1023,7 @@ const NP = {
     else if (m.t === 'pct') { if (!this.readyRemote) npWaitSet('rv', '⏳ Rival: cargando ' + m.p + '%'); }
     else if (m.t === 'ready') {
       this.readyRemote = true; npWaitSet('rv', '✅ Rival: listo (100%)');
-      if (m.crc && this.myCrc && m.crc !== this.myCrc) toast('⚠️ Tu rival tiene otra versión del juego: puede desincronizarse. Usen el mismo archivo (USA).', 8000);
+      if (m.crc && this.myCrc && m.crc !== this.myCrc) toast('⚠️ Tu rival tiene otra versión del juego: puede desincronizarse. Usen el mismo archivo.', 8000);
       if (on.role === 'h' && this.readyMe) this.hostSync('inicio');
     }
     else if (m.t === 'pong') {
