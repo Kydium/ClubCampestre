@@ -161,8 +161,8 @@
       </ul>
     </div>
     <div class="card">
-      <h2>ONLINE 1 VS 1</h2>
-      <p class="mut small">Cada uno juega en su propia PC. <b>Los dos necesitan su copia del juego</b> (la misma).</p>
+      <h2>ONLINE · 2 A 4 JUGADORES</h2>
+      <p class="mut small">Cada uno juega en su propia PC. <b>Todos necesitan su copia del juego</b> (la misma).</p>
       <div class="gap"></div>
       <button class="btn" id="bHost">🏁 CREAR SALA</button>
       <div class="gap"></div>
@@ -172,8 +172,8 @@
       </div>
       <div class="err" id="onErr"></div>
       <ul class="tips mut small">
-        <li>En el juego elijan <b>VS → 2 jugadores</b>. Cada carrera cuenta para el MMR: <b>gana el que cruza la meta primero</b>, y sale solo.</li>
-        <li>El anfitrión es el <b>Jugador 1</b> y el invitado el <b>Jugador 2</b>. Cada uno juega con las teclas del Jugador 1 (o su mando).</li>
+        <li>Hasta 4 en la sala. En el juego elijan <b>VS</b> con la misma cantidad de jugadores que hay en la sala. Cada carrera cuenta para el MMR según el orden de llegada, y sale solo.</li>
+        <li>El anfitrión es el <b>Jugador 1</b> y los demás siguen en orden de llegada. Cada uno juega con las teclas del Jugador 1 (o su mando) en su PC.</li>
         <li>No cambien de pestaña durante la carrera: si uno lo hace, el juego se pausa para los dos.</li>
       </ul>
     </div>
@@ -223,10 +223,10 @@
 <div id="npWait"><div class="card" style="text-align:center;max-width:420px">
   <h2>PREPARANDO LA CARRERA</h2>
   <div id="npwMe" style="margin:10px 0">⏳ Tu juego: esperando…</div>
-  <div id="npwRv">⏳ Rival: esperando…</div>
-  <p class="mut small" style="margin-top:12px">Empieza sola cuando los dos terminen de cargar.</p>
+  <div id="npwRv" style="white-space:pre-line;line-height:1.5">⏳ Esperando rivales…</div>
+  <p class="mut small" style="margin-top:12px">Empieza sola cuando el anfitrión y al menos un rival terminen de cargar. Si entra alguien más, se suma solo.</p>
 </div></div>
-<div id="hud"><span class="hb" id="hudVer" style="cursor:default;opacity:.7"></span><span id="hudTag"></span><button class="hb" id="hudInv" style="display:none">📨 Invitar</button><button class="hb" id="hudExit">✕ Salir</button></div>
+<div id="hud"><span class="hb" id="hudVer" style="cursor:default;opacity:.7"></span><span id="hudTag"></span><span class="hb" id="hudPads" style="display:none;cursor:default"></span><button class="hb" id="hudInv" style="display:none">📨 Invitar</button><button class="hb" id="hudExit">✕ Salir</button></div>
 <div class="modal" id="endScreen"><div class="card" style="text-align:center">
   <div id="endTitle" style="font-family:var(--display);font-size:2rem"></div>
   <div id="endSub" style="margin:8px 0 12px"></div>
@@ -250,7 +250,7 @@ const firebaseConfig = {
   messagingSenderId: "180444249462",
   appId: "1:180444249462:web:bdf189d171d908a0274e57"
 };
-const APP_V = 'v1.1';   // versión de la página: súbela en cada cambio
+const APP_V = 'v1.2';   // versión de la página: súbela en cada cambio
 const GAME = 'Mario Kart 64';
 const ACC_DOMAIN = 'clubcampestre.app';
 const P_PLAYERS = 'mk64_players', P_MATCHES = 'mk64_matches', P_ROOMS = 'mk64_rooms';
@@ -379,37 +379,24 @@ function eloDelta(win, lose){
   return {up: Math.max(1, Math.round(kOf(win) * (1 - ew))), dn: Math.max(1, Math.round(kOf(lose) * (1 - ew)))};
 }
 function player(uid){ return players[uid] || {n:'?', mmr:START_MMR, w:0, l:0, pk:START_MMR}; }
-// Calcula el MMR nuevo de los dos (solo las rutas de los jugadores; la carrera la agrega quien llama)
-async function buildApply(m){
-  const [sa, sb] = await Promise.all([db.ref(P_PLAYERS + '/' + m.a).once('value'), db.ref(P_PLAYERS + '/' + m.b).once('value')]);
-  const A = Object.assign({mmr:START_MMR, w:0, l:0, pk:START_MMR}, sa.val() || {});
-  const B = Object.assign({mmr:START_MMR, w:0, l:0, pk:START_MMR}, sb.val() || {});
-  const aWon = m.w === m.a;
-  const d = aWon ? eloDelta(A, B) : eloDelta(B, A);
-  const da = aWon ? d.up : -d.dn, dbb = aWon ? -d.dn : d.up;
-  const na = Math.round(+A.mmr + da), nb = Math.round(+B.mmr + dbb);
-  const u = {};
-  u[P_PLAYERS + '/' + m.a + '/n'] = A.n || m.an;
-  u[P_PLAYERS + '/' + m.a + '/mmr'] = na;
-  u[P_PLAYERS + '/' + m.a + '/pk'] = Math.max(+A.pk || START_MMR, na);
-  u[P_PLAYERS + '/' + m.a + '/' + (aWon ? 'w' : 'l')] = (+A[aWon ? 'w' : 'l'] || 0) + 1;
-  u[P_PLAYERS + '/' + m.b + '/n'] = B.n || m.bn;
-  u[P_PLAYERS + '/' + m.b + '/mmr'] = nb;
-  u[P_PLAYERS + '/' + m.b + '/pk'] = Math.max(+B.pk || START_MMR, nb);
-  u[P_PLAYERS + '/' + m.b + '/' + (aWon ? 'l' : 'w')] = (+B[aWon ? 'l' : 'w'] || 0) + 1;
-  return {u, da, dbb};
-}
 // XP compartida: cada uno cobra la suya al ver su carrera guardada (marca xa / xb para no repetir)
 const xpBusy = {};
 function grantXp(){
   if (!me || !window.ClubXP) return;
   Object.entries(matches).forEach(([id, m]) => {
-    if (m.st !== 'ok') return;
-    const side = m.a === me.uid ? 'xa' : m.b === me.uid ? 'xb' : '';
-    if (!side || m[side] || xpBusy[id]) return;
+    if (m.st !== 'ok' || xpBusy[id]) return;
+    let gain, path;
+    if (m.ps) {                                                   // carreras de 2 a 4
+      const x = m.ps[me.uid]; if (!x || x.x) return;
+      gain = x.pos === 1 ? XP_WIN : (x.pos === 2 && m.np > 2) ? 110 : XP_LOSS; path = 'ps/' + me.uid + '/x';
+    } else {                                                      // formato viejo (1 vs 1)
+      const side = m.a === me.uid ? 'xa' : m.b === me.uid ? 'xb' : '';
+      if (!side || m[side]) return;
+      gain = m.w === me.uid ? XP_WIN : XP_LOSS; path = side;
+    }
     xpBusy[id] = true;
-    ClubXP.add(m.w === me.uid ? XP_WIN : XP_LOSS, 'mariokart', {key:id})
-      .then(() => db.ref(P_MATCHES + '/' + id + '/' + side).set(true))
+    ClubXP.add(gain, 'mariokart', {key:id})
+      .then(() => db.ref(P_MATCHES + '/' + id + '/' + path).set(true))
       .catch(() => {}).finally(() => { delete xpBusy[id]; });
   });
 }
@@ -451,13 +438,13 @@ function renderRank(){
 function renderHist(){
   const done = Object.entries(matches).filter(([, m]) => m.st === 'ok').sort((x, y) => (y[1].ct || y[1].t || 0) - (x[1].ct || x[1].t || 0)).slice(0, 60);
   $('histList').innerHTML = done.map(([, m]) => {
-    const wA = m.w === m.a, mineSide = m.a === me.uid ? 'a' : m.b === me.uid ? 'b' : '';
-    const d = mineSide === 'a' ? m.da : mineSide === 'b' ? m.db : null;
-    const win = wA ? m.an : m.bn, lose = wA ? m.bn : m.an;
-    return '<div class="li' + (mineSide ? ' mine' : '') + '"><div class="nm"><b class="up">🏁 ' + esc(win) + '</b> le ganó a ' + esc(lose) +
+    const rows = m.ps ? Object.entries(m.ps).map(([u, x]) => Object.assign({u}, x)).sort((a, b) => a.pos - b.pos)
+      : [{u:m.a, n:m.an, pos:m.w === m.a ? 1 : 2, d:m.da}, {u:m.b, n:m.bn, pos:m.w === m.b ? 1 : 2, d:m.db}].sort((a, b) => a.pos - b.pos);
+    const mine = rows.find(x => x.u === me.uid);
+    return '<div class="li' + (mine ? ' mine' : '') + '"><div class="nm">' + rows.map(x => MEDAL(x.pos) + ' ' + esc(x.n)).join(' · ') +
       '<small>' + (m.cr ? esc(m.cr) + ' · ' : '') + 'hace ' + ago(m.ct || m.t) + '</small></div>' +
-      (d != null ? '<div class="val ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '+' : '') + d + '</div>' :
-        '<div class="val mut small">+' + (wA ? m.da : m.db) + '</div>') + '</div>';
+      (mine ? '<div class="val ' + (mine.d > 0 ? 'up' : 'down') + '">' + (mine.d > 0 ? '+' : '') + mine.d + '</div>' :
+        '<div class="val mut small">+' + rows[0].d + '</div>') + '</div>';
   }).join('') || '<div class="empty">Todavía no hay carreras.</div>';
 }
 
@@ -656,7 +643,7 @@ function rdH(a){ const w = rdW(a & ~3), v = (a & 2) ? (w & 0xffff) : (w >>> 16);
 
 // ============ GANADOR AUTOMÁTICO ============
 // Mario Kart 64 guarda la vuelta de cada jugador: -1 antes de la largada, 0, 1, 2 en las 3 vueltas y 3 al cruzar la meta.
-// El primero que pasa de 2 a 3 ganó. Se mira 20 veces por segundo, así sale apenas cruza la meta.
+// El orden en que cada uno pasa de 2 a 3 es el orden de llegada. Se mira 20 veces por segundo.
 // Cada versión lo guarda en otra posición (la europea está corrida unos bytes respecto a la USA).
 const MKV = {
   E:  [{laps:0x164390, mode:0x0DC53C, course:0x0DC5A0}],   // USA (con el modo de juego: solo cuenta VS)
@@ -669,49 +656,68 @@ function mkTargets(){
   if (!isPal(h)) return MKV.E;
   return h[0x3F] === 1 ? MKV.P1 : MKV.P0.concat(MKV.P1);   // si no se sabe cuál europea, se miran las dos
 }
+const MEDAL = p => ['🥇', '🥈', '🥉'][p - 1] || p + 'º';
+const online = () => !!(on && NP.on && NP.pl.length > 1);
 function raceTick(){
   if (!started || RD.base < 0 || !emuReady()) return;
-  const list = mkTargets();
+  const list = mkTargets(), nPl = online() ? NP.pl.length : 4;
   for (const T of list) {
-    const S = T.st || (T.st = {armed:false, prev:[null, null]});
-    let l0, l1, mode = 2;
-    try { l0 = rdW(T.laps); l1 = rdW(T.laps + 4); if (T.mode != null) mode = rdW(T.mode); } catch(e){ return; }
-    const [p0, p1] = S.prev; S.prev = [l0, l1];
-    if (mode >= 0 && mode <= 3 && mode !== 2) { S.armed = false; continue; }   // solo cuenta el modo VS
-    if (l0 >= -1 && l0 <= 0 && l1 >= -1 && l1 <= 0) S.armed = true;            // empezó una carrera
-    if (!S.armed) continue;
-    const f0 = p0 === 2 && l0 === 3, f1 = p1 === 2 && l1 === 3;
-    if (f0 === f1) continue;                                                     // nadie llegó (o empate exacto)
-    list.forEach(U => { if (U.st) U.st.armed = false; });
-    let cr = ''; try { cr = COURSES[rdH(T.course)] || ''; } catch(e){}
-    raceOver(f0, cr);
-    return;
+    const S = T.st || (T.st = {armed:false, prev:[], fin:[], parts:[]});
+    let l = [], mode = 2;
+    try { for (let k = 0; k < 4; k++) l.push(rdW(T.laps + 4 * k)); if (T.mode != null) mode = rdW(T.mode); } catch(e){ return; }
+    const prev = S.prev; S.prev = l;
+    if (mode >= 0 && mode <= 3 && mode !== 2) { S.armed = false; S.fin = []; continue; }   // solo cuenta el modo VS
+    const atStart = k => l[k] >= -1 && l[k] <= 0;
+    if (atStart(0) && atStart(1)) {                                     // largada (carrera nueva o reiniciada)
+      if (S.armed && S.fin.length) endRace(T, S, true);                 // se reinició con alguien ya llegado
+      if (!S.armed) { S.armed = true; S.fin = []; }
+      S.parts = [0, 1, 2, 3].filter(k => k < nPl && atStart(k));        // quiénes están corriendo
+    }
+    if (!S.armed || S.parts.length < 2) continue;
+    for (const k of S.parts) if (prev[k] === 2 && l[k] === 3 && !S.fin.includes(k)) {
+      S.fin.push(k);
+      list.forEach(U => { if (U !== T && U.st) U.st.armed = false; });   // ya se sabe cuál posición es la buena
+      if (!online()) toast('🏁 ' + MEDAL(S.fin.length) + ' Jugador ' + (k + 1), 5000);
+    }
+    if (S.fin.length && S.fin.length >= S.parts.length - 1) endRace(T, S, false);   // el último ya no hace falta que llegue
   }
 }
 setInterval(raceTick, 50);
-let lastGuestIn = 0;
-function raceOver(p1won, cr){
-  const who = p1won ? 'Jugador 1' : 'Jugador 2';
-  if (!on || !on.room || !on.room.g) { toast('🏁 ¡Ganó el ' + who + '!' + (cr ? ' · ' + cr : ''), 7000); return; }   // en este equipo: solo aviso
-  if (on.role !== 'h') return;                                                  // el resultado lo guarda el anfitrión
-  if (Date.now() - lastGuestIn > 300000) { toast('🏁 Ganó el ' + who + ' · no cuenta: tu rival no estaba jugando', 6000); return; }
-  const r = on.room;
-  processRoomResult(r.rn || 1, r, {w: p1won ? r.h : r.g, cr});
+function endRace(T, S, partial){
+  S.armed = false;
+  const fin = S.fin.slice(), rest = S.parts.filter(k => !fin.includes(k));
+  S.fin = [];
+  const rows = fin.map((k, i) => ({port:k, pos:i + 1}))
+    .concat(rest.map(k => ({port:k, pos:partial ? fin.length + 1 : S.parts.length})));
+  let cr = ''; try { cr = COURSES[rdH(T.course)] || ''; } catch(e){}
+  if (!online() || on.role !== 'h') return;                              // el resultado lo guarda el anfitrión
+  const r = on.room || {};
+  const out = rows.map(x => { const slot = NP.pl[x.port]; return {slot, pos:x.pos, u:slotUid(slot), n:slotName(slot)}; }).filter(x => x.u);
+  if (out.length < 2) return;
+  const idle = out.find(x => x.slot !== 0 && Date.now() - (NP.lastIn[x.slot] || 0) > 300000);
+  if (idle) { toast('🏁 Carrera terminada · no cuenta: ' + idle.n + ' no estaba jugando', 6000); return; }
+  processRoomResult(r.rn || 1, out, cr);
 }
 
-// ============ ONLINE (salas) ============
-// La conexión se arma con Firebase (mk64_rooms/<CÓDIGO>) y después todo va directo entre las dos PCs (WebRTC).
+// ============ ONLINE (salas de 2 a 4) ============
+// La conexión se arma con Firebase (mk64_rooms/<CÓDIGO>) y después todo va directo entre las PCs (WebRTC).
+// El anfitrión es el centro: cada invitado se conecta con él y él reparte los botones de todos.
 const ICE = [
   {urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478']}
   // Si alguien no logra conectarse con datos móviles, agrega aquí un servidor TURN (p. ej. el gratis de metered.ca):
   // , {urls:'turn:SERVIDOR:80', username:'USUARIO', credential:'CLAVE'}
 ];
-let on = null;   // {code, role:'h'|'g', ref, room, pc, dc, sid, peer, offs:[], cands:[]}
+const SLOTS = [1, 2, 3];
+let on = null;   // anfitrión: {code, role:'h', ref, room, peers:{1:{u,n,pc,dc,offs,cands}}}; invitado: {code, role:'g', slot, ref, room, pc, dc, sid, offs, cands}
 let lastShown = '', againSeen = null;
 function genCode(){ const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c = ''; for (let i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return c; }
 function setTag(t){ $('hudTag').textContent = t; }
-const rivalName = () => (on && on.room && (on.role === 'h' ? on.room.gn : on.room.hn)) || 'rival';
-const vsTag = () => setTag('Sala ' + on.code + ' · vs ' + rivalName());
+function slotName(s){ const r = (on && on.room) || {}; return s === 0 ? (r.hn || 'anfitrión') : ((r['g' + s] && r['g' + s].n) || 'jugador ' + (s + 1)); }
+function slotUid(s){ const r = (on && on.room) || {}; return s === 0 ? r.h : (r['g' + s] && r['g' + s].u); }
+function vsTag(){
+  const others = NP.pl.filter(p => p !== NP.me());
+  setTag('Sala ' + on.code + ' · ' + (others.length === 1 ? 'vs ' + slotName(others[0]) : NP.pl.length + ' jugadores'));
+}
 
 async function hostRoom(){
   $('onErr').textContent = '';
@@ -728,11 +734,11 @@ async function hostRoom(){
   } catch(e){ console.warn(e); }
   $('bHost').disabled = false;
   if (!code) { $('onErr').textContent = 'No se pudo crear la sala (revisa las reglas de Firebase para ' + P_ROOMS + ').'; return; }
-  on = {code, role:'h', ref:db.ref(P_ROOMS + '/' + code), offs:[], cands:[]};
+  on = {code, role:'h', ref:db.ref(P_ROOMS + '/' + code), peers:{}, offs:[], cands:[]};
   on.ref.onDisconnect().remove();
-  npWaitShow(); $('hud').classList.add('on');                // el juego NO arranca todavía
+  npWaitShow(); $('hud').classList.add('on');                // el juego arranca cuando llegue el primer rival
   $('hudInv').style.display = '';
-  setTag('Sala ' + code + ' · esperando rival');
+  setTag('Sala ' + code + ' · esperando rivales');
   on.ref.on('value', s => onRoom(s.val()));
   invite();
 }
@@ -741,39 +747,40 @@ function invite(){
   const url = location.origin + location.pathname + '?sala=' + on.code;
   const txt = '¡Échate una carrera conmigo en Mario Kart 64! Sala ' + on.code;
   if (navigator.share) navigator.share({title:GAME, text:txt, url}).catch(() => {});
-  else if (navigator.clipboard) navigator.clipboard.writeText(txt + ' ' + url).then(() => toast('Link copiado: mándaselo a tu rival')).catch(() => toast('Código: ' + on.code));
+  else if (navigator.clipboard) navigator.clipboard.writeText(txt + ' ' + url).then(() => toast('Link copiado: mándaselo a tus rivales')).catch(() => toast('Código: ' + on.code));
   else toast('Código de sala: ' + on.code, 5000);
 }
 async function joinRoom(raw){
   $('onErr').textContent = '';
   const code = String(raw || '').trim().toUpperCase();
   if (!/^[A-Z]{4}$/.test(code)) { $('onErr').textContent = 'El código tiene 4 letras'; return; }
-  if (!savedRom) { $('onErr').textContent = 'Los dos necesitan el juego: primero carga tu copia (arriba).'; return; }
+  if (!savedRom) { $('onErr').textContent = 'Todos necesitan el juego: primero carga tu copia (arriba).'; return; }
   const ref = db.ref(P_ROOMS + '/' + code);
   let r;
   try {
     r = await ref.transaction(c => {
       if (c === null) return null;                    // aún sin datos: Firebase reintenta con el valor real
       if (c.h === me.uid) return;                     // es tu propia sala
-      if (c.g && c.g !== me.uid) return;              // ya hay alguien
-      c.g = me.uid; c.gn = me.name; return c;
+      for (const s of SLOTS) if (c['g' + s] && c['g' + s].u === me.uid) return c;   // ya estaba adentro
+      for (const s of SLOTS) if (!c['g' + s]) { c['g' + s] = {u:me.uid, n:me.name}; return c; }
+      return;                                         // llena
     });
   } catch(e){ $('onErr').textContent = 'No se pudo entrar (' + (e.code || e.message) + ')'; return; }
   const v = r.snapshot.val();
   if (!v) { $('onErr').textContent = 'Esa sala no existe o ya se cerró'; return; }
   if (v.h === me.uid) { $('onErr').textContent = 'Esa es tu propia sala'; return; }
-  if (v.g !== me.uid) { $('onErr').textContent = 'La sala ya está llena'; return; }
-  on = {code, role:'g', ref, offs:[], cands:[]};
-  ref.child('g').onDisconnect().remove();
-  ref.child('gn').onDisconnect().remove();
-  npWaitShow(); $('hud').classList.add('on');          // el juego arranca cuando los dos estén conectados
-  setTag('Sala ' + code + ' · vs ' + (v.hn || 'anfitrión'));
+  const slot = SLOTS.find(s => v['g' + s] && v['g' + s].u === me.uid);
+  if (!slot) { $('onErr').textContent = 'La sala ya está llena (máximo 4)'; return; }
+  on = {code, role:'g', slot, ref, offs:[], cands:[]};
+  ref.child('g' + slot).onDisconnect().remove();
+  npWaitShow(); $('hud').classList.add('on');
+  setTag('Sala ' + code + ' · conectando…');
   ref.on('value', s => onRoom(s.val()));
 }
 function leaveOnline(){
   try {
     if (on && on.role === 'h') on.ref.remove();
-    else if (on && on.role === 'g') on.ref.update({g:null, gn:null});
+    else if (on && on.role === 'g') on.ref.child('g' + on.slot).remove();
   } catch(e){}
   setTimeout(() => location.replace(location.pathname), 250);
 }
@@ -786,35 +793,51 @@ function onRoom(r){
   on.room = r;
   setTimeout(() => { if (on) on.seen = true; }, 0);
   if (on.role === 'h'){
-    if ((r.g || null) !== (on.peer || null)){
-      const had = on.peer; on.peer = r.g || null;
-      closePc(); NP.stop();
-      if (on.peer) { setTag('Sala ' + on.code + ' · conectando con ' + (r.gn || 'rival') + '…'); startHostPc(); }
-      else { setTag('Sala ' + on.code + ' · esperando rival'); if (had) { toast('Tu rival salió de la sala'); npWaitShow(); npWaitSet('rv', '⏳ Rival: esperando…'); emuPause(true); } }
+    for (const s of SLOTS) {
+      const want = r['g' + s] && r['g' + s].u, peer = on.peers[s];
+      if ((peer && peer.u) === want) continue;
+      if (peer) { closePeer(s); NP.drop(s); if (!want) toast(peer.n + ' salió de la sala'); }
+      if (want) { on.peers[s] = {u:want, n:r['g' + s].n, offs:[], cands:[]}; startHostPc(s); }
     }
-  } else if (r.sid && r.sid !== on.sid){
-    on.sid = r.sid; startGuestPc(r.sid);
+    NP.lobby();
+  } else {
+    const mine = r['g' + on.slot];
+    if (!mine || mine.u !== me.uid) { toast('Ya no estás en la sala', 4000); setTimeout(() => location.replace(location.pathname), 1500); return; }
+    const sid = r.sids && r.sids['g' + on.slot];
+    if (sid && sid !== on.sid) { on.sid = sid; startGuestPc(sid); }
   }
-  // resultado guardado → pantalla de fin de carrera en los dos
+  // resultado guardado → pantalla de fin de carrera en todos
   const sig = r.last && r.last.rn ? String(r.last.rn) : '';
   if (sig && sig !== lastShown) { if (lastShown || on.seen) showEnd(r); lastShown = sig; }
   if (againSeen === null) againSeen = r.again || 0;
   if ((r.again || 0) !== againSeen) { againSeen = r.again || 0; if ($('endScreen').classList.contains('on')) { closeEnd(true); toast('🏁 ¡Otra carrera!'); } }
 }
+// MMR con varios jugadores: cada par cuenta como un duelo (el que llegó antes le ganó al otro), repartido entre los rivales
 let processing = false;
-async function processRoomResult(rn, r, res){
+async function processRoomResult(rn, rows, cr){
   if (processing) return; processing = true;
   try {
     const lock = await on.ref.child('rn').transaction(c => (c === null ? null : c === rn ? rn + 1 : undefined));
     if (!lock.committed || lock.snapshot.val() !== rn + 1) return;
-    const m = {a:r.h, an:r.hn, b:r.g, bn:r.gn, w:res.w, sc:'1-0', cr:res.cr || '', st:'ok', auto:true, on:on.code, t:Date.now()};
-    const id = db.ref(P_MATCHES).push().key;
     try {
-      const {u, da, dbb} = await buildApply(m);
-      u[P_MATCHES + '/' + id] = Object.assign({}, m, {da, db:dbb, ct:firebase.database.ServerValue.TIMESTAMP});
+      const snaps = await Promise.all(rows.map(x => db.ref(P_PLAYERS + '/' + x.u).once('value')));
+      const P = rows.map((x, i) => Object.assign({mmr:START_MMR, w:0, l:0, pk:START_MMR}, snaps[i].val() || {}));
+      const N = rows.length, f = N > 2 ? 1 / (N - 1) : 1, d = rows.map(() => 0);
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        if (rows[i].pos >= rows[j].pos) continue;                         // i llegó antes que j
+        const e = eloDelta(P[i], P[j]); d[i] += e.up * f; d[j] -= e.dn * f;
+      }
+      const u = {}, ps = {}, id = db.ref(P_MATCHES).push().key;
+      rows.forEach((x, i) => {
+        const dd = Math.round(d[i]), nm = Math.round(+P[i].mmr + dd), won = x.pos === 1, b = P_PLAYERS + '/' + x.u;
+        u[b + '/n'] = P[i].n || x.n; u[b + '/mmr'] = nm; u[b + '/pk'] = Math.max(+P[i].pk || START_MMR, nm);
+        u[b + '/' + (won ? 'w' : 'l')] = (+P[i][won ? 'w' : 'l'] || 0) + 1;
+        ps[x.u] = {n:x.n, pos:x.pos, d:dd};
+      });
+      const w = (rows.find(x => x.pos === 1) || rows[0]).u;
+      u[P_MATCHES + '/' + id] = {ps, w, np:N, cr:cr || '', st:'ok', auto:true, on:on.code, t:Date.now(), ct:firebase.database.ServerValue.TIMESTAMP};
       await db.ref().update(u);
-      await on.ref.update({last:{rn, w:res.w, cr:m.cr, da, db:dbb, id}});
-      vsTag();
+      await on.ref.update({last:{rn, id, cr:cr || '', ps}});
     } catch(e){
       console.warn(e); toast('No se pudo guardar el resultado (' + (e.code || e.message) + ')', 5000);
       on.ref.child('rn').set(rn).catch(() => {});
@@ -823,14 +846,16 @@ async function processRoomResult(rn, r, res){
 }
 // ----- pantalla de fin de carrera: se pausa el juego y se muestra el MMR -----
 function showEnd(r){
-  const L = r.last, won = L.w === me.uid, d = r.h === me.uid ? L.da : L.db;
-  const winName = L.w === r.h ? (r.hn || 'anfitrión') : (r.gn || 'rival');
-  $('endTitle').textContent = won ? '🏆 ¡GANASTE!' : '🏁 PERDISTE';
-  $('endTitle').style.color = won ? 'var(--gold)' : '#ff6b6b';
-  $('endSub').innerHTML = '<div style="font-weight:900">Llegó primero ' + esc(winName) + ' (' + (L.w === r.h ? 'Jugador 1' : 'Jugador 2') + ')</div>' +
-    (L.cr ? '<div class="mut small">' + esc(L.cr) + '</div>' : '');
-  $('endDelta').textContent = (d > 0 ? '+' : '') + d + ' MMR';
-  $('endDelta').className = d > 0 ? 'up' : 'down';
+  const L = r.last, rows = Object.entries(L.ps || {}).map(([u, x]) => Object.assign({u}, x)).sort((a, b) => a.pos - b.pos);
+  const mine = rows.find(x => x.u === me.uid);
+  if (!mine) return;
+  $('endTitle').textContent = mine.pos === 1 ? '🏆 ¡GANASTE!' : '🏁 LLEGASTE ' + mine.pos + 'º';
+  $('endTitle').style.color = mine.pos === 1 ? 'var(--gold)' : '#ff6b6b';
+  $('endSub').innerHTML = rows.map(x => '<div' + (x.u === me.uid ? ' style="color:var(--gold)"' : '') + '>' + MEDAL(x.pos) + ' ' + esc(x.n) +
+    ' <span class="' + (x.d > 0 ? 'up' : 'down') + '">' + (x.d > 0 ? '+' : '') + x.d + '</span></div>').join('') +
+    (L.cr ? '<div class="mut small" style="margin-top:4px">' + esc(L.cr) + '</div>' : '');
+  $('endDelta').textContent = (mine.d > 0 ? '+' : '') + mine.d + ' MMR';
+  $('endDelta').className = mine.d > 0 ? 'up' : 'down';
   renderEndMmr();
   $('endScreen').classList.add('on');
   if (on.role === 'h') { try { EJS_emulator.pause(); } catch(e){} }
@@ -853,200 +878,256 @@ $('joinCode').onkeydown = e => { if (e.key === 'Enter') joinRoom($('joinCode').v
 let pendingSala = (new URLSearchParams(location.search).get('sala') || '').toUpperCase();
 if (pendingSala) $('joinCode').value = pendingSala;
 
-// ----- WebRTC (solo un canal de datos: viajan los botones) -----
-function closePc(){
-  (on.offs || []).forEach(f => { try { f(); } catch(e){} }); on.offs = []; on.cands = [];
-  if (on.dc) { try { on.dc.close(); } catch(e){} on.dc = null; }
-  if (on.pc) { try { on.pc.close(); } catch(e){} on.pc = null; }
+// ----- WebRTC (solo canales de datos: viajan los botones) -----
+function closeConn(o){
+  (o.offs || []).forEach(f => { try { f(); } catch(e){} }); o.offs = []; o.cands = [];
+  if (o.dc) { try { o.dc.close(); } catch(e){} o.dc = null; }
+  if (o.pc) { try { o.pc.close(); } catch(e){} o.pc = null; }
 }
-function listen(ref, ev, fn){ ref.on(ev, fn); on.offs.push(() => ref.off(ev, fn)); }
-function addCand(pc, c){
-  if (!c) return;
-  if (pc.remoteDescription) pc.addIceCandidate(c).catch(() => {}); else on.cands.push(c);
-}
-function flushCands(pc){ const q = on.cands; on.cands = []; q.forEach(c => pc.addIceCandidate(c).catch(() => {})); }
+function closePeer(s){ const p = on.peers[s]; if (p) closeConn(p); delete on.peers[s]; }
+function listen(o, ref, ev, fn){ ref.on(ev, fn); o.offs.push(() => ref.off(ev, fn)); }
+function addCand(o, c){ if (!c) return; if (o.pc && o.pc.remoteDescription) o.pc.addIceCandidate(c).catch(() => {}); else o.cands.push(c); }
+function flushCands(o){ const q = o.cands; o.cands = []; q.forEach(c => o.pc.addIceCandidate(c).catch(() => {})); }
 function watchState(pc, who){
   pc.onconnectionstatechange = () => {
     const s = pc.connectionState;
-    if (s === 'connected' && on.role === 'h' && on.room) toast('¡' + (on.room.gn || 'Tu rival') + ' está conectado!');
-    if (s === 'failed') { setTag('Sala ' + on.code + ' · no se pudo conectar'); toast('No se pudo conectar con ' + who + '. Prueben los dos con wifi.', 6000); }
+    if (s === 'connected' && on.role === 'h') toast('¡' + who + ' está conectado!');
+    if (s === 'failed') toast('No se pudo conectar con ' + who + '. Prueben con wifi.', 6000);
   };
 }
-async function startHostPc(){
-  if (!on || !on.peer || on.pc) return;
+async function startHostPc(s){
+  const peer = on.peers[s]; if (!peer || peer.pc) return;
   const sid = Math.random().toString(36).slice(2, 10);
-  const sref = on.ref.child('s/' + sid);
-  await on.ref.child('s').remove().catch(() => {});
-  if (!on || !on.peer || on.pc) return;
-  const pc = new RTCPeerConnection({iceServers:ICE}); on.pc = pc;
-  const dc = pc.createDataChannel('np', {ordered:true}); on.dc = dc;
-  NP.attach(dc);
-  watchState(pc, on.room && on.room.gn || 'tu rival');
+  const sref = on.ref.child('s/g' + s + '/' + sid);
+  await on.ref.child('s/g' + s).remove().catch(() => {});
+  if (on.peers[s] !== peer) return;
+  const pc = new RTCPeerConnection({iceServers:ICE}); peer.pc = pc;
+  const dc = pc.createDataChannel('np', {ordered:true}); peer.dc = dc;
+  NP.attach(dc, s);
+  watchState(pc, peer.n || 'tu rival');
   pc.onicecandidate = e => { if (e.candidate) sref.child('hc').push(e.candidate.toJSON()); };
   const offer = await pc.createOffer();
   await pc.setLocalDescription(offer);
   await sref.child('offer').set({type:offer.type, sdp:offer.sdp});
-  await on.ref.child('sid').set(sid);
-  listen(sref.child('answer'), 'value', async s => {
-    const a = s.val();
+  await on.ref.child('sids/g' + s).set(sid);
+  listen(peer, sref.child('answer'), 'value', async sn => {
+    const a = sn.val();
     if (!a || pc.currentRemoteDescription) return;
-    try { await pc.setRemoteDescription(a); flushCands(pc); } catch(e){ console.warn(e); }
+    try { await pc.setRemoteDescription(a); flushCands(peer); } catch(e){ console.warn(e); }
   });
-  listen(sref.child('gc'), 'child_added', s => addCand(pc, s.val()));
+  listen(peer, sref.child('gc'), 'child_added', sn => addCand(peer, sn.val()));
 }
 async function startGuestPc(sid){
-  closePc();
-  const sref = on.ref.child('s/' + sid);
+  closeConn(on);
+  const sref = on.ref.child('s/g' + on.slot + '/' + sid);
   const pc = new RTCPeerConnection({iceServers:ICE}); on.pc = pc;
   watchState(pc, 'el anfitrión');
-  pc.ondatachannel = e => { on.dc = e.channel; NP.attach(e.channel); };
+  pc.ondatachannel = e => { on.dc = e.channel; NP.attach(e.channel, 0); };
   pc.onicecandidate = e => { if (e.candidate) sref.child('gc').push(e.candidate.toJSON()); };
-  listen(sref.child('hc'), 'child_added', s => addCand(pc, s.val()));
+  listen(on, sref.child('hc'), 'child_added', sn => addCand(on, sn.val()));
   const offer = (await sref.child('offer').once('value')).val();
   if (!offer || on.pc !== pc) return;
-  await pc.setRemoteDescription(offer); flushCands(pc);
+  await pc.setRemoteDescription(offer); flushCands(on);
   const ans = await pc.createAnswer();
   await pc.setLocalDescription(ans);
   await sref.child('answer').set({type:ans.type, sdp:ans.sdp});
 }
 
-// ================= NETPLAY (los dos corren el juego, solo viajan los botones) =================
-// Lockstep: cada cuadro N del juego solo avanza cuando ya se tienen los botones de los DOS para ese cuadro.
-// Los botones propios se usan con D cuadros de retraso, para que alcancen a llegar al otro a tiempo.
-// Al empezar (y si algún día se desincroniza) el anfitrión manda una "foto" de la partida y los dos la cargan.
+// ================= NETPLAY (todos corren el juego, solo viajan los botones) =================
+// Lockstep: cada cuadro N del juego solo avanza cuando ya se tienen los botones de TODOS para ese cuadro.
+// Los botones propios se usan con D cuadros de retraso, para que alcancen a llegar a los demás a tiempo.
+// Al empezar (y si entra alguien o se desincroniza) el anfitrión manda una "foto" de la partida y todos la cargan.
+// Mandos: el anfitrión es el 1 y los invitados siguen en orden de llegada (2, 3, 4).
 // Un "botón" viaja como un número: 16 botones (bits) + el stick y los C en 8 direcciones con 16 niveles cada una.
 const gz = async (u8, unzip) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(unzip ? new DecompressionStream('gzip') : new CompressionStream('gzip'))).arrayBuffer());
 const NP = {
-  dc:null, on:false, D:3, base:0, n:0, local:{}, remote:{}, applied:[0, 0], myBits:0, waitSince:0,
-  rx:null, syncing:false, lastHash:{}, rtt:0, pingT:0, stats:{wait:0, frames:0},
-  me(){ return on && on.role === 'h' ? 0 : 1; },                       // anfitrión = jugador 1, invitado = jugador 2
-  send(o){ if (this.dc && this.dc.readyState === 'open') this.dc.send(JSON.stringify(o)); },
-  attach(dc){
-    this.dc = dc; dc.binaryType = 'arraybuffer';
-    dc.onmessage = e => this.msg(e.data);
-    dc.onopen = () => { this.ping(); this.readyMe = false; this.readyRemote = false; this.boot(); };
-    dc.onclose = () => { this.stop(); };
+  links:{}, on:false, D:3, base:0, n:0, local:{}, remote:{}, applied:[0, 0, 0, 0], myBits:0, waitSince:0, pl:[0],
+  rx:null, syncing:false, lastHash:{}, rh:{}, rtts:{}, pingT:{}, ready:{}, pct:{}, lastIn:{}, booted:false,
+  me(){ return on && on.role === 'g' ? on.slot : 0; },
+  send(o, slot){ const dc = this.links[slot]; if (dc && dc.readyState === 'open') dc.send(typeof o === 'string' ? o : JSON.stringify(o)); },
+  bcast(o, except){ const s = JSON.stringify(o); for (const k in this.links) if (+k !== except) this.send(s, +k); },
+  attach(dc, slot){
+    this.links[slot] = dc; dc.binaryType = 'arraybuffer';
+    dc.onmessage = e => this.msg(e.data, slot);
+    dc.onopen = () => {
+      this.ping(slot);
+      if (on.role === 'g') { this.readyMe = false; this.booted = false; this.boot(); }
+      else { this.ready[slot] = false; this.lobby(); this.boot(); }
+    };
+    dc.onclose = () => { if (this.links[slot] === dc) this.drop(slot); };
   },
-  ping(){ this.pingT = performance.now(); this.send({t:'ping'}); },
-  // ---- los dos cargan el juego; nadie empieza hasta que ambos estén listos ----
+  drop(slot){
+    if (!(slot in this.links) && !(slot in this.ready)) return;
+    delete this.links[slot]; delete this.ready[slot];
+    if (on.role === 'g') { this.stop(); return; }
+    this.lobby();
+    if (this.syncing) { this.redo = true; if (this.pendOk) { this.pendOk.delete(slot); this.checkOk(); } return; }
+    if (this.on && this.pl.includes(slot)) this.hostSync('salió');   // se fue alguien que estaba corriendo
+  },
+  readyGuests(){ return Object.keys(this.ready).map(Number).filter(k => this.ready[k] && this.links[k] && this.links[k].readyState === 'open').sort(); },
+  rtt(s){ const a = this.rtts[s]; return a && a.length ? Math.min.apply(null, a) : 60; },
+  ping(slot){ this.pingT[slot] = performance.now(); this.send({t:'ping'}, slot); },
+  // ---- todos cargan el juego; la carrera arranca cuando el anfitrión y al menos un rival estén listos ----
   async boot(){
-    npWaitShow(); npWaitSet('me', '⏳ Tu juego: cargando…'); npWaitSet('rv', '⏳ Rival: cargando…');
+    if (this.booted) return; this.booted = true;
+    npWaitShow(); npWaitSet('me', '⏳ Tu juego: cargando…');
     if (!started) startGame(savedRom);
-    clearInterval(this.pct);
-    this.pct = setInterval(() => {                                       // porcentaje de carga (el que muestra el emulador)
-      if (this.readyMe) { clearInterval(this.pct); return; }
+    clearInterval(this.pctT);
+    this.pctT = setInterval(() => {                                      // porcentaje de carga (el que muestra el emulador)
+      if (this.readyMe) { clearInterval(this.pctT); return; }
       const m = (($('game') || {}).innerText || '').match(/(\d{1,3})\s*%/);
       const p = m ? Math.min(99, +m[1]) : null;
       npWaitSet('me', '⏳ Tu juego: cargando' + (p != null ? ' ' + p + '%' : '…'));
-      if (p != null && p !== this.lastPct) { this.lastPct = p; this.send({t:'pct', p}); }
+      if (p != null && p !== this.lastPct && on.role === 'g') { this.lastPct = p; this.send({t:'pct', p}, 0); }
     }, 300);
     try { await waitEmu(); } catch(e){ npFail('al cargar: ' + e.message); return; }
-    emuPause(true);                                                     // listo, pero quieto hasta que el otro termine
+    emuPause(true);                                                     // listo, pero quieto hasta que arranque la carrera
     await findRdram();
     let crc = ''; try { crc = romInfo(RD.head || await romHead(savedRom)).crc; } catch(e){}
     this.myCrc = crc;
-    this.readyMe = true; clearInterval(this.pct); npWaitSet('me', '✅ Tu juego: listo (100%)');
-    this.send({t:'ready', crc});
-    if (on.role === 'h' && this.readyRemote) this.hostSync('inicio');
+    this.readyMe = true; clearInterval(this.pctT); npWaitSet('me', '✅ Tu juego: listo (100%)');
+    if (on.role === 'g') this.send({t:'ready', crc}, 0);
+    else { this.lobby(); this.maybeStart(); }
   },
-  // ---- arranque / resincronización ----
+  maybeStart(){
+    if (on.role !== 'h' || !this.readyMe || this.syncing) return;
+    const g = this.readyGuests();
+    if (!g.length) return;
+    if (!this.on || g.some(s => !this.pl.includes(s))) this.hostSync(this.on ? 'nuevo' : 'inicio');
+  },
+  // lista de quién está listo (la arma el anfitrión y se la manda a todos)
+  lobby(){
+    if (!on || on.role !== 'h') return;
+    const r = on.room || {}, lines = [(this.readyMe ? '✅ ' : '⏳ ') + (r.hn || 'anfitrión') + ' (1): ' + (this.readyMe ? 'listo' : 'cargando…')];
+    for (const s of SLOTS) if (r['g' + s]) {
+      const ok = this.ready[s] && this.links[s];
+      lines.push((ok ? '✅ ' : '⏳ ') + r['g' + s].n + ': ' + (!this.links[s] ? 'conectando…' : ok ? 'listo' : 'cargando' + (this.pct[s] != null ? ' ' + this.pct[s] + '%' : '…')));
+    }
+    if (lines.length < 2) lines.push('⏳ Esperando rivales… (mándales el código)');
+    const txt = lines.join('\n');
+    npWaitSet('rv', txt); this.bcast({t:'lobby', txt});
+  },
+  // ---- arranque / resincronización (solo el anfitrión) ----
   async hostSync(why){
-    if (this.syncing) return; this.syncing = true;
+    if (this.syncing) return; this.syncing = true; this.redo = false;
     try {
       await waitEmu();
+      const guests = this.readyGuests();
+      this.on = false;
+      if (!guests.length) { this.syncing = false; emuPause(true); npWaitShow(); this.lobby(); setTag('Sala ' + on.code + ' · esperando rivales'); return; }
       setTag('Sala ' + on.code + ' · sincronizando…');
       emuPause(true); await sleep(80);
       const st = EJS_emulator.gameManager.getState();
       let out = st, z = 0;
       try { if (window.CompressionStream) { out = await gz(st); z = 1; } } catch(e){ out = st; z = 0; }
-      const rtt = this.rtt || 60;
-      const D = Math.max(2, Math.min(6, Math.ceil((rtt / 2) / 16.7) + 2));    // retraso según la conexión (2 en la misma red)
+      const pl = [0].concat(guests);
+      const worst = Math.max.apply(null, guests.map(g => this.rtt(g)));
+      // retraso según la conexión: con 3 o más los botones de un invitado pasan por el anfitrión hasta el otro
+      const D = Math.max(2, Math.min(8, Math.ceil((pl.length > 2 ? worst : worst / 2) / 16.7) + 2));
       const sid = (this.syncId || 0) + 1;
-      this.send({t:'sh', size:out.length, z, D, why, sid});
+      this.pendOk = new Set(guests);
+      for (const g of guests) this.send({t:'sh', size:out.length, z, D, why, sid, pl}, g);
       for (let i = 0; i < out.length; i += 16000) {
-        while (this.dc.bufferedAmount > 1 << 20) await sleep(10);
-        this.dc.send(out.slice(i, i + 16000));
-        if (i % 480000 === 0) npWaitSet('rv', '🔄 Enviando la partida al rival: ' + Math.floor(i * 100 / out.length) + '%');
+        const part = out.slice(i, i + 16000);
+        for (const g of guests) {
+          const dc = this.links[g]; if (!dc || dc.readyState !== 'open') continue;
+          while (dc.bufferedAmount > 1 << 20) await sleep(10);
+          dc.send(part);
+        }
       }
-      this.pendingState = st; this.pendingD = D; this.pendingSid = sid;   // se carga cuando el invitado confirme
-      setTag('Sala ' + on.code + ' · esperando que tu rival cargue la partida…');
+      this.pendingState = st; this.pendingD = D; this.pendingSid = sid; this.pendingPl = pl;
+      setTag('Sala ' + on.code + ' · esperando que todos carguen la partida…');
       clearTimeout(this.wd);
-      this.wd = setTimeout(() => {                                        // si en 25 s no confirma, se reintenta
+      this.wd = setTimeout(() => {                                        // si en 25 s no confirman, se reintenta
         if (!this.pendingState) return;
-        this.pendingState = null; this.syncing = false; emuPause(false);
-        toast('El rival no confirmó la sincronización: reintentando…', 3000);
+        this.pendingState = null; this.syncing = false;
+        toast('Alguien no confirmó la sincronización: reintentando…', 3000);
         this.hostSync('reintento');
       }, 25000);
-    } catch(e){ console.warn('sync', e); this.syncing = false; emuPause(false); npFail('anfitrión: ' + (e && e.message || e)); }
+      this.checkOk();
+    } catch(e){ console.warn('sync', e); this.syncing = false; npFail('anfitrión: ' + (e && e.message || e)); }
   },
-  async loadAndStart(st, D, sid){
+  checkOk(){
+    if (on.role !== 'h' || !this.pendingState || (this.pendOk && this.pendOk.size)) return;
+    clearTimeout(this.wd);
+    const st = this.pendingState; this.pendingState = null;
+    this.loadAndStart(st, this.pendingD, this.pendingSid, this.pendingPl).catch(e => npFail('anfitrión al cargar: ' + (e && e.message || e)));
+  },
+  async loadAndStart(st, D, sid, pl){
     emuPause(true);
     EJS_emulator.gameManager.loadState(st);
     await sleep(120);
-    this.D = D; this.base = EJS_emulator.gameManager.getFrameNum(); this.n = 0;
-    this.syncId = sid; this.local = {}; this.applied = [0, 0]; this.lastHash = {};
-    this.remote = (this.early && this.early[sid]) || {}; this.early = {};   // botones del rival que llegaron antes de terminar de cargar
-    for (let f = 1; f <= D; f++) { this.local[f] = 0; this.remote[f] = 0; }   // los primeros D cuadros sin botones
+    const meS = this.me();
+    this.D = D; this.base = EJS_emulator.gameManager.getFrameNum(); this.n = 0; this.pl = pl;
+    this.syncId = sid; this.local = {}; this.applied = [0, 0, 0, 0]; this.lastHash = {}; this.rh = {};
+    const early = (this.early && this.early[sid]) || {}; this.early = {};   // botones que llegaron antes de terminar de cargar
+    this.remote = {};
+    for (const p of pl) if (p !== meS) { this.remote[p] = early[p] || {}; for (let f = 1; f <= D; f++) this.remote[p][f] = 0; }
+    for (let f = 1; f <= D; f++) this.local[f] = 0;                    // los primeros D cuadros sin botones
     releaseAll();
     $('npWait').classList.remove('on');
     this.on = true; this.syncing = false; this.waitSince = 0; this.syncCount = (this.syncCount || 0) + 1;
     vsTag();
     emuPause(false);
+    focusGame();
     if (NP.vsync !== undefined) setVsync(NP.vsync);
+    if (on.role === 'h') {                                              // ¿entró o se fue alguien mientras se sincronizaba?
+      const g = this.readyGuests();
+      if (this.redo || pl.some(p => p && !this.links[p]) || g.some(s => !pl.includes(s))) setTimeout(() => this.hostSync('ajuste'), 50);
+    }
   },
-  msg(data){
-    if (data instanceof ArrayBuffer) {                                  // pedazo de la foto de la partida
+  msg(data, slot){
+    if (data instanceof ArrayBuffer) {                                  // pedazo de la foto de la partida (invitado)
       if (!this.rx) return;
       this.rx.buf.set(new Uint8Array(data), this.rx.got); this.rx.got += data.byteLength;
       setTag('Sala ' + on.code + ' · sincronizando ' + Math.floor(this.rx.got * 100 / this.rx.size) + '%');
-      npWaitSet('rv', '🔄 Recibiendo la partida: ' + Math.floor(this.rx.got * 100 / this.rx.size) + '%');
       if (this.rx.got >= this.rx.size) {
         const rx = this.rx; this.rx = null;
         (async () => {
-          setTag('Sala ' + on.code + ' · esperando que arranque tu juego…');
           await waitEmu();
-          try { const st = rx.z ? await gz(rx.buf, true) : rx.buf; await this.loadAndStart(st, rx.D, rx.sid); this.send({t:'ok'}); }
-          catch(e){ npFail('invitado: ' + (e && e.message || e)); this.send({t:'fail', why:String(e && e.message || e)}); }
+          try { const st = rx.z ? await gz(rx.buf, true) : rx.buf; await this.loadAndStart(st, rx.D, rx.sid, rx.pl); this.send({t:'ok'}, 0); }
+          catch(e){ npFail('invitado: ' + (e && e.message || e)); this.send({t:'fail', why:String(e && e.message || e)}, 0); }
         })();
       }
       return;
     }
     let m; try { m = JSON.parse(data); } catch(e){ return; }
     if (m.t === 'i') {
-      if (m.s === this.syncId && this.on) { for (const [f, b] of m.v) { this.remote[f] = b; if (b) lastGuestIn = Date.now(); } this.tick(); }
-      else if (m.s > (this.syncId || 0)) {                               // de una sincronización que aquí aún no terminó de cargar
-        this.early = this.early || {}; const e = this.early[m.s] || (this.early[m.s] = {});
-        for (const [f, b] of m.v) e[f] = b;
+      const p = on.role === 'h' ? slot : (m.p || 0);
+      if (on.role === 'h') this.bcast({t:'i', s:m.s, p, v:m.v}, slot);   // el anfitrión reparte a los demás invitados
+      if (p !== 0 && m.v.some(x => x[1])) this.lastIn[p] = Date.now();
+      if (m.s === this.syncId && this.on && this.remote[p]) { for (const [f, b] of m.v) this.remote[p][f] = b; this.tick(); }
+      else if (m.s > (this.syncId || 0) || !this.on) {                  // de una sincronización que aquí aún no terminó de cargar
+        this.early = this.early || {}; const e = this.early[m.s] || (this.early[m.s] = {}), q = e[p] || (e[p] = {});
+        for (const [f, b] of m.v) q[f] = b;
       }
     }
-    else if (m.t === 'ping') this.send({t:'pong'});
-    else if (m.t === 'pct') { if (!this.readyRemote) npWaitSet('rv', '⏳ Rival: cargando ' + m.p + '%'); }
-    else if (m.t === 'ready') {
-      this.readyRemote = true; npWaitSet('rv', '✅ Rival: listo (100%)');
-      if (m.crc && this.myCrc && m.crc !== this.myCrc) toast('⚠️ Tu rival tiene otra versión del juego: puede desincronizarse. Usen el mismo archivo.', 8000);
-      if (on.role === 'h' && this.readyMe) this.hostSync('inicio');
-    }
+    else if (m.t === 'ping') this.send({t:'pong'}, slot);
     else if (m.t === 'pong') {
       // se guarda la MEJOR medición reciente: mientras el juego carga la PC está ocupada y la medición sale inflada
-      const r = performance.now() - this.pingT; this.rtts = (this.rtts || []).concat(r).slice(-8);
-      this.rtt = Math.min.apply(null, this.rtts); setTimeout(() => this.ping(), 1000);
+      const r = performance.now() - (this.pingT[slot] || 0); this.rtts[slot] = (this.rtts[slot] || []).concat(r).slice(-8);
+      setTimeout(() => this.ping(slot), 1000);
+    }
+    else if (m.t === 'pct') { this.pct[slot] = m.p; this.lobby(); }
+    else if (m.t === 'lobby') npWaitSet('rv', m.txt);
+    else if (m.t === 'ready') {
+      this.ready[slot] = true;
+      if (m.crc && this.myCrc && m.crc !== this.myCrc) toast('⚠️ ' + slotName(slot) + ' tiene otra versión del juego: puede desincronizarse. Usen el mismo archivo.', 8000);
+      this.lobby(); this.maybeStart();
     }
     else if (m.t === 'sh') {                                             // el anfitrión empieza a mandar la foto
-      this.on = false;                                                   // (no se pausa aquí: el juego del invitado puede estar arrancando)
+      this.on = false;
       setTag('Sala ' + on.code + ' · sincronizando 0%');
-      this.rx = {size:m.size, z:m.z, got:0, buf:new Uint8Array(m.size), D:m.D, sid:m.sid};
+      this.rx = {size:m.size, z:m.z, got:0, buf:new Uint8Array(m.size), D:m.D, sid:m.sid, pl:m.pl};
       if (m.why === 'desync') toast('Se desincronizó: re-sincronizando…', 2500);
+      else if (m.why === 'nuevo') toast('Entró alguien a la carrera: sincronizando…', 2500);
     }
-    else if (m.t === 'fail') npFail('rival: ' + m.why);
-    else if (m.t === 'ok' && on.role === 'h' && this.pendingState) {     // el invitado ya cargó: el anfitrión carga la misma
-      clearTimeout(this.wd);
-      const st = this.pendingState; this.pendingState = null;
-      this.loadAndStart(st, this.pendingD, this.pendingSid).catch(e => npFail('anfitrión al cargar: ' + (e && e.message || e)));
-    }
-    else if (m.t === 'hash') {
+    else if (m.t === 'fail') npFail(slotName(slot) + ': ' + m.why);
+    else if (m.t === 'ok' && on.role === 'h' && this.pendOk) { this.pendOk.delete(slot); this.checkOk(); }
+    else if (m.t === 'hash' && on.role === 'h') {
+      (this.rh[m.f] = this.rh[m.f] || {})[slot] = m.h;
       const mine = this.lastHash[m.f];
-      if (mine !== undefined && mine !== m.h && on.role === 'h') { this.on = false; this.hostSync('desync'); }
-      this.lastHash[m.f + '_r'] = m.h;
+      if (mine !== undefined && mine !== m.h && this.on) this.hostSync('desync');
     }
   },
   stop(){ this.on = false; emuPause(false); },
@@ -1059,43 +1140,42 @@ const NP = {
   // ---- respaldo por si el enganche no funciona ----
   tick(){
     if (!this.on || !window.EJS_emulator) return;
-    if (performance.now() - (this.hookAt || 0) < 300) return;          // el enganche exacto está funcionando: él se encarga
+    if (performance.now() - (this.hookAt || 0) < 300) return;
     if (this.step()) emuPause(false); else emuPause(true);
   },
   step(){
-    const gm = EJS_emulator.gameManager;
+    const gm = EJS_emulator.gameManager, meS = this.me();
     const done = gm.getFrameNum() - this.base;                          // cuadros ya corridos desde el arranque
     if (done > this.n) {
-      this.stats.frames += done - this.n;
       this.n = done;
       // control de sincronía cada 10 s: huella de la memoria del juego en el mismo cuadro
       if (this.n % 600 === 0 && this.n > 0) {
-        try { const h = quickHash(); this.lastHash[this.n] = h; this.send({t:'hash', f:this.n, h});
-          const r = this.lastHash[this.n + '_r']; if (r !== undefined && r !== h && on.role === 'h') { this.on = false; this.hostSync('desync'); return false; } } catch(e){}
+        try {
+          const h = quickHash(); this.lastHash[this.n] = h;
+          if (on.role === 'g') this.send({t:'hash', f:this.n, h}, 0);
+          else { const r = this.rh[this.n] || {}; if (Object.values(r).some(x => x !== h)) { this.hostSync('desync'); return false; } }
+        } catch(e){}
       }
     }
     const next = this.n + 1;
     const mine = next + this.D - 1;                                     // mis botones para el cuadro next + D - 1
-    if (this.local[mine] === undefined) {
-      this.local[mine] = this.myBits;
-      const out = []; for (let f = mine - 4; f <= mine; f++) if (this.local[f] !== undefined) out.push([f, this.local[f]]);
-      this.send({t:'i', s:this.syncId, v:out});                          // se reenvían los últimos por si acaso
-    }
-    const L = this.local[next], R = this.remote[next];
-    if (L === undefined || R === undefined) {                          // falta el del rival: se espera
-      if (!this.waitSince) { this.waitSince = performance.now(); this.stats.wait++; this.resendAt = 0; }
-      if (performance.now() - (this.resendAt || 0) > 250) {
-        this.resendAt = performance.now();
-        const out = []; for (let f = next; f <= next + this.D + 2; f++) if (this.local[f] !== undefined) out.push([f, this.local[f]]);
-        if (out.length) this.send({t:'i', s:this.syncId, v:out});
-      }
-      else if (performance.now() - this.waitSince > 1500) setTag('Sala ' + on.code + ' · esperando a tu rival…');
+    const sendMine = from => {
+      const out = []; for (let f = from; f <= mine; f++) if (this.local[f] !== undefined) out.push([f, this.local[f]]);
+      if (!out.length) return;
+      if (on.role === 'h') this.bcast({t:'i', s:this.syncId, p:0, v:out}); else this.send({t:'i', s:this.syncId, v:out}, 0);
+    };
+    if (this.local[mine] === undefined) { this.local[mine] = this.myBits; sendMine(mine - 4); }   // se reenvían los últimos por si acaso
+    let miss = null;
+    for (const p of this.pl) if (p !== meS && this.remote[p][next] === undefined) { miss = p; break; }
+    if (miss !== null) {                                                // falta el de alguien: se espera
+      if (!this.waitSince) { this.waitSince = performance.now(); this.resendAt = 0; }
+      if (performance.now() - (this.resendAt || 0) > 250) { this.resendAt = performance.now(); sendMine(next); }
+      else if (performance.now() - this.waitSince > 1500) setTag('Sala ' + on.code + ' · esperando a ' + slotName(miss) + '…');
       return false;
     }
     if (this.waitSince) this.waitSince = 0;
-    const p0 = this.me() === 0 ? L : R, p1 = this.me() === 0 ? R : L;
-    applyBits(0, p0); applyBits(1, p1);
-    delete this.local[next - 30]; delete this.remote[next - 30];
+    this.pl.forEach((p, port) => applyBits(port, p === meS ? this.local[next] : this.remote[p][next]));
+    delete this.local[next - 30]; for (const p in this.remote) delete this.remote[p][next - 30];
     return true;
   }
 };
@@ -1140,14 +1220,14 @@ const AX = 32767;
 const myIn = {d:0, a:[0, 0, 0, 0, 0, 0, 0, 0]};
 function packIn(){ let a = 0; for (let k = 7; k >= 0; k--) a = a * 16 + myIn.a[k]; return myIn.d + 65536 * a; }
 function unpackIn(v){ const out = {d:v % 65536, a:[]}; let a = Math.floor(v / 65536); for (let k = 0; k < 8; k++) { out.a.push(a % 16); a = Math.floor(a / 16); } return out; }
-function applyBits(player, v){
-  const prev = NP.applied[player]; if (prev === v) return;
+function applyBits(port, v){
+  const prev = NP.applied[port]; if (prev === v) return;
   const f = EJS_emulator.gameManager.functions, A = unpackIn(prev), B = unpackIn(v);
-  for (let i = 0; i < 16; i++) { const x = (A.d >> i) & 1, y = (B.d >> i) & 1; if (x !== y) f.simulateInput(player, i, y); }
-  for (let k = 0; k < 8; k++) if (A.a[k] !== B.a[k]) f.simulateInput(player, 16 + k, Math.round(B.a[k] * AX / 15));
-  NP.applied[player] = v;
+  for (let i = 0; i < 16; i++) { const x = (A.d >> i) & 1, y = (B.d >> i) & 1; if (x !== y) f.simulateInput(port, i, y); }
+  for (let k = 0; k < 8; k++) if (A.a[k] !== B.a[k]) f.simulateInput(port, 16 + k, Math.round(B.a[k] * AX / 15));
+  NP.applied[port] = v;
 }
-function releaseAll(){ try { const f = EJS_emulator.gameManager.functions; for (const p of [0, 1]) for (let i = 0; i < 24; i++) f.simulateInput(p, i, 0); } catch(e){} }
+function releaseAll(){ try { const f = EJS_emulator.gameManager.functions; for (let p = 0; p < 4; p++) for (let i = 0; i < 24; i++) f.simulateInput(p, i, 0); } catch(e){} }
 let npPaused = false;
 function emuPause(v){ if (npPaused === v) return; npPaused = v; try { EJS_emulator.gameManager.functions.toggleMainLoop(v ? 0 : 1); } catch(e){} }
 // huella de la memoria del juego (los 4 MB de RAM de la N64) leyéndola directo: no se nota en el juego
@@ -1165,7 +1245,7 @@ function quickHash(){
     gm.__np = true; clearInterval(t);
     const orig = gm.simulateInput.bind(gm);
     gm.simulateInput = (player, index, value) => {
-      if (!on || !on.dc) return orig(player, index, value);           // sin netplay: normal
+      if (!on || !NP.booted) return orig(player, index, value);        // sin netplay: normal
       if (player !== 0 || index >= 24) return;                          // solo "mi" mando; atajos (guardar, etc.) apagados
       if (index < 16) { const bit = 1 << index; myIn.d = value ? (myIn.d | bit) : (myIn.d & ~bit); }
       else myIn.a[index - 16] = Math.min(15, Math.round(Math.abs(+value || 0) / AX * 15));
@@ -1173,6 +1253,24 @@ function quickHash(){
     };
   }, 300);
 })();
+// El emulador solo escucha el teclado cuando su pantalla tiene el foco. Si el foco quedó en otra parte
+// (por ejemplo en el botón "Crear sala"), las teclas se le pasan igual, para que nadie se quede sin moverse.
+function focusGame(){ try { const el = document.querySelector('#game'); if (el) { if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1'); el.focus({preventScroll:true}); } } catch(e){} }
+['keydown', 'keyup'].forEach(type => addEventListener(type, e => {
+  const em = window.EJS_emulator, g = $('game');
+  if (!started || !em || typeof em.keyChange !== 'function' || waiting) return;
+  if (g && g.contains(e.target)) return;                               // ya le llega solo
+  if (!$('gameBox').classList.contains('on') && e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.target && e.target.blur && e.target !== document.body) e.target.blur();   // que no se quede escribiendo en la casilla del código
+  try { em.keyChange(e); } catch(_){}
+}));
+// lucecitas de mandos: se prenden cuando ese jugador aprieta algo (para ver que a todos les llega)
+setInterval(() => {
+  const el = $('hudPads');
+  if (!NP.on || !on) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.innerHTML = '🎮 ' + NP.pl.map((p, port) => '<b style="opacity:' + (NP.applied[port] ? 1 : .3) + '">' + (port + 1) + '</b>').join(' ');
+}, 150);
 // cada segundo: el cartelito de arriba (sin datos técnicos)
 setInterval(() => { if (NP.on && on && !NP.waitSince) vsTag(); }, 1000);
 // el reloj del netplay: revisa muchas veces por cuadro (solo hace algo si el enganche exacto no funciona)
