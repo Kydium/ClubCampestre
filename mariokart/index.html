@@ -250,7 +250,7 @@ const firebaseConfig = {
   messagingSenderId: "180444249462",
   appId: "1:180444249462:web:bdf189d171d908a0274e57"
 };
-const APP_V = 'v1.2';   // versión de la página: súbela en cada cambio
+const APP_V = 'v1.3';   // versión de la página: súbela en cada cambio
 const GAME = 'Mario Kart 64';
 const ACC_DOMAIN = 'clubcampestre.app';
 const P_PLAYERS = 'mk64_players', P_MATCHES = 'mk64_matches', P_ROOMS = 'mk64_rooms';
@@ -1017,16 +1017,21 @@ const NP = {
       if (!guests.length) { this.syncing = false; emuPause(true); npWaitShow(); this.lobby(); setTag('Sala ' + on.code + ' · esperando rivales'); return; }
       setTag('Sala ' + on.code + ' · sincronizando…');
       emuPause(true); await sleep(80);
-      const st = EJS_emulator.gameManager.getState();
-      let out = st, z = 0;
-      try { if (window.CompressionStream) { out = await gz(st); z = 1; } } catch(e){ out = st; z = 0; }
+      const gm = EJS_emulator.gameManager, st = gm.getState();
+      // también la partida guardada del anfitrión (récords, copas): la foto no la trae y si es distinta se desincroniza
+      let sv = null; try { sv = gm.getSaveFile(true); } catch(e){}
+      sv = sv ? new Uint8Array(sv) : new Uint8Array(0);
+      let a = st, b = sv, z = 0;
+      try { if (window.CompressionStream) { a = await gz(st); b = sv.length ? await gz(sv) : sv; z = 1; } } catch(e){ a = st; b = sv; z = 0; }
+      const out = new Uint8Array(a.length + b.length); out.set(a, 0); out.set(b, a.length);
       const pl = [0].concat(guests);
       const worst = Math.max.apply(null, guests.map(g => this.rtt(g)));
       // retraso según la conexión: con 3 o más los botones de un invitado pasan por el anfitrión hasta el otro
       const D = Math.max(2, Math.min(8, Math.ceil((pl.length > 2 ? worst : worst / 2) / 16.7) + 2));
       const sid = (this.syncId || 0) + 1;
       this.pendOk = new Set(guests);
-      for (const g of guests) this.send({t:'sh', size:out.length, z, D, why, sid, pl}, g);
+      for (const g of guests) this.send({t:'sh', size:out.length, ss:a.length, z, D, why:why === 'desync' && this.diffInfo ? 'desync' : why, info:this.diffInfo || '', sid, pl}, g);
+      this.diffInfo = '';
       for (let i = 0; i < out.length; i += 16000) {
         const part = out.slice(i, i + 16000);
         for (const g of guests) {
@@ -1085,7 +1090,12 @@ const NP = {
         const rx = this.rx; this.rx = null;
         (async () => {
           await waitEmu();
-          try { const st = rx.z ? await gz(rx.buf, true) : rx.buf; await this.loadAndStart(st, rx.D, rx.sid, rx.pl); this.send({t:'ok'}, 0); }
+          try {
+            const ss = rx.ss == null ? rx.size : rx.ss, A = rx.buf.subarray(0, ss), B = rx.buf.subarray(ss);
+            const st = rx.z ? await gz(A, true) : A, sv = B.length ? (rx.z ? await gz(B, true) : B) : null;
+            if (sv) useSave(sv);
+            await this.loadAndStart(st, rx.D, rx.sid, rx.pl); this.send({t:'ok'}, 0);
+          }
           catch(e){ npFail('invitado: ' + (e && e.message || e)); this.send({t:'fail', why:String(e && e.message || e)}, 0); }
         })();
       }
@@ -1118,17 +1128,28 @@ const NP = {
     else if (m.t === 'sh') {                                             // el anfitrión empieza a mandar la foto
       this.on = false;
       setTag('Sala ' + on.code + ' · sincronizando 0%');
-      this.rx = {size:m.size, z:m.z, got:0, buf:new Uint8Array(m.size), D:m.D, sid:m.sid, pl:m.pl};
-      if (m.why === 'desync') toast('Se desincronizó: re-sincronizando…', 2500);
+      this.rx = {size:m.size, ss:m.ss, z:m.z, got:0, buf:new Uint8Array(m.size), D:m.D, sid:m.sid, pl:m.pl};
+      if (m.why === 'desync') toast('Se desincronizó: re-sincronizando…' + (m.info ? ' (' + m.info + ')' : ''), 6000);
       else if (m.why === 'nuevo') toast('Entró alguien a la carrera: sincronizando…', 2500);
     }
     else if (m.t === 'fail') npFail(slotName(slot) + ': ' + m.why);
     else if (m.t === 'ok' && on.role === 'h' && this.pendOk) { this.pendOk.delete(slot); this.checkOk(); }
     else if (m.t === 'hash' && on.role === 'h') {
       (this.rh[m.f] = this.rh[m.f] || {})[slot] = m.h;
+      this.rsk = Math.max(this.rsk || 0, m.sk || 0);
       const mine = this.lastHash[m.f];
-      if (mine !== undefined && mine !== m.h && this.on) this.hostSync('desync');
+      if (mine !== undefined && this.on && this.hashDiff(mine, m.h, slot)) this.hostSync('desync');
     }
+  },
+  // compara las huellas por zonas de la memoria y anota dónde empezó la diferencia (para poder corregirlo)
+  hashDiff(a, b, slot){
+    if (!Array.isArray(a) || !Array.isArray(b)) return a !== b;
+    const z = a.map((x, i) => x !== b[i] ? i : -1).filter(i => i >= 0);
+    if (!z.length) return false;
+    this.diffInfo = 'zona ' + z.map(i => (i * 0x40000).toString(16).toUpperCase().padStart(6, '0')).join(',') + ' · ' + slotName(+slot) + ((this.skips || this.rsk) ? ' · saltos ' + (this.skips || 0) + '/' + (this.rsk || 0) : '');
+    console.warn('[netplay] desync', this.diffInfo);
+    toast('Se desincronizó: re-sincronizando… (' + this.diffInfo + ')', 6000);
+    return true;
   },
   stop(){ this.on = false; emuPause(false); },
   // ---- enganche exacto: el emulador pregunta "¿corro el siguiente cuadro?" justo antes de cada uno ----
@@ -1147,13 +1168,14 @@ const NP = {
     const gm = EJS_emulator.gameManager, meS = this.me();
     const done = gm.getFrameNum() - this.base;                          // cuadros ya corridos desde el arranque
     if (done > this.n) {
+      if (done > this.n + 1) this.skips = (this.skips || 0) + done - this.n - 1;   // el emulador corrió más de un cuadro de una
       this.n = done;
       // control de sincronía cada 10 s: huella de la memoria del juego en el mismo cuadro
       if (this.n % 600 === 0 && this.n > 0) {
         try {
           const h = quickHash(); this.lastHash[this.n] = h;
-          if (on.role === 'g') this.send({t:'hash', f:this.n, h}, 0);
-          else { const r = this.rh[this.n] || {}; if (Object.values(r).some(x => x !== h)) { this.hostSync('desync'); return false; } }
+          if (on.role === 'g') this.send({t:'hash', f:this.n, h, sk:this.skips || 0}, 0);
+          else { const r = this.rh[this.n] || {}; for (const k in r) if (this.hashDiff(h, r[k], k)) { this.hostSync('desync'); return false; } }
         } catch(e){}
       }
     }
@@ -1230,12 +1252,24 @@ function applyBits(port, v){
 function releaseAll(){ try { const f = EJS_emulator.gameManager.functions; for (let p = 0; p < 4; p++) for (let i = 0; i < 24; i++) f.simulateInput(p, i, 0); } catch(e){} }
 let npPaused = false;
 function emuPause(v){ if (npPaused === v) return; npPaused = v; try { EJS_emulator.gameManager.functions.toggleMainLoop(v ? 0 : 1); } catch(e){} }
+// la partida guardada del anfitrión se usa durante el online; la propia de cada invitado no se toca (no se guarda encima)
+function useSave(sv){
+  const gm = EJS_emulator.gameManager, path = gm.getSaveFilePath();
+  if (!gm.__keepOwn) { gm.__keepOwn = true; gm.saveSaveFiles = function(){}; }
+  try { gm.FS.mkdirTree(path.slice(0, path.lastIndexOf('/'))); } catch(e){}
+  gm.FS.writeFile(path, sv);
+  gm.functions.loadSaveFiles();
+}
 // huella de la memoria del juego (los 4 MB de RAM de la N64) leyéndola directo: no se nota en el juego
 function quickHash(){
   const gm = EJS_emulator.gameManager;
   let h = 2166136261;
-  if (RD.base >= 0) { const W = new Int32Array(gm.Module.HEAPU8.buffer, RD.base, 0x100000); for (let i = 0; i < W.length; i++) h = Math.imul(h ^ W[i], 16777619); }
-  else { const st = gm.getState(); for (let i = 0; i < st.length; i += 61) h = Math.imul(h ^ st[i], 16777619); }
+  if (RD.base >= 0) {                                  // 16 zonas de 256 KB: si algo difiere, se sabe dónde
+    const W = new Int32Array(gm.Module.HEAPU8.buffer, RD.base, 0x100000), out = [];
+    for (let z = 0; z < 16; z++) { let h = 2166136261; for (let i = z * 0x10000, e = i + 0x10000; i < e; i++) h = Math.imul(h ^ W[i], 16777619); out.push(h >>> 0); }
+    return out;
+  }
+  const st = gm.getState(); for (let i = 0; i < st.length; i += 61) h = Math.imul(h ^ st[i], 16777619);
   return h >>> 0;
 }
 // los botones de ESTE jugador (teclado, mando o táctil) se interceptan: no van directo al juego
