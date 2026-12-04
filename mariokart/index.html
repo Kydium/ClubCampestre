@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<script src="../club-theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mario Kart 64 · Club Campestre</title>
+<meta name="theme-color" content="#101828">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* ===== Identidad: noche de carreras en la pista. Bandera a cuadros, asfalto azul oscuro, pianos rojo/blanco y amarillo de meta ===== */
+  :root{
+    --bg:#101828; --panel:#182338; --panel2:#1f2c45; --line:rgba(255,255,255,.12);
+    --text:#fff; --soft:#dfe6f3; --mut:#93a0b8;
+    --red:#e5262f; --orange:#ffcc1f; --gold:#ffcc1f; --green:#2fd27a; --cyan:#3fb6ff;
+    --display:"Bungee","Segoe UI",system-ui,sans-serif;
+    --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  html{background:var(--bg)}
+  body{min-height:100vh;color:var(--text);font-family:var(--body);font-weight:700;font-size:1.05rem;
+    padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 90px);
+    background:
+      radial-gradient(ellipse at 50% -20%,rgba(63,182,255,.25),transparent 60%),
+      linear-gradient(180deg,#131d31,#0b1120);background-attachment:fixed}
+  /* bandera a cuadros arriba de todo */
+  body::before{content:'';position:fixed;left:0;right:0;top:0;height:10px;z-index:60;pointer-events:none;
+    background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/10px 10px}
+  button,select,input{font:inherit;color:inherit}
+  .wrap{max-width:640px;margin:0 auto;padding-top:8px}
+  .top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .ib{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    background:var(--panel);border:2px solid #000;box-shadow:3px 3px 0 #000;text-decoration:none;font-size:20px}
+  .me{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:800}
+  .logo{font-family:var(--display);font-size:clamp(1.5rem,7vw,2.2rem);line-height:.9;color:var(--gold);white-space:nowrap;
+    text-shadow:2px 2px 0 var(--red),4px 4px 0 #000;transform:rotate(-2deg)}
+  .logo small{display:block;font-family:var(--body);font-weight:900;font-size:.34em;letter-spacing:.2em;color:#fff;text-shadow:none;margin-top:6px}
+
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;gap:4px;
+    padding:8px 8px calc(env(safe-area-inset-bottom,0px) + 8px);background:rgba(11,17,32,.96);border-top:3px solid #000;
+    box-shadow:0 -4px 0 var(--red)}
+  .tab{flex:1;max-width:150px;border:0;background:none;padding:6px 2px;border-radius:12px;color:var(--mut);font-weight:800;
+    font-size:.85rem;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+  .tab span{font-size:1.35rem;line-height:1}
+  .tab.on{color:#000;background:var(--gold)}
+
+  .screen{display:none}.screen.on{display:block}
+  .card{position:relative;background:var(--panel);border:3px solid #000;border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:5px 5px 0 #000}
+  .card h2{font-family:var(--display);font-weight:400;font-size:1.15rem;letter-spacing:.02em;margin-bottom:10px;color:var(--gold)}
+  .mut{color:var(--mut)}.small{font-size:.92rem}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:3px solid #000;border-radius:14px;padding:12px 14px;
+    font-family:var(--display);font-weight:400;font-size:1.05rem;cursor:pointer;background:var(--red);box-shadow:4px 4px 0 #000;color:#fff}
+  .btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.alt{background:var(--panel2)}
+  .btn.ok{background:var(--green);color:#04210f}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  .gap{height:10px}
+  label.f{display:block;font-weight:800;color:var(--soft);margin:12px 0 6px;font-size:.95rem}
+  select,input[type=text],input[type=password]{width:100%;padding:12px;border-radius:12px;background:#0b1120;border:2px solid #000;outline:none}
+  select:focus,input:focus{border-color:var(--gold)}
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;padding:10px 6px;border-radius:12px;border:2px solid #000;background:#0b1120;font-weight:800;cursor:pointer}
+  .seg button.on{background:var(--gold);color:#000}
+  .err{color:#ff8080;min-height:1.2em;margin-top:8px;font-weight:700}
+
+  /* MMR */
+  .mmr{display:flex;align-items:center;gap:14px}
+  .rk{width:66px;height:66px;flex:0 0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;
+    background:#0b1120;border:3px solid #000;box-shadow:0 0 0 3px var(--rc,#888)}
+  .mmr .num{font-family:var(--display);font-size:2rem;line-height:1}
+  .mmr .rn{font-weight:900;color:var(--rc,#ccc);letter-spacing:.05em}
+  .stats{display:flex;gap:8px;margin-top:12px}
+  .stats div{flex:1;text-align:center;background:#0b1120;border:2px solid #000;border-radius:12px;padding:8px 4px}
+  .stats b{display:block;font-family:var(--display);font-weight:400;font-size:1.1rem}
+  .stats small{color:var(--mut);font-size:.8rem}
+
+  /* listas */
+  .li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .li:last-child{border-bottom:0}
+  .li .pos{width:26px;text-align:center;font-family:var(--display);color:var(--mut)}
+  .li .pos.p1{color:var(--gold)}.li .pos.p2{color:#d7e0ea}.li .pos.p3{color:#e0915a}
+  .li .nm{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .li .nm small{display:block;font-weight:700;color:var(--mut);font-size:.82rem}
+  .li .val{font-family:var(--display);text-align:right}
+  .li.mine{background:rgba(255,204,31,.1);border-radius:10px;padding-left:6px;padding-right:6px}
+  .up{color:var(--green)}.down{color:#ff6b6b}
+  .av{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-weight:900;border:2px solid #000}
+
+  /* emulador */
+  #gameBox{display:none;position:fixed;inset:0;z-index:100;background:#000}
+  #gameBox.on{display:block}
+  #game{width:100%;height:100%}
+  #hud{position:fixed;z-index:150;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;display:none;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:96vw}
+  #hud.on{display:flex}
+  .hb{border:0;border-radius:10px;padding:7px 11px;background:rgba(0,0,0,.7);color:#fff;font-weight:800;font-size:.9rem;cursor:pointer}
+  #hudTag{padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.7);font-size:.85rem;font-weight:800}
+  #hudTag:empty{display:none}
+  #npWait{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(11,17,32,.94)}
+  #npWait.on{display:flex}
+  .modal{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px}
+  .modal.on{display:flex}
+  .modal .card{width:min(420px,100%);margin:0}
+  #endScreen{z-index:310}
+  .ck{min-width:110px;padding:8px 12px;border-radius:10px;border:2px solid #000;background:#0b1120;font-weight:800;cursor:pointer;text-align:center}
+  .ck.wait{border-color:var(--gold);color:var(--gold);animation:blink 1s infinite}
+  .ck.none{color:var(--mut)}
+  @keyframes blink{50%{opacity:.45}}
+  .code{font-family:var(--display);letter-spacing:.2em;text-transform:uppercase;text-align:center}
+  .drop{border:3px dashed rgba(255,255,255,.25);border-radius:16px;padding:18px;text-align:center;margin-bottom:12px}
+  .drop b{color:#fff}
+  ul.tips{padding-left:20px;margin-top:8px}ul.tips li{margin:4px 0}
+
+  #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translate(-50%,40px);opacity:0;
+    background:#0b1120;border:3px solid #000;box-shadow:4px 4px 0 var(--red);padding:10px 16px;border-radius:12px;font-weight:800;z-index:400;
+    transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  .empty{text-align:center;color:var(--mut);padding:14px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="ib" href="../" title="Club Campestre">🏡</a>
+    <div class="logo">MARIO KART 64<small>RANKED · MMR · <span id="appV"></span></small></div>
+    <div class="me" id="meBox"></div>
+  </div>
+
+  <!-- LOGIN -->
+  <section class="screen" id="sLogin">
+    <div class="card">
+      <h2>ENTRA CON TU CUENTA</h2>
+      <p class="mut small">La misma de Club Campestre. Tu MMR queda guardado en tu cuenta.</p>
+      <label class="f" for="lgUser">Usuario</label>
+      <input type="text" id="lgUser" autocomplete="username" autocapitalize="none">
+      <label class="f" for="lgPass">Contraseña</label>
+      <input type="password" id="lgPass" autocomplete="current-password">
+      <div class="err" id="lgErr"></div>
+      <div class="gap"></div>
+      <button class="btn" id="bLogin">ENTRAR</button>
+      <p class="mut small" style="margin-top:12px;text-align:center">¿No tienes cuenta? <a href="../" style="color:var(--gold)">Créala en Club Campestre</a></p>
+    </div>
+  </section>
+
+  <!-- JUGAR -->
+  <section class="screen" id="sPlay">
+    <div class="card" id="myCard"></div>
+    <div class="card">
+      <h2>JUGAR</h2>
+      <div class="drop" id="romBox"></div>
+      <input type="file" id="romFile" hidden accept=".z64,.n64,.v64,.zip">
+      <div id="romBtns"></div>
+      <ul class="tips mut small">
+        <li>Usa <b>tu propia copia</b> del juego (versión <b>USA</b>). El archivo se queda en este dispositivo: nunca se sube a internet.</li>
+        <li>Sirve el <b>.z64</b>, <b>.n64</b> o <b>.v64</b> (unos 12 MB), o el <b>.zip</b> tal cual lo descargaste.</li>
+        <li>2 jugadores en el mismo equipo: dos mandos, o el teclado (mira la pestaña <b>Controles</b>).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>ONLINE 1 VS 1</h2>
+      <p class="mut small">Cada uno juega en su propia PC. <b>Los dos necesitan su copia del juego</b> (la misma).</p>
+      <div class="gap"></div>
+      <button class="btn" id="bHost">🏁 CREAR SALA</button>
+      <div class="gap"></div>
+      <div class="row">
+        <input type="text" id="joinCode" class="code" placeholder="CÓDIGO" maxlength="4" autocapitalize="characters" autocomplete="off">
+        <button class="btn alt" id="bJoin" style="flex:0 0 auto;width:auto;padding:12px 18px">UNIRME</button>
+      </div>
+      <div class="err" id="onErr"></div>
+      <ul class="tips mut small">
+        <li>En el juego elijan <b>VS → 2 jugadores</b>. Cada carrera cuenta para el MMR: <b>gana el que cruza la meta primero</b>, y sale solo.</li>
+        <li>El anfitrión es el <b>Jugador 1</b> y el invitado el <b>Jugador 2</b>. Cada uno juega con las teclas del Jugador 1 (o su mando).</li>
+        <li>No cambien de pestaña durante la carrera: si uno lo hace, el juego se pausa para los dos.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CONTROLES -->
+  <section class="screen" id="sCtl">
+    <div class="card" id="ctlCard">
+      <h2>🎮 CONTROLES (PC)</h2>
+      <div class="seg" id="ctlP"><button data-v="0" class="on">Jugador 1</button><button data-v="1">Jugador 2</button></div>
+      <div id="ctlList" style="margin-top:8px"></div>
+      <div class="gap"></div>
+      <button class="btn alt" id="ctlReset">Restaurar teclas por defecto</button>
+      <p class="mut small" style="margin-top:10px">Toca un botón y presiona la tecla que quieras (Esc cancela). Los mandos USB/Bluetooth funcionan solos (stick izquierdo, A, X = B, gatillo izquierdo = Z, botón del hombro derecho = R). En online, cada uno usa las teclas del Jugador 1.</p>
+    </div>
+  </section>
+
+  <!-- RANKING -->
+  <section class="screen" id="sRank">
+    <div class="card">
+      <h2>RANKING</h2>
+      <div id="rankList"></div>
+    </div>
+    <div class="card">
+      <h2>RANGOS</h2>
+      <div id="rankInfo"></div>
+    </div>
+  </section>
+
+  <!-- HISTORIAL -->
+  <section class="screen" id="sHist">
+    <div class="card">
+      <h2>ÚLTIMAS CARRERAS</h2>
+      <div id="histList"></div>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" id="tabs" style="display:none">
+  <button class="tab on" data-s="sPlay"><span>🏎️</span>Jugar</button>
+  <button class="tab" data-s="sRank"><span>🏆</span>Ranking</button>
+  <button class="tab" data-s="sHist"><span>📜</span>Historial</button>
+  <button class="tab" data-s="sCtl" id="tabCtl"><span>⌨️</span>Controles</button>
+</nav>
+
+<div id="gameBox"><div id="game"></div></div>
+<div id="npWait"><div class="card" style="text-align:center;max-width:420px">
+  <h2>PREPARANDO LA CARRERA</h2>
+  <div id="npwMe" style="margin:10px 0">⏳ Tu juego: esperando…</div>
+  <div id="npwRv">⏳ Rival: esperando…</div>
+  <p class="mut small" style="margin-top:12px">Empieza sola cuando los dos terminen de cargar.</p>
+</div></div>
+<div id="hud"><span class="hb" id="hudVer" style="cursor:default;opacity:.7"></span><span id="hudTag"></span><button class="hb" id="hudInv" style="display:none">📨 Invitar</button><button class="hb" id="hudExit">✕ Salir</button></div>
+<div class="modal" id="endScreen"><div class="card" style="text-align:center">
+  <div id="endTitle" style="font-family:var(--display);font-size:2rem"></div>
+  <div id="endSub" style="margin:8px 0 12px"></div>
+  <div id="endDelta" style="font-family:var(--display);font-size:2.4rem"></div>
+  <div id="endMmr" style="margin:6px 0 14px"></div>
+  <div class="row"><button class="btn" id="endAgain">🏁 OTRA CARRERA</button><button class="btn alt" id="endExit">✕ SALIR</button></div>
+</div></div>
+<div id="toast"></div>
+
+<script src="../club-xp.js"></script>
+<script src="../club-avatar.js"></script>
+<script>
+'use strict';
+// ============ CONFIG ============
+const firebaseConfig = {
+  apiKey: "AIzaSyBfrs6B-j22O67pnUb5DYq5CevrIg0dtEs",
+  authDomain: "project-349e4491-0828-4f64-bb5.firebaseapp.com",
+  databaseURL: "https://project-349e4491-0828-4f64-bb5-default-rtdb.firebaseio.com",
+  projectId: "project-349e4491-0828-4f64-bb5",
+  storageBucket: "project-349e4491-0828-4f64-bb5.firebasestorage.app",
+  messagingSenderId: "180444249462",
+  appId: "1:180444249462:web:bdf189d171d908a0274e57"
+};
+const APP_V = 'v1.0';   // versión de la página: súbela en cada cambio
+const GAME = 'Mario Kart 64';
+const ACC_DOMAIN = 'clubcampestre.app';
+const P_PLAYERS = 'mk64_players', P_MATCHES = 'mk64_matches', P_ROOMS = 'mk64_rooms';
+const EJS_DATA = 'https://cdn.emulatorjs.org/stable/data/';
+const START_MMR = 1000;
+const XP_WIN = 150, XP_LOSS = 70;
+const RANKS = [
+  {min:-1e9, n:'50cc',     i:'🍄', c:'#e0915a'},
+  {min:900,  n:'100cc',    i:'🌼', c:'#cfd8e3'},
+  {min:1050, n:'150cc',    i:'⭐', c:'#ffcc1f'},
+  {min:1200, n:'Extra',    i:'🪞', c:'#5fe3d0'},
+  {min:1350, n:'Especial', i:'👑', c:'#3fb6ff'},
+  {min:1500, n:'Rainbow',  i:'🌈', c:'#ff6bd6'}
+];
+// pistas en el orden interno del juego
+const COURSES = ['Mario Raceway', 'Choco Mountain', "Bowser's Castle", 'Banshee Boardwalk', 'Yoshi Valley', 'Frappe Snowland',
+  'Koopa Troopa Beach', 'Royal Raceway', 'Luigi Raceway', 'Moo Moo Farm', "Toad's Turnpike", 'Kalimari Desert', 'Sherbet Land',
+  'Rainbow Road', 'Wario Stadium', 'Block Fort', 'Skyscraper', 'Double Deck', "DK's Jungle Parkway", 'Big Donut'];
+
+// ============ UTILIDADES ============
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const sleep = ms => new Promise(ok => setTimeout(ok, ms));
+function toast(t, ms){ const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), ms || 2600); }
+const rankOf = m => RANKS.reduce((r, x) => (m >= x.min ? x : r), RANKS[0]);
+function ago(t){
+  const s = Math.max(0, (Date.now() - (+t || 0)) / 1000);
+  if (s < 60) return 'ahora'; if (s < 3600) return Math.floor(s / 60) + ' min';
+  if (s < 86400) return Math.floor(s / 3600) + ' h'; return Math.floor(s / 86400) + ' d';
+}
+function loadScript(u){
+  return new Promise((ok, ko) => {
+    const s = document.createElement('script'); s.src = u; s.async = true;
+    s.onload = ok; s.onerror = () => ko(new Error(u)); document.head.appendChild(s);
+  });
+}
+async function loadFirebase(){
+  for (const b of ['https://cdn.jsdelivr.net/npm/firebase@9.23.0/', 'https://www.gstatic.com/firebasejs/9.23.0/']){
+    try {
+      if (!window.firebase) await loadScript(b + 'firebase-app-compat.js');
+      if (!firebase.auth) await loadScript(b + 'firebase-auth-compat.js');
+      if (!firebase.database) await loadScript(b + 'firebase-database-compat.js');
+      if (firebase.auth && firebase.database) return true;
+    } catch(e){ console.warn(e); }
+  }
+  return false;
+}
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.s === id));
+}
+function hue(s){ let h = 0; for (const ch of String(s || '?')) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+function avatar(el, uid, name){
+  el.style.background = 'hsl(' + hue(name) + ',55%,35%)'; el.textContent = (String(name || '?')[0] || '?').toUpperCase();
+  if (avReady && uid) { try { ClubAvatar.render(uid, el, {name, size: el.offsetWidth || 36}); } catch(e){} }
+}
+function segInit(id, cb){
+  $(id).querySelectorAll('button').forEach(b => b.onclick = () => {
+    $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); cb(b.dataset.v);
+  });
+}
+
+// ============ ESTADO ============
+let db = null, fauth = null, me = null, avReady = false;
+let players = {}, matches = {};
+let pRef = null, mRef = null;
+
+// ============ CUENTA ============
+function authErr(e){
+  const c = (e && e.code) || '';
+  if (/user-not-found|invalid-credential|wrong-password|invalid-login|invalid-email/.test(c)) return 'Usuario o contraseña incorrectos';
+  if (/too-many/.test(c)) return 'Demasiados intentos, espera un momento';
+  if (/network/.test(c)) return 'Sin conexión a internet';
+  return 'No se pudo entrar (' + (c || 'error') + ')';
+}
+async function doLogin(){
+  const u = ($('lgUser').value || '').trim().toLowerCase(), p = $('lgPass').value || '';
+  if (!/^[a-z0-9_]{3,16}$/.test(u)) { $('lgErr').textContent = 'El usuario tiene de 3 a 16 letras, números o _'; return; }
+  if (!p) { $('lgErr').textContent = 'Escribe tu contraseña'; return; }
+  $('lgErr').textContent = ''; $('bLogin').disabled = true;
+  try { await fauth.signInWithEmailAndPassword(u + '@' + ACC_DOMAIN, p); $('lgPass').value = ''; }
+  catch(e){ $('lgErr').textContent = authErr(e); }
+  $('bLogin').disabled = false;
+}
+async function onUser(user){
+  if (pRef) { pRef.off(); mRef.off(); pRef = mRef = null; }
+  if (!user){
+    me = null; $('tabs').style.display = 'none'; $('meBox').innerHTML = '';
+    if (window.ClubXP) ClubXP.reset();
+    show('sLogin'); return;
+  }
+  me = {uid:user.uid, name:String(user.displayName || (user.email || '').split('@')[0] || 'jugador').slice(0, 16)};
+  try { localStorage.setItem('cc_uid', me.uid); } catch(e){}
+  $('meBox').innerHTML = '<span class="mut small">' + esc(me.name) + '</span><span class="av" id="meAv"></span>';
+  if (window.ClubAvatar && !avReady) { try { ClubAvatar.init({db}); avReady = true; } catch(e){} }
+  avatar($('meAv'), me.uid, me.name);
+  if (window.ClubXP) ClubXP.init({db, uid:me.uid, game:'mariokart'});
+  $('tabs').style.display = ''; show('sPlay');
+  if (pendingSala && !on) {   // entró con un link de invitación
+    const c = pendingSala; pendingSala = '';
+    history.replaceState(null, '', location.pathname);
+    joinRoom(c);
+  }
+  // ficha del jugador (se crea la primera vez)
+  try {
+    await db.ref(P_PLAYERS + '/' + me.uid).transaction(cur => {
+      if (!cur) return {n:me.name, mmr:START_MMR, w:0, l:0, pk:START_MMR, t:Date.now()};
+      if (cur.n !== me.name) { cur.n = me.name; return cur; }
+      return;   // sin cambios
+    });
+  } catch(e){
+    console.warn(e);
+    toast('Firebase no dejó guardar tu ficha (revisa las reglas de la base de datos)', 5000);
+  }
+  pRef = db.ref(P_PLAYERS);
+  pRef.on('value', s => { players = s.val() || {}; renderAll(); }, e => console.warn(e));
+  mRef = db.ref(P_MATCHES).limitToLast(150);
+  mRef.on('value', s => { matches = s.val() || {}; renderAll(); grantXp(); }, e => console.warn(e));
+  renderAll();
+}
+
+// ============ MMR (Elo) ============
+function kOf(p){ return ((+p.w || 0) + (+p.l || 0)) < 10 ? 40 : 24; }   // las primeras 10 carreras mueven más
+function eloDelta(win, lose){
+  const ew = 1 / (1 + Math.pow(10, ((+lose.mmr || START_MMR) - (+win.mmr || START_MMR)) / 400));
+  return {up: Math.max(1, Math.round(kOf(win) * (1 - ew))), dn: Math.max(1, Math.round(kOf(lose) * (1 - ew)))};
+}
+function player(uid){ return players[uid] || {n:'?', mmr:START_MMR, w:0, l:0, pk:START_MMR}; }
+// Calcula el MMR nuevo de los dos (solo las rutas de los jugadores; la carrera la agrega quien llama)
+async function buildApply(m){
+  const [sa, sb] = await Promise.all([db.ref(P_PLAYERS + '/' + m.a).once('value'), db.ref(P_PLAYERS + '/' + m.b).once('value')]);
+  const A = Object.assign({mmr:START_MMR, w:0, l:0, pk:START_MMR}, sa.val() || {});
+  const B = Object.assign({mmr:START_MMR, w:0, l:0, pk:START_MMR}, sb.val() || {});
+  const aWon = m.w === m.a;
+  const d = aWon ? eloDelta(A, B) : eloDelta(B, A);
+  const da = aWon ? d.up : -d.dn, dbb = aWon ? -d.dn : d.up;
+  const na = Math.round(+A.mmr + da), nb = Math.round(+B.mmr + dbb);
+  const u = {};
+  u[P_PLAYERS + '/' + m.a + '/n'] = A.n || m.an;
+  u[P_PLAYERS + '/' + m.a + '/mmr'] = na;
+  u[P_PLAYERS + '/' + m.a + '/pk'] = Math.max(+A.pk || START_MMR, na);
+  u[P_PLAYERS + '/' + m.a + '/' + (aWon ? 'w' : 'l')] = (+A[aWon ? 'w' : 'l'] || 0) + 1;
+  u[P_PLAYERS + '/' + m.b + '/n'] = B.n || m.bn;
+  u[P_PLAYERS + '/' + m.b + '/mmr'] = nb;
+  u[P_PLAYERS + '/' + m.b + '/pk'] = Math.max(+B.pk || START_MMR, nb);
+  u[P_PLAYERS + '/' + m.b + '/' + (aWon ? 'l' : 'w')] = (+B[aWon ? 'l' : 'w'] || 0) + 1;
+  return {u, da, dbb};
+}
+// XP compartida: cada uno cobra la suya al ver su carrera guardada (marca xa / xb para no repetir)
+const xpBusy = {};
+function grantXp(){
+  if (!me || !window.ClubXP) return;
+  Object.entries(matches).forEach(([id, m]) => {
+    if (m.st !== 'ok') return;
+    const side = m.a === me.uid ? 'xa' : m.b === me.uid ? 'xb' : '';
+    if (!side || m[side] || xpBusy[id]) return;
+    xpBusy[id] = true;
+    ClubXP.add(m.w === me.uid ? XP_WIN : XP_LOSS, 'mariokart', {key:id})
+      .then(() => db.ref(P_MATCHES + '/' + id + '/' + side).set(true))
+      .catch(() => {}).finally(() => { delete xpBusy[id]; });
+  });
+}
+
+// ============ PINTAR ============
+function renderAll(){ if (!me) return; renderMe(); renderRank(); renderHist(); if ($('endScreen').classList.contains('on')) renderEndMmr(); }
+function renderMe(){
+  const p = player(me.uid), r = rankOf(+p.mmr || START_MMR), g = (+p.w || 0) + (+p.l || 0);
+  const wr = g ? Math.round((+p.w || 0) / g * 100) : 0;
+  const sorted = Object.keys(players).filter(k => ((+players[k].w || 0) + (+players[k].l || 0)) > 0)
+    .sort((a, b) => (+players[b].mmr || 0) - (+players[a].mmr || 0));
+  const pos = sorted.indexOf(me.uid);
+  $('myCard').innerHTML =
+    '<h2>TU MMR</h2><div class="mmr" style="--rc:' + r.c + '"><div class="rk">' + r.i + '</div><div>' +
+    '<div class="num">' + Math.round(+p.mmr || START_MMR) + '</div><div class="rn">' + r.n.toUpperCase() +
+    (pos >= 0 ? ' · #' + (pos + 1) : '') + '</div></div></div>' +
+    '<div class="stats"><div><b>' + (+p.w || 0) + '</b><small>Victorias</small></div><div><b>' + (+p.l || 0) +
+    '</b><small>Derrotas</small></div><div><b>' + wr + '%</b><small>Winrate</small></div><div><b>' +
+    Math.round(+p.pk || START_MMR) + '</b><small>Récord</small></div></div>' +
+    (g < 10 ? '<p class="mut small" style="margin-top:10px">Primeras carreras: ' + g + '/10 (en estas ganas y pierdes más MMR).</p>' : '');
+}
+function renderRank(){
+  const ids = Object.keys(players).sort((a, b) => (+players[b].mmr || 0) - (+players[a].mmr || 0));
+  const act = ids.filter(k => ((+players[k].w || 0) + (+players[k].l || 0)) > 0);
+  const html = act.map((k, i) => {
+    const p = players[k], r = rankOf(+p.mmr || START_MMR);
+    return '<div class="li' + (k === me.uid ? ' mine' : '') + '"><div class="pos' + (i < 3 ? ' p' + (i + 1) : '') + '">' + (i + 1) + '</div>' +
+      '<span class="av" data-av="' + esc(k) + '" data-n="' + esc(p.n) + '"></span>' +
+      '<div class="nm">' + esc(p.n) + '<small style="color:' + r.c + '">' + r.i + ' ' + r.n + ' · ' + (+p.w || 0) + 'V ' + (+p.l || 0) + 'D</small></div>' +
+      '<div class="val">' + Math.round(+p.mmr || START_MMR) + '</div></div>';
+  }).join('');
+  $('rankList').innerHTML = html || '<div class="empty">Nadie ha corrido todavía. ¡Sé el primero!</div>';
+  $('rankList').querySelectorAll('[data-av]').forEach(el => avatar(el, el.dataset.av, el.dataset.n));
+  if (!$('rankInfo').innerHTML) $('rankInfo').innerHTML = RANKS.map((r, i) =>
+    '<div class="li"><div class="pos">' + r.i + '</div><div class="nm" style="color:' + r.c + '">' + r.n + '</div><div class="val mut small">' +
+    (i === 0 ? '&lt; ' + RANKS[1].min : r.min + (RANKS[i + 1] ? ' – ' + (RANKS[i + 1].min - 1) : '+')) + '</div></div>').join('') +
+    '<p class="mut small" style="margin-top:8px">Todos empiezan en ' + START_MMR + '. Ganarle a alguien con más MMR te da más puntos.</p>';
+}
+function renderHist(){
+  const done = Object.entries(matches).filter(([, m]) => m.st === 'ok').sort((x, y) => (y[1].ct || y[1].t || 0) - (x[1].ct || x[1].t || 0)).slice(0, 60);
+  $('histList').innerHTML = done.map(([, m]) => {
+    const wA = m.w === m.a, mineSide = m.a === me.uid ? 'a' : m.b === me.uid ? 'b' : '';
+    const d = mineSide === 'a' ? m.da : mineSide === 'b' ? m.db : null;
+    const win = wA ? m.an : m.bn, lose = wA ? m.bn : m.an;
+    return '<div class="li' + (mineSide ? ' mine' : '') + '"><div class="nm"><b class="up">🏁 ' + esc(win) + '</b> le ganó a ' + esc(lose) +
+      '<small>' + (m.cr ? esc(m.cr) + ' · ' : '') + 'hace ' + ago(m.ct || m.t) + '</small></div>' +
+      (d != null ? '<div class="val ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '+' : '') + d + '</div>' :
+        '<div class="val mut small">+' + (wA ? m.da : m.db) + '</div>') + '</div>';
+  }).join('') || '<div class="empty">Todavía no hay carreras.</div>';
+}
+
+// ============ EL JUEGO (archivo) ============
+// La copia del juego se guarda SOLO en este dispositivo (IndexedDB), nunca en internet.
+const IDB = {
+  open(){ return new Promise((ok, ko) => { const r = indexedDB.open('mk64_rom', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); },
+  async run(mode, fn){ const d = await this.open(); return new Promise((ok, ko) => { const tx = d.transaction('f', mode); const r = fn(tx.objectStore('f')); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => ko(tx.error); tx.onabort = () => ko(tx.error); }); },
+  get(){ return this.run('readonly', s => s.get('rom')); },
+  put(f){ return this.run('readwrite', s => s.put(f, 'rom')); },
+  del(){ return this.run('readwrite', s => s.delete('rom')); }
+};
+let savedRom = null, memRom = null, started = false;
+async function refreshRom(){
+  try { savedRom = (await IDB.get()) || memRom; } catch(e){ savedRom = memRom; }
+  RD.head = null;
+  const mb = f => (f.size / 1048576).toFixed(0) + ' MB';
+  if (savedRom){
+    $('romBox').innerHTML = '🏎️ <b>' + esc(savedRom.name) + '</b><div class="mut small">' + mb(savedRom) + (savedRom === memRom && memRom ? ' · listo' : ' · guardado en este dispositivo') + '</div>';
+    $('romBtns').innerHTML = '<button class="btn" id="bPlay">▶ JUGAR EN ESTE EQUIPO</button><div class="gap"></div>' +
+      '<div class="row"><button class="btn alt" id="bPick">Cambiar archivo</button><button class="btn alt" id="bForget">Borrar del equipo</button></div>';
+    $('bPlay').onclick = () => startGame(savedRom);
+    $('bForget').onclick = async () => { await IDB.del().catch(() => {}); memRom = null; refreshRom(); toast('Borrado de este dispositivo'); };
+  } else {
+    $('romBox').innerHTML = '🏎️ <b>Carga tu copia de Mario Kart 64</b><div class="mut small">Solo la primera vez: después queda guardada en este dispositivo</div>';
+    $('romBtns').innerHTML = '<button class="btn" id="bPick">ELEGIR ARCHIVO DEL JUEGO</button>';
+  }
+  $('bPick').onclick = () => $('romFile').click();
+}
+// ----- el archivo: un cartucho de N64 puede venir en 3 órdenes de bytes; aquí se lee siempre en el normal (.z64) -----
+const extOf = n => String(n || '').split('.').pop().toLowerCase();
+const baseOf = n => String(n || '').split('/').pop();
+const N64_EXT = ['z64', 'n64', 'v64'];
+function romOrder(b){
+  const m = ((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0;
+  return m === 0x80371240 ? 'z64' : m === 0x37804012 ? 'v64' : m === 0x40123780 ? 'n64' : '';
+}
+function toBE(b){
+  const k = romOrder(b), o = new Uint8Array(b.length);
+  if (k === 'v64') for (let i = 0; i + 1 < b.length; i += 2) { o[i] = b[i + 1]; o[i + 1] = b[i]; }
+  else if (k === 'n64') for (let i = 0; i + 3 < b.length; i += 4) { o[i] = b[i + 3]; o[i + 1] = b[i + 2]; o[i + 2] = b[i + 1]; o[i + 3] = b[i]; }
+  else o.set(b);
+  return o;
+}
+async function romHead(f){ const b = new Uint8Array(await f.slice(0, 0x1100).arrayBuffer()); return romOrder(b) ? toBE(b) : null; }
+function romInfo(h){
+  return {name:new TextDecoder().decode(h.slice(0x20, 0x34)).replace(/\0/g, '').trim(), region:String.fromCharCode(h[0x3E]),
+    crc:Array.from(h.slice(0x10, 0x18)).map(x => x.toString(16).padStart(2, '0')).join('')};
+}
+async function zipEntries(f){
+  const tail = new DataView(await f.slice(Math.max(0, f.size - 65558)).arrayBuffer());
+  let eo = -1;
+  for (let i = tail.byteLength - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { eo = i; break; }
+  if (eo < 0) throw new Error('zip');
+  const n = tail.getUint16(eo + 10, true), cdSize = tail.getUint32(eo + 12, true), cdOff = tail.getUint32(eo + 16, true);
+  const cd = new DataView(await f.slice(cdOff, cdOff + cdSize).arrayBuffer());
+  const out = [];
+  for (let i = 0, p = 0; i < n && p < cd.byteLength; i++){
+    if (cd.getUint32(p, true) !== 0x02014b50) break;
+    const method = cd.getUint16(p + 10, true), csize = cd.getUint32(p + 20, true), usize = cd.getUint32(p + 24, true);
+    const nl = cd.getUint16(p + 28, true), el = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true), lo = cd.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nl));
+    out.push({name, method, csize, usize, lo});
+    p += 46 + nl + el + cl;
+  }
+  return out;
+}
+async function zipExtract(f, e){
+  const h = new DataView(await f.slice(e.lo, e.lo + 30).arrayBuffer());
+  const start = e.lo + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+  const raw = f.slice(start, start + e.csize);
+  if (e.method === 0) return new File([raw], baseOf(e.name));
+  if (e.method !== 8 || typeof DecompressionStream === 'undefined') throw new Error('metodo');
+  const blob = await new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+  return new File([blob], baseOf(e.name));
+}
+async function prepareRom(files){
+  let f = Array.from(files)[0];
+  if (['7z', 'rar'].includes(extOf(f.name))) throw 'Descomprime el .' + extOf(f.name) + ' y elige el archivo .z64 (o .n64 / .v64) que trae adentro.';
+  if (extOf(f.name) === 'zip'){
+    let list;
+    try { list = (await zipEntries(f)).filter(e => !e.name.endsWith('/') && !/(^|\/)__MACOSX\//.test(e.name)); } catch(e){ throw 'No se pudo abrir ese .zip. Descomprímelo y elige el .z64.'; }
+    const ent = list.find(e => N64_EXT.includes(extOf(e.name)));
+    if (!ent) throw 'Ese .zip no trae un juego de N64 (.z64, .n64 o .v64).';
+    toast('Descomprimiendo el juego…', 6000);
+    try { f = await zipExtract(f, ent); } catch(e){ throw 'No se pudo descomprimir. Descomprímelo tú y elige el .z64.'; }
+  }
+  const h = await romHead(f);
+  if (!h) throw 'Ese archivo no es un juego de N64. Elige el .z64, .n64, .v64 o el .zip.';
+  const info = romInfo(h);
+  let warn = '';
+  if (!/MARIO ?KART/i.test(info.name)) warn = 'Ese juego dice "' + info.name + '": no parece Mario Kart 64.';
+  else if (info.region !== 'E') warn = 'Esa es la versión ' + ({P:'europea', J:'japonesa'}[info.region] || info.region) + ': el ganador automático está hecho para la versión USA.';
+  return {file:f, warn};
+}
+$('romFile').onchange = async e => {
+  const fs = e.target.files ? Array.from(e.target.files) : []; e.target.value = '';
+  if (!fs.length) return;
+  let res;
+  try { res = await prepareRom(fs); }
+  catch(err){ $('romBox').innerHTML = '⚠️ <b>' + esc(typeof err === 'string' ? err : 'No se pudo leer el archivo') + '</b>'; return; }
+  if (res.warn) toast(res.warn, 7000);
+  memRom = res.file;
+  try { await IDB.put(res.file); toast('Listo: guardado en este dispositivo'); }
+  catch(err){ console.warn(err); toast('No hubo espacio para guardarlo; sirve hasta que cierres la página', 4000); }
+  await refreshRom();
+};
+
+// ============ EMULADOR ============
+// Ajustes del núcleo de N64 que tienen que ser iguales en las dos PCs (si no, el netplay se desincroniza)
+const CORE_OPTS = {
+  'mupen64plus-EnableCopyColorToRDRAM': 'Off',   // el dibujo no se copia de vuelta a la memoria del juego
+  'mupen64plus-EnableCopyDepthToRDRAM': 'Off',
+  'mupen64plus-pak1': 'none', 'mupen64plus-pak2': 'none'
+};
+function startGame(blob){
+  if (started) { location.reload(); return; }
+  started = true;
+  const file = blob instanceof File ? blob : new File([blob], blob.name || 'mariokart64.z64');
+  $('gameBox').classList.add('on'); $('hud').classList.add('on');
+  window.EJS_player = '#game';
+  window.EJS_core = 'n64';
+  window.EJS_gameName = GAME;
+  window.EJS_gameUrl = file;
+  window.EJS_pathtodata = EJS_DATA;
+  window.EJS_startOnLoaded = true;
+  window.EJS_color = '#e5262f';
+  window.EJS_backgroundColor = '#000';
+  window.EJS_language = 'es';
+  window.EJS_defaultControls = ejsControls();
+  window.EJS_defaultOptions = Object.assign({}, CORE_OPTS);
+  // si el emulador guardó controles o ajustes de antes, se reemplazan por los de esta página
+  try {
+    const k = 'ejs-1-n64-' + GAME + '-settings', cur = JSON.parse(localStorage.getItem(k) || 'null');
+    if (cur) { cur.controlSettings = ejsControls(); cur.settings = Object.assign(cur.settings || {}, CORE_OPTS); localStorage.setItem(k, JSON.stringify(cur)); }
+  } catch(e){}
+  loadScript(EJS_DATA + 'loader.js').catch(() => {
+    toast('No se pudo cargar el emulador (¿sin internet?)', 4000);
+    $('gameBox').classList.remove('on'); started = false;
+  });
+  if (!on) waitEmu().then(findRdram).catch(() => {});
+}
+$('hudExit').onclick = () => leaveOnline();
+function emuReady(){ return !!(window.EJS_emulator && EJS_emulator.gameManager && EJS_emulator.gameManager.functions && EJS_emulator.started !== false); }
+async function waitEmu(){
+  // que el emulador exista y el juego ya esté corriendo (no solo cargando)
+  for (;;) {
+    const gm = window.EJS_emulator && EJS_emulator.gameManager;
+    if (gm && gm.functions) {
+      let f; try { f = gm.getFrameNum(); } catch(e){ throw new Error('el emulador no da el número de cuadro (' + e.message + ')'); }
+      if (f > 30) return;
+    }
+    await sleep(200);
+  }
+}
+
+// ============ MEMORIA DEL JUEGO ============
+// La RAM de la N64 (RDRAM) vive dentro de la memoria del emulador. Para encontrarla se busca un pedazo del código
+// del juego que la consola copia del cartucho a la RAM al arrancar (se compara con el archivo del juego).
+const RD = {base:-1, busy:null, head:null};
+function findRdram(){
+  if (RD.base >= 0) return Promise.resolve(true);
+  if (RD.busy) return RD.busy;
+  RD.busy = (async () => {
+    try {
+      const h = RD.head || (RD.head = savedRom && await romHead(savedRom));
+      if (!h) return false;
+      const entry = (((h[8] << 24) | (h[9] << 16) | (h[10] << 8) | h[11]) >>> 0) & 0x7fffff;
+      const pat = new Uint32Array(16);
+      for (let i = 0; i < 16; i++) { const o = 0x1000 + i * 4; pat[i] = ((h[o] << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) >>> 0; }
+      for (let tries = 0; tries < 10; tries++) {
+        const M = EJS_emulator.gameManager.Module, len = M.HEAPU8.length >>> 2, step = 1 << 22;
+        for (let s = 0; s < len; s += step) {
+          const W = new Uint32Array(M.HEAPU8.buffer, 0, len), e = Math.min(len - 16, s + step);
+          for (let i = s; i < e; i++) {
+            if (W[i] !== pat[0]) continue;
+            let ok = true; for (let j = 1; j < 16; j++) if (W[i + j] !== pat[j]) { ok = false; break; }
+            if (!ok) continue;
+            if (i >= 0x400 && W[i - 0x400] === 0x80371240) continue;      // esta es la copia del cartucho, no la RAM
+            const base = i * 4 - entry;
+            if (base >= 0 && base % 4 === 0) { RD.base = base; return true; }
+          }
+          await sleep(0);                                                  // de a pedazos, para no trabar la página
+        }
+        await sleep(1000);
+      }
+      return false;
+    } catch(e){ console.warn('rdram', e); return false; }
+    finally { RD.busy = null; }
+  })();
+  return RD.busy;
+}
+// la RAM guarda palabras de 4 bytes: una lectura de 32 bits da el número tal cual
+function rdW(a){ const H = EJS_emulator.gameManager.Module.HEAPU8, p = RD.base + (a & 0x7ffffc); return H[p] | (H[p + 1] << 8) | (H[p + 2] << 16) | (H[p + 3] << 24); }
+function rdH(a){ const w = rdW(a & ~3), v = (a & 2) ? (w & 0xffff) : (w >>> 16); return (v << 16) >> 16; }
+
+// ============ GANADOR AUTOMÁTICO ============
+// Mario Kart 64 (USA) guarda la vuelta de cada jugador: -1 antes de la largada, 0, 1, 2 en las 3 vueltas y 3 al cruzar la meta.
+// El primero que pasa de 2 a 3 ganó. Se mira 20 veces por segundo, así sale apenas cruza la meta.
+const MK = {LAPS:0x164390, MODE:0x0DC53C, COURSE:0x0DC5A0};
+const race = {armed:false, prev:[null, null]};
+function raceTick(){
+  if (!started || RD.base < 0 || !emuReady()) return;
+  let l0, l1, mode;
+  try { l0 = rdW(MK.LAPS); l1 = rdW(MK.LAPS + 4); mode = rdW(MK.MODE); } catch(e){ return; }
+  const [p0, p1] = race.prev; race.prev = [l0, l1];
+  if (mode >= 0 && mode <= 3 && mode !== 2) { race.armed = false; return; }   // solo cuenta el modo VS
+  if (l0 >= -1 && l0 <= 0 && l1 >= -1 && l1 <= 0) race.armed = true;          // empezó una carrera
+  if (!race.armed) return;
+  const f0 = p0 === 2 && l0 === 3, f1 = p1 === 2 && l1 === 3;
+  if (f0 === f1) return;                                                       // nadie llegó (o empate exacto)
+  race.armed = false;
+  let cr = ''; try { cr = COURSES[rdH(MK.COURSE)] || ''; } catch(e){}
+  raceOver(f0, cr);
+}
+setInterval(raceTick, 50);
+let lastGuestIn = 0;
+function raceOver(p1won, cr){
+  const who = p1won ? 'Jugador 1' : 'Jugador 2';
+  if (!on || !on.room || !on.room.g) { toast('🏁 ¡Ganó el ' + who + '!' + (cr ? ' · ' + cr : ''), 7000); return; }   // en este equipo: solo aviso
+  if (on.role !== 'h') return;                                                  // el resultado lo guarda el anfitrión
+  if (Date.now() - lastGuestIn > 300000) { toast('🏁 Ganó el ' + who + ' · no cuenta: tu rival no estaba jugando', 6000); return; }
+  const r = on.room;
+  processRoomResult(r.rn || 1, r, {w: p1won ? r.h : r.g, cr});
+}
+
+// ============ ONLINE (salas) ============
+// La conexión se arma con Firebase (mk64_rooms/<CÓDIGO>) y después todo va directo entre las dos PCs (WebRTC).
+const ICE = [
+  {urls:['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478']}
+  // Si alguien no logra conectarse con datos móviles, agrega aquí un servidor TURN (p. ej. el gratis de metered.ca):
+  // , {urls:'turn:SERVIDOR:80', username:'USUARIO', credential:'CLAVE'}
+];
+let on = null;   // {code, role:'h'|'g', ref, room, pc, dc, sid, peer, offs:[], cands:[]}
+let lastShown = '', againSeen = null;
+function genCode(){ const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c = ''; for (let i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return c; }
+function setTag(t){ $('hudTag').textContent = t; }
+const rivalName = () => (on && on.room && (on.role === 'h' ? on.room.gn : on.room.hn)) || 'rival';
+const vsTag = () => setTag('Sala ' + on.code + ' · vs ' + rivalName());
+
+async function hostRoom(){
+  $('onErr').textContent = '';
+  if (!me) return;
+  if (!savedRom) { $('onErr').textContent = 'Primero carga tu copia del juego (en la tarjeta de arriba).'; return; }
+  $('bHost').disabled = true;
+  let code = null;
+  try {
+    for (let i = 0; i < 6 && !code; i++){
+      const c = genCode();
+      const r = await db.ref(P_ROOMS + '/' + c).transaction(cur => cur ? undefined : {h:me.uid, hn:me.name, rn:1, t:Date.now()});
+      if (r.committed && r.snapshot.val() && r.snapshot.val().h === me.uid) code = c;
+    }
+  } catch(e){ console.warn(e); }
+  $('bHost').disabled = false;
+  if (!code) { $('onErr').textContent = 'No se pudo crear la sala (revisa las reglas de Firebase para ' + P_ROOMS + ').'; return; }
+  on = {code, role:'h', ref:db.ref(P_ROOMS + '/' + code), offs:[], cands:[]};
+  on.ref.onDisconnect().remove();
+  npWaitShow(); $('hud').classList.add('on');                // el juego NO arranca todavía
+  $('hudInv').style.display = '';
+  setTag('Sala ' + code + ' · esperando rival');
+  on.ref.on('value', s => onRoom(s.val()));
+  invite();
+}
+function invite(){
+  if (!on) return;
+  const url = location.origin + location.pathname + '?sala=' + on.code;
+  const txt = '¡Échate una carrera conmigo en Mario Kart 64! Sala ' + on.code;
+  if (navigator.share) navigator.share({title:GAME, text:txt, url}).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(txt + ' ' + url).then(() => toast('Link copiado: mándaselo a tu rival')).catch(() => toast('Código: ' + on.code));
+  else toast('Código de sala: ' + on.code, 5000);
+}
+async function joinRoom(raw){
+  $('onErr').textContent = '';
+  const code = String(raw || '').trim().toUpperCase();
+  if (!/^[A-Z]{4}$/.test(code)) { $('onErr').textContent = 'El código tiene 4 letras'; return; }
+  if (!savedRom) { $('onErr').textContent = 'Los dos necesitan el juego: primero carga tu copia (arriba).'; return; }
+  const ref = db.ref(P_ROOMS + '/' + code);
+  let r;
+  try {
+    r = await ref.transaction(c => {
+      if (c === null) return null;                    // aún sin datos: Firebase reintenta con el valor real
+      if (c.h === me.uid) return;                     // es tu propia sala
+      if (c.g && c.g !== me.uid) return;              // ya hay alguien
+      c.g = me.uid; c.gn = me.name; return c;
+    });
+  } catch(e){ $('onErr').textContent = 'No se pudo entrar (' + (e.code || e.message) + ')'; return; }
+  const v = r.snapshot.val();
+  if (!v) { $('onErr').textContent = 'Esa sala no existe o ya se cerró'; return; }
+  if (v.h === me.uid) { $('onErr').textContent = 'Esa es tu propia sala'; return; }
+  if (v.g !== me.uid) { $('onErr').textContent = 'La sala ya está llena'; return; }
+  on = {code, role:'g', ref, offs:[], cands:[]};
+  ref.child('g').onDisconnect().remove();
+  ref.child('gn').onDisconnect().remove();
+  npWaitShow(); $('hud').classList.add('on');          // el juego arranca cuando los dos estén conectados
+  setTag('Sala ' + code + ' · vs ' + (v.hn || 'anfitrión'));
+  ref.on('value', s => onRoom(s.val()));
+}
+function leaveOnline(){
+  try {
+    if (on && on.role === 'h') on.ref.remove();
+    else if (on && on.role === 'g') on.ref.update({g:null, gn:null});
+  } catch(e){}
+  setTimeout(() => location.replace(location.pathname), 250);
+}
+function onRoom(r){
+  if (!on) return;
+  if (!r) {
+    if (on.role === 'g') { toast('El anfitrión cerró la sala', 4000); setTimeout(() => location.replace(location.pathname), 1500); }
+    return;
+  }
+  on.room = r;
+  setTimeout(() => { if (on) on.seen = true; }, 0);
+  if (on.role === 'h'){
+    if ((r.g || null) !== (on.peer || null)){
+      const had = on.peer; on.peer = r.g || null;
+      closePc(); NP.stop();
+      if (on.peer) { setTag('Sala ' + on.code + ' · conectando con ' + (r.gn || 'rival') + '…'); startHostPc(); }
+      else { setTag('Sala ' + on.code + ' · esperando rival'); if (had) { toast('Tu rival salió de la sala'); npWaitShow(); npWaitSet('rv', '⏳ Rival: esperando…'); emuPause(true); } }
+    }
+  } else if (r.sid && r.sid !== on.sid){
+    on.sid = r.sid; startGuestPc(r.sid);
+  }
+  // resultado guardado → pantalla de fin de carrera en los dos
+  const sig = r.last && r.last.rn ? String(r.last.rn) : '';
+  if (sig && sig !== lastShown) { if (lastShown || on.seen) showEnd(r); lastShown = sig; }
+  if (againSeen === null) againSeen = r.again || 0;
+  if ((r.again || 0) !== againSeen) { againSeen = r.again || 0; if ($('endScreen').classList.contains('on')) { closeEnd(true); toast('🏁 ¡Otra carrera!'); } }
+}
+let processing = false;
+async function processRoomResult(rn, r, res){
+  if (processing) return; processing = true;
+  try {
+    const lock = await on.ref.child('rn').transaction(c => (c === null ? null : c === rn ? rn + 1 : undefined));
+    if (!lock.committed || lock.snapshot.val() !== rn + 1) return;
+    const m = {a:r.h, an:r.hn, b:r.g, bn:r.gn, w:res.w, sc:'1-0', cr:res.cr || '', st:'ok', auto:true, on:on.code, t:Date.now()};
+    const id = db.ref(P_MATCHES).push().key;
+    try {
+      const {u, da, dbb} = await buildApply(m);
+      u[P_MATCHES + '/' + id] = Object.assign({}, m, {da, db:dbb, ct:firebase.database.ServerValue.TIMESTAMP});
+      await db.ref().update(u);
+      await on.ref.update({last:{rn, w:res.w, cr:m.cr, da, db:dbb, id}});
+      vsTag();
+    } catch(e){
+      console.warn(e); toast('No se pudo guardar el resultado (' + (e.code || e.message) + ')', 5000);
+      on.ref.child('rn').set(rn).catch(() => {});
+    }
+  } finally { processing = false; }
+}
+// ----- pantalla de fin de carrera: se pausa el juego y se muestra el MMR -----
+function showEnd(r){
+  const L = r.last, won = L.w === me.uid, d = r.h === me.uid ? L.da : L.db;
+  const winName = L.w === r.h ? (r.hn || 'anfitrión') : (r.gn || 'rival');
+  $('endTitle').textContent = won ? '🏆 ¡GANASTE!' : '🏁 PERDISTE';
+  $('endTitle').style.color = won ? 'var(--gold)' : '#ff6b6b';
+  $('endSub').innerHTML = '<div style="font-weight:900">Llegó primero ' + esc(winName) + ' (' + (L.w === r.h ? 'Jugador 1' : 'Jugador 2') + ')</div>' +
+    (L.cr ? '<div class="mut small">' + esc(L.cr) + '</div>' : '');
+  $('endDelta').textContent = (d > 0 ? '+' : '') + d + ' MMR';
+  $('endDelta').className = d > 0 ? 'up' : 'down';
+  renderEndMmr();
+  $('endScreen').classList.add('on');
+  if (on.role === 'h') { try { EJS_emulator.pause(); } catch(e){} }
+}
+function renderEndMmr(){
+  if (!me) return;
+  const p = player(me.uid), rk = rankOf(+p.mmr || START_MMR);
+  $('endMmr').innerHTML = 'Tu MMR: <b>' + Math.round(+p.mmr || START_MMR) + '</b> · <span style="color:' + rk.c + '">' + rk.i + ' ' + rk.n + '</span>';
+}
+function closeEnd(resume){
+  $('endScreen').classList.remove('on');
+  if (resume && on && on.role === 'h') { try { EJS_emulator.play(); } catch(e){} }
+}
+$('endAgain').onclick = () => { closeEnd(true); if (on) on.ref.child('again').set(Date.now()).catch(() => {}); };
+$('endExit').onclick = () => leaveOnline();
+$('hudInv').onclick = invite;
+$('bHost').onclick = hostRoom;
+$('bJoin').onclick = () => joinRoom($('joinCode').value);
+$('joinCode').onkeydown = e => { if (e.key === 'Enter') joinRoom($('joinCode').value); };
+let pendingSala = (new URLSearchParams(location.search).get('sala') || '').toUpperCase();
+if (pendingSala) $('joinCode').value = pendingSala;
+
+// ----- WebRTC (solo un canal de datos: viajan los botones) -----
+function closePc(){
+  (on.offs || []).forEach(f => { try { f(); } catch(e){} }); on.offs = []; on.cands = [];
+  if (on.dc) { try { on.dc.close(); } catch(e){} on.dc = null; }
+  if (on.pc) { try { on.pc.close(); } catch(e){} on.pc = null; }
+}
+function listen(ref, ev, fn){ ref.on(ev, fn); on.offs.push(() => ref.off(ev, fn)); }
+function addCand(pc, c){
+  if (!c) return;
+  if (pc.remoteDescription) pc.addIceCandidate(c).catch(() => {}); else on.cands.push(c);
+}
+function flushCands(pc){ const q = on.cands; on.cands = []; q.forEach(c => pc.addIceCandidate(c).catch(() => {})); }
+function watchState(pc, who){
+  pc.onconnectionstatechange = () => {
+    const s = pc.connectionState;
+    if (s === 'connected' && on.role === 'h' && on.room) toast('¡' + (on.room.gn || 'Tu rival') + ' está conectado!');
+    if (s === 'failed') { setTag('Sala ' + on.code + ' · no se pudo conectar'); toast('No se pudo conectar con ' + who + '. Prueben los dos con wifi.', 6000); }
+  };
+}
+async function startHostPc(){
+  if (!on || !on.peer || on.pc) return;
+  const sid = Math.random().toString(36).slice(2, 10);
+  const sref = on.ref.child('s/' + sid);
+  await on.ref.child('s').remove().catch(() => {});
+  if (!on || !on.peer || on.pc) return;
+  const pc = new RTCPeerConnection({iceServers:ICE}); on.pc = pc;
+  const dc = pc.createDataChannel('np', {ordered:true}); on.dc = dc;
+  NP.attach(dc);
+  watchState(pc, on.room && on.room.gn || 'tu rival');
+  pc.onicecandidate = e => { if (e.candidate) sref.child('hc').push(e.candidate.toJSON()); };
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  await sref.child('offer').set({type:offer.type, sdp:offer.sdp});
+  await on.ref.child('sid').set(sid);
+  listen(sref.child('answer'), 'value', async s => {
+    const a = s.val();
+    if (!a || pc.currentRemoteDescription) return;
+    try { await pc.setRemoteDescription(a); flushCands(pc); } catch(e){ console.warn(e); }
+  });
+  listen(sref.child('gc'), 'child_added', s => addCand(pc, s.val()));
+}
+async function startGuestPc(sid){
+  closePc();
+  const sref = on.ref.child('s/' + sid);
+  const pc = new RTCPeerConnection({iceServers:ICE}); on.pc = pc;
+  watchState(pc, 'el anfitrión');
+  pc.ondatachannel = e => { on.dc = e.channel; NP.attach(e.channel); };
+  pc.onicecandidate = e => { if (e.candidate) sref.child('gc').push(e.candidate.toJSON()); };
+  listen(sref.child('hc'), 'child_added', s => addCand(pc, s.val()));
+  const offer = (await sref.child('offer').once('value')).val();
+  if (!offer || on.pc !== pc) return;
+  await pc.setRemoteDescription(offer); flushCands(pc);
+  const ans = await pc.createAnswer();
+  await pc.setLocalDescription(ans);
+  await sref.child('answer').set({type:ans.type, sdp:ans.sdp});
+}
+
+// ================= NETPLAY (los dos corren el juego, solo viajan los botones) =================
+// Lockstep: cada cuadro N del juego solo avanza cuando ya se tienen los botones de los DOS para ese cuadro.
+// Los botones propios se usan con D cuadros de retraso, para que alcancen a llegar al otro a tiempo.
+// Al empezar (y si algún día se desincroniza) el anfitrión manda una "foto" de la partida y los dos la cargan.
+// Un "botón" viaja como un número: 16 botones (bits) + el stick y los C en 8 direcciones con 16 niveles cada una.
+const gz = async (u8, unzip) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(unzip ? new DecompressionStream('gzip') : new CompressionStream('gzip'))).arrayBuffer());
+const NP = {
+  dc:null, on:false, D:3, base:0, n:0, local:{}, remote:{}, applied:[0, 0], myBits:0, waitSince:0,
+  rx:null, syncing:false, lastHash:{}, rtt:0, pingT:0, stats:{wait:0, frames:0},
+  me(){ return on && on.role === 'h' ? 0 : 1; },                       // anfitrión = jugador 1, invitado = jugador 2
+  send(o){ if (this.dc && this.dc.readyState === 'open') this.dc.send(JSON.stringify(o)); },
+  attach(dc){
+    this.dc = dc; dc.binaryType = 'arraybuffer';
+    dc.onmessage = e => this.msg(e.data);
+    dc.onopen = () => { this.ping(); this.readyMe = false; this.readyRemote = false; this.boot(); };
+    dc.onclose = () => { this.stop(); };
+  },
+  ping(){ this.pingT = performance.now(); this.send({t:'ping'}); },
+  // ---- los dos cargan el juego; nadie empieza hasta que ambos estén listos ----
+  async boot(){
+    npWaitShow(); npWaitSet('me', '⏳ Tu juego: cargando…'); npWaitSet('rv', '⏳ Rival: cargando…');
+    if (!started) startGame(savedRom);
+    clearInterval(this.pct);
+    this.pct = setInterval(() => {                                       // porcentaje de carga (el que muestra el emulador)
+      if (this.readyMe) { clearInterval(this.pct); return; }
+      const m = (($('game') || {}).innerText || '').match(/(\d{1,3})\s*%/);
+      const p = m ? Math.min(99, +m[1]) : null;
+      npWaitSet('me', '⏳ Tu juego: cargando' + (p != null ? ' ' + p + '%' : '…'));
+      if (p != null && p !== this.lastPct) { this.lastPct = p; this.send({t:'pct', p}); }
+    }, 300);
+    try { await waitEmu(); } catch(e){ npFail('al cargar: ' + e.message); return; }
+    emuPause(true);                                                     // listo, pero quieto hasta que el otro termine
+    await findRdram();
+    let crc = ''; try { crc = romInfo(RD.head || await romHead(savedRom)).crc; } catch(e){}
+    this.myCrc = crc;
+    this.readyMe = true; clearInterval(this.pct); npWaitSet('me', '✅ Tu juego: listo (100%)');
+    this.send({t:'ready', crc});
+    if (on.role === 'h' && this.readyRemote) this.hostSync('inicio');
+  },
+  // ---- arranque / resincronización ----
+  async hostSync(why){
+    if (this.syncing) return; this.syncing = true;
+    try {
+      await waitEmu();
+      setTag('Sala ' + on.code + ' · sincronizando…');
+      emuPause(true); await sleep(80);
+      const st = EJS_emulator.gameManager.getState();
+      let out = st, z = 0;
+      try { if (window.CompressionStream) { out = await gz(st); z = 1; } } catch(e){ out = st; z = 0; }
+      const rtt = this.rtt || 60;
+      const D = Math.max(2, Math.min(6, Math.ceil((rtt / 2) / 16.7) + 2));    // retraso según la conexión (2 en la misma red)
+      const sid = (this.syncId || 0) + 1;
+      this.send({t:'sh', size:out.length, z, D, why, sid});
+      for (let i = 0; i < out.length; i += 16000) {
+        while (this.dc.bufferedAmount > 1 << 20) await sleep(10);
+        this.dc.send(out.slice(i, i + 16000));
+        if (i % 480000 === 0) npWaitSet('rv', '🔄 Enviando la partida al rival: ' + Math.floor(i * 100 / out.length) + '%');
+      }
+      this.pendingState = st; this.pendingD = D; this.pendingSid = sid;   // se carga cuando el invitado confirme
+      setTag('Sala ' + on.code + ' · esperando que tu rival cargue la partida…');
+      clearTimeout(this.wd);
+      this.wd = setTimeout(() => {                                        // si en 25 s no confirma, se reintenta
+        if (!this.pendingState) return;
+        this.pendingState = null; this.syncing = false; emuPause(false);
+        toast('El rival no confirmó la sincronización: reintentando…', 3000);
+        this.hostSync('reintento');
+      }, 25000);
+    } catch(e){ console.warn('sync', e); this.syncing = false; emuPause(false); npFail('anfitrión: ' + (e && e.message || e)); }
+  },
+  async loadAndStart(st, D, sid){
+    emuPause(true);
+    EJS_emulator.gameManager.loadState(st);
+    await sleep(120);
+    this.D = D; this.base = EJS_emulator.gameManager.getFrameNum(); this.n = 0;
+    this.syncId = sid; this.local = {}; this.applied = [0, 0]; this.lastHash = {};
+    this.remote = (this.early && this.early[sid]) || {}; this.early = {};   // botones del rival que llegaron antes de terminar de cargar
+    for (let f = 1; f <= D; f++) { this.local[f] = 0; this.remote[f] = 0; }   // los primeros D cuadros sin botones
+    releaseAll();
+    $('npWait').classList.remove('on');
+    this.on = true; this.syncing = false; this.waitSince = 0; this.syncCount = (this.syncCount || 0) + 1;
+    vsTag();
+    emuPause(false);
+    if (NP.vsync !== undefined) setVsync(NP.vsync);
+  },
+  msg(data){
+    if (data instanceof ArrayBuffer) {                                  // pedazo de la foto de la partida
+      if (!this.rx) return;
+      this.rx.buf.set(new Uint8Array(data), this.rx.got); this.rx.got += data.byteLength;
+      setTag('Sala ' + on.code + ' · sincronizando ' + Math.floor(this.rx.got * 100 / this.rx.size) + '%');
+      npWaitSet('rv', '🔄 Recibiendo la partida: ' + Math.floor(this.rx.got * 100 / this.rx.size) + '%');
+      if (this.rx.got >= this.rx.size) {
+        const rx = this.rx; this.rx = null;
+        (async () => {
+          setTag('Sala ' + on.code + ' · esperando que arranque tu juego…');
+          await waitEmu();
+          try { const st = rx.z ? await gz(rx.buf, true) : rx.buf; await this.loadAndStart(st, rx.D, rx.sid); this.send({t:'ok'}); }
+          catch(e){ npFail('invitado: ' + (e && e.message || e)); this.send({t:'fail', why:String(e && e.message || e)}); }
+        })();
+      }
+      return;
+    }
+    let m; try { m = JSON.parse(data); } catch(e){ return; }
+    if (m.t === 'i') {
+      if (m.s === this.syncId && this.on) { for (const [f, b] of m.v) { this.remote[f] = b; if (b) lastGuestIn = Date.now(); } this.tick(); }
+      else if (m.s > (this.syncId || 0)) {                               // de una sincronización que aquí aún no terminó de cargar
+        this.early = this.early || {}; const e = this.early[m.s] || (this.early[m.s] = {});
+        for (const [f, b] of m.v) e[f] = b;
+      }
+    }
+    else if (m.t === 'ping') this.send({t:'pong'});
+    else if (m.t === 'pct') { if (!this.readyRemote) npWaitSet('rv', '⏳ Rival: cargando ' + m.p + '%'); }
+    else if (m.t === 'ready') {
+      this.readyRemote = true; npWaitSet('rv', '✅ Rival: listo (100%)');
+      if (m.crc && this.myCrc && m.crc !== this.myCrc) toast('⚠️ Tu rival tiene otra versión del juego: puede desincronizarse. Usen el mismo archivo (USA).', 8000);
+      if (on.role === 'h' && this.readyMe) this.hostSync('inicio');
+    }
+    else if (m.t === 'pong') {
+      // se guarda la MEJOR medición reciente: mientras el juego carga la PC está ocupada y la medición sale inflada
+      const r = performance.now() - this.pingT; this.rtts = (this.rtts || []).concat(r).slice(-8);
+      this.rtt = Math.min.apply(null, this.rtts); setTimeout(() => this.ping(), 1000);
+    }
+    else if (m.t === 'sh') {                                             // el anfitrión empieza a mandar la foto
+      this.on = false;                                                   // (no se pausa aquí: el juego del invitado puede estar arrancando)
+      setTag('Sala ' + on.code + ' · sincronizando 0%');
+      this.rx = {size:m.size, z:m.z, got:0, buf:new Uint8Array(m.size), D:m.D, sid:m.sid};
+      if (m.why === 'desync') toast('Se desincronizó: re-sincronizando…', 2500);
+    }
+    else if (m.t === 'fail') npFail('rival: ' + m.why);
+    else if (m.t === 'ok' && on.role === 'h' && this.pendingState) {     // el invitado ya cargó: el anfitrión carga la misma
+      clearTimeout(this.wd);
+      const st = this.pendingState; this.pendingState = null;
+      this.loadAndStart(st, this.pendingD, this.pendingSid).catch(e => npFail('anfitrión al cargar: ' + (e && e.message || e)));
+    }
+    else if (m.t === 'hash') {
+      const mine = this.lastHash[m.f];
+      if (mine !== undefined && mine !== m.h && on.role === 'h') { this.on = false; this.hostSync('desync'); }
+      this.lastHash[m.f + '_r'] = m.h;
+    }
+  },
+  stop(){ this.on = false; emuPause(false); },
+  // ---- enganche exacto: el emulador pregunta "¿corro el siguiente cuadro?" justo antes de cada uno ----
+  pre(){
+    this.hookAt = performance.now();
+    if (!this.on) return true;
+    return this.step();
+  },
+  // ---- respaldo por si el enganche no funciona ----
+  tick(){
+    if (!this.on || !window.EJS_emulator) return;
+    if (performance.now() - (this.hookAt || 0) < 300) return;          // el enganche exacto está funcionando: él se encarga
+    if (this.step()) emuPause(false); else emuPause(true);
+  },
+  step(){
+    const gm = EJS_emulator.gameManager;
+    const done = gm.getFrameNum() - this.base;                          // cuadros ya corridos desde el arranque
+    if (done > this.n) {
+      this.stats.frames += done - this.n;
+      this.n = done;
+      // control de sincronía cada 10 s: huella de la memoria del juego en el mismo cuadro
+      if (this.n % 600 === 0 && this.n > 0) {
+        try { const h = quickHash(); this.lastHash[this.n] = h; this.send({t:'hash', f:this.n, h});
+          const r = this.lastHash[this.n + '_r']; if (r !== undefined && r !== h && on.role === 'h') { this.on = false; this.hostSync('desync'); return false; } } catch(e){}
+      }
+    }
+    const next = this.n + 1;
+    const mine = next + this.D - 1;                                     // mis botones para el cuadro next + D - 1
+    if (this.local[mine] === undefined) {
+      this.local[mine] = this.myBits;
+      const out = []; for (let f = mine - 4; f <= mine; f++) if (this.local[f] !== undefined) out.push([f, this.local[f]]);
+      this.send({t:'i', s:this.syncId, v:out});                          // se reenvían los últimos por si acaso
+    }
+    const L = this.local[next], R = this.remote[next];
+    if (L === undefined || R === undefined) {                          // falta el del rival: se espera
+      if (!this.waitSince) { this.waitSince = performance.now(); this.stats.wait++; this.resendAt = 0; }
+      if (performance.now() - (this.resendAt || 0) > 250) {
+        this.resendAt = performance.now();
+        const out = []; for (let f = next; f <= next + this.D + 2; f++) if (this.local[f] !== undefined) out.push([f, this.local[f]]);
+        if (out.length) this.send({t:'i', s:this.syncId, v:out});
+      }
+      else if (performance.now() - this.waitSince > 1500) setTag('Sala ' + on.code + ' · esperando a tu rival…');
+      return false;
+    }
+    if (this.waitSince) this.waitSince = 0;
+    const p0 = this.me() === 0 ? L : R, p1 = this.me() === 0 ? R : L;
+    applyBits(0, p0); applyBits(1, p1);
+    delete this.local[next - 30]; delete this.remote[next - 30];
+    return true;
+  }
+};
+// El enganche "antes de cada cuadro" (preMainLoop) el emulador lo lee UNA sola vez, al crearse.
+// Por eso se mete en las opciones con las que EmulatorJS crea el núcleo (EJS_Runtime), antes de que exista.
+(function hookRuntime(){
+  let real;
+  try {
+    Object.defineProperty(window, 'EJS_Runtime', {configurable:true, get(){ return real; }, set(fn){
+      real = typeof fn !== 'function' ? fn : function(opts){
+        opts = opts || {}; opts.__np = true;
+        const prev = opts.preMainLoop;
+        opts.preMainLoop = function(){
+          if (prev && prev.apply(this, arguments) === false) return false;
+          try { return NP.pre() !== false; } catch(e){ console.warn(e); return true; }
+        };
+        return fn.apply(this, [opts].concat([].slice.call(arguments, 1)));
+      };
+    }});
+  } catch(e){ console.warn('hookRuntime', e); }
+})();
+function npFail(why){
+  setTag('Sala ' + (on && on.code) + ' · error de sincronización');
+  alert('No se pudo sincronizar el netplay.\n\nDetalle (pásamelo en el chat): ' + why);
+}
+function npWaitShow(){ $('npWait').classList.add('on'); }
+function npWaitSet(who, txt){ const el = $(who === 'me' ? 'npwMe' : 'npwRv'); if (el) el.textContent = txt; }
+function setVsync(v){
+  NP.vsync = v;
+  const val = v ? 'enabled' : 'disabled', em = window.EJS_emulator;
+  try {
+    if (em && typeof em.changeSettingOption === 'function') em.changeSettingOption('vsync', val);
+    else if (em && typeof em.menuOptionChanged === 'function') em.menuOptionChanged('vsync', val);
+    else em.gameManager.setVSync(v);
+  } catch(e){ try { em.gameManager.setVSync(v); } catch(_){} }
+}
+(function vsyncDefault(){   // sin VSync va más fluido (lo probamos con Bloody Roar 2)
+  const t = setInterval(() => { if (emuReady()) { clearInterval(t); setTimeout(() => setVsync(false), 1500); } }, 500);
+})();
+// ---- botones: [16 botones] + 65536 × [8 ejes de 4 bits: stick →, ←, ↓, ↑ y C →, ←, ↓, ↑] ----
+const AX = 32767;
+const myIn = {d:0, a:[0, 0, 0, 0, 0, 0, 0, 0]};
+function packIn(){ let a = 0; for (let k = 7; k >= 0; k--) a = a * 16 + myIn.a[k]; return myIn.d + 65536 * a; }
+function unpackIn(v){ const out = {d:v % 65536, a:[]}; let a = Math.floor(v / 65536); for (let k = 0; k < 8; k++) { out.a.push(a % 16); a = Math.floor(a / 16); } return out; }
+function applyBits(player, v){
+  const prev = NP.applied[player]; if (prev === v) return;
+  const f = EJS_emulator.gameManager.functions, A = unpackIn(prev), B = unpackIn(v);
+  for (let i = 0; i < 16; i++) { const x = (A.d >> i) & 1, y = (B.d >> i) & 1; if (x !== y) f.simulateInput(player, i, y); }
+  for (let k = 0; k < 8; k++) if (A.a[k] !== B.a[k]) f.simulateInput(player, 16 + k, Math.round(B.a[k] * AX / 15));
+  NP.applied[player] = v;
+}
+function releaseAll(){ try { const f = EJS_emulator.gameManager.functions; for (const p of [0, 1]) for (let i = 0; i < 24; i++) f.simulateInput(p, i, 0); } catch(e){} }
+let npPaused = false;
+function emuPause(v){ if (npPaused === v) return; npPaused = v; try { EJS_emulator.gameManager.functions.toggleMainLoop(v ? 0 : 1); } catch(e){} }
+// huella de la memoria del juego (los 4 MB de RAM de la N64) leyéndola directo: no se nota en el juego
+function quickHash(){
+  const gm = EJS_emulator.gameManager;
+  let h = 2166136261;
+  if (RD.base >= 0) { const W = new Int32Array(gm.Module.HEAPU8.buffer, RD.base, 0x100000); for (let i = 0; i < W.length; i++) h = Math.imul(h ^ W[i], 16777619); }
+  else { const st = gm.getState(); for (let i = 0; i < st.length; i += 61) h = Math.imul(h ^ st[i], 16777619); }
+  return h >>> 0;
+}
+// los botones de ESTE jugador (teclado, mando o táctil) se interceptan: no van directo al juego
+(function hookInputs(){
+  const t = setInterval(() => {
+    const gm = window.EJS_emulator && EJS_emulator.gameManager; if (!gm || gm.__np) return;
+    gm.__np = true; clearInterval(t);
+    const orig = gm.simulateInput.bind(gm);
+    gm.simulateInput = (player, index, value) => {
+      if (!on || !on.dc) return orig(player, index, value);           // sin netplay: normal
+      if (player !== 0 || index >= 24) return;                          // solo "mi" mando; atajos (guardar, etc.) apagados
+      if (index < 16) { const bit = 1 << index; myIn.d = value ? (myIn.d | bit) : (myIn.d & ~bit); }
+      else myIn.a[index - 16] = Math.min(15, Math.round(Math.abs(+value || 0) / AX * 15));
+      NP.myBits = packIn();
+    };
+  }, 300);
+})();
+// cada segundo: el cartelito de arriba (sin datos técnicos)
+setInterval(() => { if (NP.on && on && !NP.waitSince) vsTag(); }, 1000);
+// el reloj del netplay: revisa muchas veces por cuadro (solo hace algo si el enganche exacto no funciona)
+(function npLoop(){ try { NP.tick(); } catch(e){ console.warn(e); } requestAnimationFrame(npLoop); })();
+setInterval(() => { try { NP.tick(); } catch(e){} }, 4);
+
+// ============ CONTROLES (teclado en PC) ============
+// Nombres de tecla que entiende el emulador (EmulatorJS) según keyCode.
+const KEYNAME = {8:'backspace',9:'tab',13:'enter',16:'shift',17:'ctrl',18:'alt',20:'caps lock',32:'space',33:'page up',34:'page down',
+  35:'end',36:'home',37:'left arrow',38:'up arrow',39:'right arrow',40:'down arrow',45:'insert',46:'delete',
+  96:'numpad 0',97:'numpad 1',98:'numpad 2',99:'numpad 3',100:'numpad 4',101:'numpad 5',102:'numpad 6',103:'numpad 7',104:'numpad 8',105:'numpad 9',
+  106:'multiply',107:'add',109:'subtract',110:'decimal point',111:'divide',186:'semi-colon',187:'equal sign',188:'comma',189:'dash',
+  190:'period',191:'forward slash',192:'grave accent',219:'open bracket',220:'back slash',221:'close braket',222:'single quote'};
+for (let c = 48; c <= 57; c++) KEYNAME[c] = String.fromCharCode(c);
+for (let c = 65; c <= 90; c++) KEYNAME[c] = String.fromCharCode(c).toLowerCase();
+// números de botón de la N64 en el emulador
+const ACTIONS = [[19,'Stick ↑'],[18,'Stick ↓'],[17,'Stick ←'],[16,'Stick →'],[0,'A · acelerar'],[1,'B · frenar'],[12,'Z · usar objeto'],
+  [11,'R · saltar / derrapar'],[10,'L'],[3,'Start'],[23,'C ↑'],[22,'C ↓'],[21,'C ←'],[20,'C →']];
+const CTL_DEF = {
+  0:{19:'w',18:'s',17:'a',16:'d',0:'l',1:'k',12:'j',11:'i',10:'u',3:'enter',23:'t',22:'g',21:'f',20:'h'},
+  1:{19:'up arrow',18:'down arrow',17:'left arrow',16:'right arrow',0:'numpad 6',1:'numpad 5',12:'numpad 4',11:'numpad 8',10:'numpad 7',3:'numpad 0',
+     23:'divide',22:'numpad 2',21:'numpad 1',20:'numpad 3'}
+};
+const PADNAME = {0:'BUTTON_1',1:'BUTTON_3',3:'START',4:'DPAD_UP',5:'DPAD_DOWN',6:'DPAD_LEFT',7:'DPAD_RIGHT',10:'LEFT_TOP_SHOULDER',
+  11:'RIGHT_TOP_SHOULDER',12:'LEFT_BOTTOM_SHOULDER',16:'LEFT_STICK_X:+1',17:'LEFT_STICK_X:-1',18:'LEFT_STICK_Y:+1',19:'LEFT_STICK_Y:-1',
+  20:'RIGHT_STICK_X:+1',21:'RIGHT_STICK_X:-1',22:'RIGHT_STICK_Y:+1',23:'RIGHT_STICK_Y:-1'};
+let ctl = (() => { try { const v = JSON.parse(localStorage.getItem('mk64_ctl') || 'null'); if (v && v[0] && v[1]) return v; } catch(e){} return JSON.parse(JSON.stringify(CTL_DEF)); })();
+const saveCtl = () => { try { localStorage.setItem('mk64_ctl', JSON.stringify(ctl)); } catch(e){} };
+const NAME2CODE = {}; for (const c in KEYNAME) NAME2CODE[KEYNAME[c]] = +c;
+function ejsControls(){
+  // el emulador compara con keyCode numérico (los controles guardados no se vuelven a convertir)
+  const out = {0:{}, 1:{}, 2:{}, 3:{}};
+  for (const p of [0, 1]) for (let i = 0; i < 24; i++) {
+    const n = ctl[p][i], o = {value: n && NAME2CODE[n] != null ? NAME2CODE[n] : -1};
+    if (PADNAME[i]) o.value2 = PADNAME[i];
+    out[p][i] = o;
+  }
+  return out;
+}
+function keyLabel(n){
+  if (!n) return '— sin tecla —';
+  const sp = {'up arrow':'↑','down arrow':'↓','left arrow':'←','right arrow':'→','space':'Espacio','enter':'Enter','shift':'Shift','ctrl':'Ctrl',
+    'alt':'Alt','tab':'Tab','backspace':'Borrar','semi-colon':'Ñ / ;','comma':',','period':'.','dash':'-','decimal point':'Num .','divide':'Num /','multiply':'Num *'};
+  if (sp[n]) return sp[n];
+  if (n.startsWith('numpad ')) return 'Num ' + n.slice(7);
+  return n.length === 1 ? n.toUpperCase() : n;
+}
+let ctlP = 0, waiting = null;
+function renderCtl(){
+  $('ctlList').innerHTML = ACTIONS.map(([i, lab]) => {
+    const n = ctl[ctlP][i], w = waiting && waiting.i === i;
+    return '<div class="li"><div class="nm">' + lab + '</div><button class="ck' + (w ? ' wait' : n ? '' : ' none') + '" data-ck="' + i + '">' +
+      (w ? 'Presiona…' : esc(keyLabel(n))) + '</button></div>';
+  }).join('');
+}
+$('ctlList').addEventListener('click', e => {
+  const b = e.target.closest('[data-ck]'); if (!b) return;
+  waiting = {p:ctlP, i:+b.dataset.ck}; renderCtl();
+});
+addEventListener('keydown', e => {
+  if (!waiting) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.keyCode === 27) { waiting = null; renderCtl(); return; }
+  const name = KEYNAME[e.keyCode];
+  if (!name) { toast('Esa tecla no se puede usar'); return; }
+  for (const p of [0, 1]) for (const k in ctl[p]) if (ctl[p][k] === name) ctl[p][k] = '';   // si ya estaba en otro botón, se le quita
+  ctl[waiting.p][waiting.i] = name; waiting = null; saveCtl(); renderCtl();
+}, true);
+segInit('ctlP', v => { ctlP = +v; waiting = null; renderCtl(); });
+$('ctlReset').onclick = () => { ctl = JSON.parse(JSON.stringify(CTL_DEF)); saveCtl(); waiting = null; renderCtl(); toast('Teclas restauradas'); };
+if (!matchMedia('(pointer:coarse)').matches) renderCtl(); else $('tabCtl').style.display = 'none';   // en el celular no hace falta
+
+$('appV').textContent = APP_V; $('hudVer').textContent = APP_V;
+document.title = GAME + ' ' + APP_V + ' · Club Campestre';
+
+// ============ ARRANQUE ============
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(t.dataset.s));
+$('bLogin').onclick = doLogin;
+$('lgPass').onkeydown = e => { if (e.key === 'Enter') doLogin(); };
+setInterval(() => { if (me) renderHist(); }, 60000);   // refresca los "hace X min"
+(async () => {
+  refreshRom();
+  if (!await loadFirebase()) { show('sLogin'); $('lgErr').textContent = 'No se pudo conectar con Firebase. Revisa tu internet.'; return; }
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database(); fauth = firebase.auth();
+  fauth.onAuthStateChanged(onUser);
+})();
+</script>
+</body>
+</html>
