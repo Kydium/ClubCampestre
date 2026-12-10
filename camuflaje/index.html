@@ -248,6 +248,7 @@ body.rot .cpbox{max-height:calc(var(--vw) - 120px)}
     <div class="row"><button class="btn b-sec" onclick="share()">Compartir</button><button class="btn b-sec" onclick="leave()">Salir</button></div>
   </div>
   <div class="box"><h3>Sospechosos <span id="lCount"></span></h3><div id="lPlayers"></div>
+    <div style="height:10px"></div><button class="btn b-sec" id="btnBot" onclick="addBot()">+ Agregar bot</button>
 </div>
   <div class="box" id="lCfg"><h3>Reglas</h3>
     <span class="cfgl">Tiempo para esconderse</span><div class="opts" id="cfgHide"></div>
@@ -941,7 +942,7 @@ function hslHex(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12,
 const PC = id => { const g = R && R.g, ord = (g && g.order) || seatOrder(), i = Math.max(0, ord.indexOf(id)); return i < PCOLS.length ? PCOLS[i] : hslHex((i * 137.5) % 360, 95, 58) };   // del 9.º en adelante, colores generados
 const isBot = id => !!(P(id) && P(id).bot);
 const isAuto = id => { const x = P(id); return !x || x.bot || x.online === false };
-function hunterGone(id) {   // sin bots: nadie dispara por un asesino humano, aunque se desconecte
+function hunterGone(id) {   // solo un bot asesino dispara solo; un asesino humano NUNCA es reemplazado (aunque se le corte la conexión)
   return !!(P(id) && P(id).bot);
 }
 const DEFCFG = { hide: 90, hunt: 75, maps: ['grande'], laps: 1 };
@@ -1069,7 +1070,8 @@ function renderLobby() {
   $('lCfgView').classList.toggle('hide', host);
   $('btnStart').classList.toggle('hide', !host);
   $('btnStart').disabled = ids.length < 2;
-  $('lWait').textContent = host ? (ids.length < 2 ? 'Necesitas al menos 2 jugadores. Comparte el código de la sala.' : '') : `Esperando a que ${N(R.host)} empiece…`;
+  $('btnBot').classList.toggle('hide', !host);
+  $('lWait').textContent = host ? (ids.length < 2 ? 'Necesitas al menos 2 jugadores: comparte el código o agrega un bot.' : '') : `Esperando a que ${N(R.host)} empiece…`;
   const opt = (el, k, list) => { $(el).innerHTML = list.map(([v, t, s]) => `<button class="${c[k] === v ? 'on' : ''}" onclick='setCfg("${k}",${JSON.stringify(v)})'>${t}${s ? `<small>${s}</small>` : ''}</button>`).join('') };
   opt('cfgHide', 'hide', [[60, '60 s'], [90, '90 s'], [120, '2 min'], [180, '3 min']]);
   opt('cfgHunt', 'hunt', [[45, '45 s'], [75, '75 s'], [100, '100 s']]);
