@@ -237,6 +237,8 @@ body.rot .cpbox{max-height:calc(var(--vw) - 120px)}
       <li><b>Puntos:</b> asesino +100 por cada uno que elimina (+50 si caza a todos). Si sobrevives +150. Si te eliminan, ganas hasta 60 según cuánto aguantaste.</li>
     </ol>
   </div>
+
+  <div class="note ver"></div>
 </div></div>
 
 <!-- ======================= SALA ======================= -->
@@ -347,6 +349,7 @@ body.rot .cpbox{max-height:calc(var(--vw) - 120px)}
     <button class="btn b-sec" onclick="closeMenu();leave()">Salir de la sala</button>
     <button class="btn b-sec" onclick="location.href='../'">Volver al Club</button>
     <button class="btn b-pri" onclick="closeMenu()">Seguir jugando</button>
+    <div class="note ver" style="margin-top:12px"></div>
   </div>
 </div>
 <div id="toast" class="toast"></div>
@@ -379,6 +382,8 @@ try {
 
 let OFF = 0; db.ref('.info/serverTimeOffset').on('value', s => OFF = s.val() || 0);
 const now = () => Date.now() + OFF;
+const GAME_VER = '1.13 · 10/12/2026';   // súbela en cada cambio
+document.querySelectorAll('.ver').forEach(e => e.textContent = 'Camuflaje · versión ' + GAME_VER);
 const ROOT = 'camuflaje', MOVROOT = 'camuflaje_mov', IMGROOT = 'camuflaje_img';   // posiciones en vivo aparte, para no reenviar la sala entera a cada paso
 
 /* ======================= UTILIDADES ======================= */
