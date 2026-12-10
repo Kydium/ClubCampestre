@@ -89,6 +89,11 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.04em}
 .opts button.on{border-color:var(--tape);color:#111;background:var(--tape)}
 .opts button.on small{color:#3b2f06}
 .cfgl{display:block;font-family:var(--type);font-size:13px;color:var(--tape);margin:12px 0 6px}
+.imgprev{aspect-ratio:16/10;background:#0c0c0e center/contain no-repeat;border:1px solid var(--line);border-radius:3px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:var(--type);font-size:13px;text-align:center;padding:10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.gal button{aspect-ratio:4/3;background:#111 center/cover no-repeat;border:2px solid var(--line);border-radius:3px;position:relative;overflow:hidden}
+.gal button.on{border-color:var(--tape)}
+.gal button small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);font-size:10px;padding:3px 2px;line-height:1.15;color:#fff}
 .note{font-family:var(--type);font-size:13px;color:var(--muted);text-align:center}
 
 /* juego */
@@ -222,8 +227,18 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.04em}
   <div class="box" id="lCfg"><h3>Reglas</h3>
     <span class="cfgl">Tiempo para esconderse</span><div class="opts" id="cfgHide"></div>
     <span class="cfgl">Tiempo de caza</span><div class="opts" id="cfgHunt"></div>
-    <span class="cfgl">Tamaño del mundo</span><div class="opts" id="cfgMap"></div>
+    <span class="cfgl">Mapa</span><div class="opts" id="cfgMap"></div>
     <span class="cfgl">Vueltas (cada vuelta, todos son asesinos una vez)</span><div class="opts" id="cfgLaps"></div>
+  </div>
+  <div class="box hide" id="lImg"><h3>Imagen del mapa</h3>
+    <div id="imgPrev" class="imgprev"><span>Todavía no hay imagen</span></div>
+    <div id="imgCtl">
+      <div style="height:10px"></div>
+      <button class="btn b-sec" onclick="$('imgFile').click()">📷 Subir foto del celular</button>
+      <input type="file" id="imgFile" accept="image/*" class="hide" onchange="useFile(this)">
+      <div class="row" style="margin-top:10px"><input id="imgUrl" class="inp" placeholder="o pega el link de una imagen" autocomplete="off"><button class="btn b-sec" style="flex:0 0 auto;width:auto" onclick="useUrl()">Usar</button></div>
+      <span class="cfgl">Galería: pinturas llenas de gente</span><div class="gal" id="gal"></div>
+    </div>
   </div>
   <div class="box hide" id="lCfgView"><h3>Reglas</h3><div class="note" id="lCfgTxt" style="text-align:left"></div></div>
   <button class="btn b-pri" id="btnStart" onclick="startGame()">Empezar</button>
@@ -323,7 +338,7 @@ try {
 
 let OFF = 0; db.ref('.info/serverTimeOffset').on('value', s => OFF = s.val() || 0);
 const now = () => Date.now() + OFF;
-const ROOT = 'camuflaje', MOVROOT = 'camuflaje_mov';   // posiciones en vivo aparte, para no reenviar la sala entera a cada paso
+const ROOT = 'camuflaje', MOVROOT = 'camuflaje_mov', IMGROOT = 'camuflaje_img';   // posiciones en vivo aparte, para no reenviar la sala entera a cada paso
 
 /* ======================= UTILIDADES ======================= */
 const $ = id => document.getElementById(id);
@@ -392,6 +407,47 @@ function curvePts(R, y0, amp, w = ZW) { const pts = [[-60, y0]]; for (let x = 12
 function strokeCurve(c, pts) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) { const [px, py] = pts[i - 1], [x, y] = pts[i]; c.quadraticCurveTo(px, py, (px + x) / 2, (py + y) / 2) } c.stroke() }
 function alongCurve(R, pts) { const i = R.i(1, pts.length - 1), t = R.r(), [ax, ay] = pts[i - 1], [bx, by] = pts[i]; return [ax + (bx - ax) * t, ay + (by - ay) * t, Math.atan2(by - ay, bx - ax)] }
 
+// Cuadros: pinturas generadas (paisaje, abstracto, geométrico, marina, flores) con marco, para esconderse encima
+function painting(c, R, x, y, w, h) {
+  c.save();
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x + 8, y + 10, w, h);
+  const fr = R.p([['#d9a84a', '#8a5e1c'], ['#7a4a26', '#3a2010'], ['#e8e0d0', '#9a9488'], ['#2a2a2a', '#000']]);
+  const fg = c.createLinearGradient(x, y, x + w, y + h); fg.addColorStop(0, fr[0]); fg.addColorStop(1, fr[1]); c.fillStyle = fg; c.fillRect(x, y, w, h);
+  const b = Math.max(9, w * .07), ix = x + b, iy = y + b, iw = w - b * 2, ih = h - b * 2;
+  c.beginPath(); c.rect(ix, iy, iw, ih); c.clip();
+  const kind = R.p(['paisaje', 'abstracto', 'geometrico', 'marina', 'flores']), pal = [];
+  const fillG = (y0, y1, a, bb) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, bb); c.fillStyle = g; c.fillRect(ix, y0, iw, y1 - y0) };
+  if (kind === 'paisaje') {
+    const sky = R.p([['#ffb36b', '#ffe6b0'], ['#5aa0e0', '#cfe8ff'], ['#7a4a9a', '#ff9a6a']]); fillG(iy, iy + ih * .6, sky[0], sky[1]);
+    blob(c, ix + iw * R.f(.2, .8), iy + ih * R.f(.15, .35), iw * .09, '#fff6c0', '#ffb030');
+    const hills = R.p([['#2e6a3a', '#4a8a44', '#7aaa52'], ['#5a4a7a', '#7a6a9a', '#a08aba'], ['#6a5a2e', '#8a7a3a', '#b0a050']]);
+    hills.forEach((col, i) => { c.fillStyle = col; c.beginPath(); c.moveTo(ix, iy + ih); let yy = iy + ih * (.45 + i * .15); c.lineTo(ix, yy); for (let k = 0; k <= 6; k++) c.quadraticCurveTo(ix + iw * (k + .5) / 6, yy + R.f(-ih * .12, ih * .08), ix + iw * (k + 1) / 6, yy + R.f(-ih * .05, ih * .05)); c.lineTo(ix + iw, iy + ih); c.fill(); pal.push(col) });
+    pal.push(sky[0], sky[1]);
+  } else if (kind === 'abstracto') {
+    const bg = R.p(['#f2e6c8', '#1e2440', '#e8d0b0']); c.fillStyle = bg; c.fillRect(ix, iy, iw, ih); pal.push(bg);
+    for (let i = 0; i < 14; i++) { const col = R.p(['#d0283a', '#2a5aa8', '#f2c230', '#2e8a5a', '#111', '#ff7a2a', '#8a3aa0']); pal.push(col); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = R.f(2, 6);
+      if (R.r() < .5) { c.globalAlpha = R.f(.5, 1); c.beginPath(); c.arc(ix + R.f(0, iw), iy + R.f(0, ih), R.f(6, iw * .22), 0, 6.28); R.r() < .5 ? c.fill() : c.stroke(); c.globalAlpha = 1 }
+      else { c.beginPath(); c.moveTo(ix + R.f(0, iw), iy + R.f(0, ih)); c.lineTo(ix + R.f(0, iw), iy + R.f(0, ih)); c.stroke() } }
+  } else if (kind === 'geometrico') {
+    c.fillStyle = '#f4f0e6'; c.fillRect(ix, iy, iw, ih);
+    const xs = [ix, ix + iw * R.f(.2, .4), ix + iw * R.f(.55, .8), ix + iw], ys = [iy, iy + ih * R.f(.2, .4), iy + ih * R.f(.55, .8), iy + ih];
+    for (let a = 0; a < 3; a++) for (let bb = 0; bb < 3; bb++) if (R.r() < .45) { const col = R.p(['#d0283a', '#2a4aa8', '#f2c230', '#111']); pal.push(col); c.fillStyle = col; c.fillRect(xs[a], ys[bb], xs[a + 1] - xs[a], ys[bb + 1] - ys[bb]) }
+    c.fillStyle = '#111'; xs.forEach(v => c.fillRect(v - 3, iy, 6, ih)); ys.forEach(v => c.fillRect(ix, v - 3, iw, 6)); pal.push('#f4f0e6', '#111');
+  } else if (kind === 'marina') {
+    fillG(iy, iy + ih * .45, '#9ac8ec', '#e8f4ff'); fillG(iy + ih * .45, iy + ih, '#2a6a9a', '#0e3a5a');
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2; for (let i = 0; i < 26; i++) { const yy = iy + ih * R.f(.48, .98), xx = ix + R.f(0, iw); c.beginPath(); c.arc(xx, yy, R.f(5, 12), 3.4, 6) ; c.stroke() }
+    const bx = ix + iw * R.f(.3, .7), by = iy + ih * .45; c.fillStyle = '#5a3a1a'; c.beginPath(); c.moveTo(bx - 22, by); c.lineTo(bx + 22, by); c.lineTo(bx + 14, by + 9); c.lineTo(bx - 14, by + 9); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.moveTo(bx, by - 34); c.lineTo(bx, by - 2); c.lineTo(bx + 20, by - 4); c.fill(); pal.push('#2a6a9a', '#9ac8ec', '#0e3a5a', '#fff');
+  } else {
+    c.fillStyle = R.p(['#1a1a24', '#2a3a2a', '#3a2418']); c.fillRect(ix, iy, iw, ih);
+    for (let i = 0; i < iw * ih / 260; i++) { const x0 = ix + R.f(0, iw), y0 = iy + R.f(0, ih), col = R.p(['#e23c48', '#f2c83c', '#f08cb6', '#ffffff', '#9a5ccc', '#ff8a2a']); pal.push(col); ell(c, x0 + 4, y0 + 6, 6, 2.5, R.f(0, 3), '#3e8a3c'); for (let p = 0; p < 5; p++) { const a = p * 1.2566; blob(c, x0 + Math.cos(a) * 4, y0 + Math.sin(a) * 4, 3.4, col, css(sh(parseInt(col.slice(1), 16), -2))) } blob(c, x0, y0, 2, '#ffe26a', '#c99a10') }
+  }
+  // pinceladas: textura de óleo
+  for (let i = 0; i < iw * ih / 30; i++) { c.strokeStyle = R.p(pal); c.globalAlpha = .18; c.lineWidth = R.f(1, 3); const xx = ix + R.f(0, iw), yy = iy + R.f(0, ih), a = R.f(0, 3.14), l = R.f(3, 9); c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + Math.cos(a) * l, yy + Math.sin(a) * l); c.stroke() }
+  c.restore();
+  c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 2; c.strokeRect(ix, iy, iw, ih);
+}
+
 const ZONES = {
   jardin(c, R) {
     c.fillStyle = '#5c9443'; c.fillRect(0, 0, ZW, ZH);
@@ -430,6 +486,8 @@ const ZONES = {
     const bx = R.f(ZW * .3, ZW * .6), by = R.f(30, 90);
     c.fillStyle = 'rgba(0,0,0,.25)'; rrect(c, bx + 6, by + 8, 130, 40, 6); c.fill();
     for (let k = 0; k < 4; k++) { const g = c.createLinearGradient(0, by + k * 10, 0, by + k * 10 + 8); g.addColorStop(0, '#c08a52'); g.addColorStop(1, '#7c5330'); c.fillStyle = g; rrect(c, bx, by + k * 10, 130, 8, 3); c.fill() }
+    // exposición de cuadros al aire libre
+    for (let k = R.i(1, 2); k > 0; k--) { const w = R.f(140, 200), h = R.f(170, 230); painting(c, R, R.f(30, ZW - w - 30), R.f(ZH * .3, ZH - h - 30), w, h) }
   },
   biblio(c, R) {
     const WALL = 150;
@@ -516,6 +574,8 @@ const ZONES = {
     // lámpara
     const lx = R.f(60, ZW - 60), ly = R.f(WALL + 30, ZH - 60), lg = c.createRadialGradient(lx, ly, 0, lx, ly, 160); lg.addColorStop(0, 'rgba(255,214,140,.35)'); lg.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = lg; c.fillRect(lx - 160, ly - 160, 320, 320);
     blob(c, lx, ly, 18, '#fff4cc', '#e0a640');
+    // galería: cuadros apoyados en el piso
+    for (let k = R.i(2, 3); k > 0; k--) { const w = R.f(130, 190), h = R.f(160, 220); painting(c, R, R.f(20, ZW - w - 20), R.f(WALL + 30, ZH - h - 20), w, h) }
     for (let i = R.i(4, 8); i > 0; i--) { c.save(); c.translate(R.f(20, ZW - 20), R.f(WALL + 20, ZH - 20)); c.rotate(R.f(0, 3)); c.fillStyle = '#f2ecdc'; c.fillRect(-9, -12, 18, 24); c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = .8; for (let l = -7; l < 10; l += 4) { c.beginPath(); c.moveTo(-6, l); c.lineTo(6, l); c.stroke() } c.restore() }
   },
   mercado(c, R) {
@@ -566,6 +626,8 @@ const ZONES = {
       ell(c, x, y - 14, 25, 15, 0, '#6a4a28'); for (let i = 0; i < 120; i++) { const a = R.f(0, 6.28), d = Math.sqrt(R.r()); ell(c, x + Math.cos(a) * d * 22, y - 14 + Math.sin(a) * d * 12, gs, gs * .8, R.f(0, 3), css(sh(parseInt(gc.slice(1), 16), R.p([-2, -1, 0, 1, 2])))) }
     }
     for (let i = 0; i < 40; i++) ell(c, R.f(0, ZW), R.f(ZH * .4, ZH), R.f(3, 7), R.f(1.5, 3), R.f(0, 3), R.p(['#5a9a3a', '#c8a040', '#d05a2a']));
+    // puesto de cuadros
+    for (let k = R.i(2, 3); k > 0; k--) { const w = R.f(130, 190), h = R.f(160, 220); painting(c, R, R.f(20, ZW - w - 20), R.f(ZH * .45, ZH - h - 20), w, h) }
   },
   bosque(c, R) {
     c.fillStyle = '#4c5a30'; c.fillRect(0, 0, ZW, ZH);
@@ -599,6 +661,7 @@ const ZONES = {
     // árboles
     for (let t = R.i(10, 14); t > 0; t--) canopy(c, R, R.f(30, ZW - 30), R.f(30, ZH - 30), R.f(50, 95), R.p([[0x2e6a34, 0x3a7a3a, 0x24562c], [0x4a7a2e, 0x5a8a34, 0x3a6a28], [0x2a5a3a, 0x346a44, 0x1e4a30]]), false);
     // hongos
+    { const w = R.f(150, 200), h = R.f(180, 230); painting(c, R, R.f(30, ZW - w - 30), R.f(30, ZH - h - 30), w, h) }   // cuadro perdido en el bosque
     for (let k = R.i(10, 18); k > 0; k--) { const x = R.f(10, ZW - 10), y = R.f(10, ZH - 10), rr = R.f(4, 8); blob(c, x, y, rr, '#ff6a5a', '#a01e18'); for (let i = 0; i < 3; i++) blob(c, x + R.f(-rr, rr) * .6, y + R.f(-rr, rr) * .6, rr * .18, '#ffffff', '#ddd') }
   }
 };
@@ -621,6 +684,7 @@ function useMap(g) {
   if (!g || !g.seed) return null;
   const key = g.seed + '|' + g.theme;
   if (BG && BG.key === key) return BG;
+  if (g.theme === 'imagen') return imageMap(g, key);
   const layout = layoutOf(g), n = layout.length, cols = n > 1 ? 2 : 1, rows = Math.ceil(n / cols);
   W = EDGE * 2 + cols * ZW + (cols - 1) * ROAD; H = EDGE * 2 + rows * ZH + (rows - 1) * ROAD;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -644,7 +708,86 @@ function useMap(g) {
   BG = { key, cv, data: d, zones, thumb: th }; FIGC.clear();
   return BG;
 }
-function zoneAt(x, y) { const z = BG && BG.zones.find(z => x >= z.x0 && x < z.x1 && y >= z.y0 && y < z.y1); return z ? MAPS[z.theme] : 'el camino' }
+/* ---------- modo imagen: una foto o pintura es el mapa ---------- */
+let IMG = { t: 0, n: '', im: null, loading: 0 };
+function watchImg() {
+  const t = (R && R.cfg && R.cfg.imgT) || 0;
+  if (!t || IMG.t === t || IMG.loading === t) return;
+  IMG.loading = t;
+  db.ref(IMGROOT + '/' + ROOM).once('value').then(s => {
+    const v = s.val(); if (!v || !v.d || v.t !== t) { IMG.loading = 0; return }
+    const im = new Image();
+    im.onload = () => { IMG = { t, n: v.n || '', im, loading: 0 }; dirty = true; if (R) { if (R.status === 'lobby') renderLobby(); else if (R.status === 'play' && R.g) renderGame() } };
+    im.onerror = () => { IMG.loading = 0 };
+    im.src = v.d;
+  }).catch(() => { IMG.loading = 0 });
+}
+function imageMap(g, key) {
+  if (!IMG.im || IMG.t !== (R.cfg || {}).imgT) { watchImg(); return null }
+  const im = IMG.im; W = im.naturalWidth; H = im.naturalHeight;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(im, 0, 0);
+  const d0 = c.getImageData(0, 0, W, H), d = d0.data; let s = hash(g.seed) | 1;
+  for (let i = 0; i < d.length; i += 4) { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; const n = ((s & 15) - 7) * .6; d[i] += n; d[i + 1] += n; d[i + 2] += n }
+  c.putImageData(d0, 0, 0);
+  const th = document.createElement('canvas'), tw = 150; th.width = tw; th.height = Math.round(tw * H / W); th.getContext('2d').drawImage(cv, 0, 0, th.width, th.height);
+  BG = { key: key + '|' + IMG.t, cv, data: d, zones: [{ theme: 'imagen', x0: 0, y0: 0, x1: W, y1: H }], thumb: th }; BG.key = key; FIGC.clear();
+  return BG;
+}
+// Galería: pinturas de dominio público (Wikimedia Commons) con muchísima gente
+const GAL = [
+  { n: 'Juegos de niños · Bruegel', f: 'Pieter_Bruegel_the_Elder_-_Children\u2019s_Games_-_Google_Art_Project.jpg', h: '1e' },
+  { n: 'Proverbios flamencos · Bruegel', f: 'Pieter_Brueghel_the_Elder_-_The_Dutch_Proverbs_-_Google_Art_Project.jpg', h: '7e' },
+  { n: 'Carnaval y Cuaresma · Bruegel', f: 'Pieter_Bruegel_d._\u00c4._066.jpg', h: '1a' },
+  { n: 'Cazadores en la nieve · Bruegel', f: 'Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_(Winter)_-_Google_Art_Project.jpg', h: 'd8' },
+  { n: 'La Grande Jatte · Seurat', f: 'A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg', h: '7d' }
+];
+const galThumb = (it, w) => { const q = encodeURIComponent(it.f); return `https://upload.wikimedia.org/wikipedia/commons/thumb/${it.h[0]}/${it.h}/${q}/${w}px-${q}` };
+const galUrls = it => [galThumb(it, 1920), galThumb(it, 1280), `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(it.f)}?width=1600`];
+function loadImg(src, cors) { return new Promise((res, rej) => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => rej(new Error('load')); im.src = src }) }
+async function loadFirst(urls) { for (const u of urls) { try { return await loadImg(u, true) } catch (e) {} } throw new Error('load') }
+let imgBusy = false;
+async function setMapImage(getImg, name) {
+  if (!isHost() || imgBusy) return; imgBusy = true; toast('Cargando imagen…');
+  try {
+    const im = await getImg();
+    let w = im.naturalWidth, h = im.naturalHeight; if (!w || !h) throw new Error('load');
+    let k = Math.min(1, 1900 / Math.max(w, h)); if (Math.max(w, h) * k < 1300) k = 1300 / Math.max(w, h);
+    w = Math.round(w * k); h = Math.round(h * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+    let d; try { d = c.toDataURL('image/jpeg', .84) } catch (e) { throw new Error('cors') }
+    if (d.length > 1400000) d = c.toDataURL('image/jpeg', .7);
+    const t = Date.now();
+    await db.ref(IMGROOT + '/' + ROOM).set({ d, n: name, t });
+    await RREF().child('cfg').update({ imgT: t, imgN: name, map: 'imagen' });
+    toast('Imagen lista ✔');
+  } catch (e) {
+    toast(e.message === 'cors' ? 'Ese link no deja usar la imagen. Descárgala y súbela con 📷' : 'No se pudo cargar esa imagen');
+  }
+  imgBusy = false;
+}
+function useFile(inp) {
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  const name = f.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Foto';
+  setMapImage(() => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => loadImg(fr.result, false).then(res, rej); fr.onerror = rej; fr.readAsDataURL(f) }), name);
+}
+function useUrl() {
+  const u = $('imgUrl').value.trim(); if (!/^https?:\/\//i.test(u)) return toast('Pega un link que empiece con http');
+  setMapImage(() => loadImg(u, true), (u.split('/').pop() || 'Imagen').split('?')[0].slice(0, 40));
+}
+function pickGal(i) { const it = GAL[i]; setMapImage(() => loadFirst(galUrls(it)), it.n) }
+function renderImgBox() {
+  const c = cfg(), on = c.map === 'imagen', host = isHost();
+  $('lImg').classList.toggle('hide', !on); if (!on) return;
+  watchImg();
+  $('imgCtl').classList.toggle('hide', !host);
+  const ready = IMG.im && IMG.t === c.imgT, pv = $('imgPrev');
+  pv.style.backgroundImage = ready ? `url("${IMG.im.src}")` : 'none';
+  pv.innerHTML = ready ? '' : `<span>${c.imgT ? 'Cargando imagen…' : host ? 'Elige una imagen: será el mapa donde todos se esconden' : 'El anfitrión todavía no eligió la imagen'}</span>`;
+  const gh = GAL.map((it, i) => `<button class="${c.imgN === it.n ? 'on' : ''}" style="background-image:url('${galThumb(it, 330)}')" onclick="pickGal(${i})"><small>${esc(it.n)}</small></button>`).join('');
+  if ($('gal').dataset.h !== gh) { $('gal').dataset.h = gh; $('gal').innerHTML = gh }
+}
+function zoneAt(x, y) { const z = BG && BG.zones.find(z => x >= z.x0 && x < z.x1 && y >= z.y0 && y < z.y1); return z ? (z.theme === 'imagen' ? 'la imagen' : MAPS[z.theme]) : 'el camino' }
 function bgColor(x, y) { x = clamp(Math.floor(x), 0, W - 1); y = clamp(Math.floor(y), 0, H - 1); const o = (y * W + x) * 4, d = BG.data; return (d[o] << 16) | (d[o + 1] << 8) | d[o + 2] }
 
 /* ======================= FIGURA (silueta que se pinta) ======================= */
@@ -745,7 +888,7 @@ function watchRooms() {
     const v = s.val() || {}, t = Date.now(), list = [];
     Object.entries(v).forEach(([code, r]) => {
       if (!r || !r.players || r.status !== 'lobby') return;
-      if (t - (r.lastActive || r.created || 0) > STALE) { db.ref(ROOT + '/' + code).remove(); db.ref(MOVROOT + '/' + code).remove(); return }
+      if (t - (r.lastActive || r.created || 0) > STALE) { db.ref(ROOT + '/' + code).remove(); db.ref(MOVROOT + '/' + code).remove(); db.ref(IMGROOT + '/' + code).remove(); return }
       if (t - (r.lastActive || 0) > 90000) return;
       const ps = Object.values(r.players), hu = ps.filter(p => !p.bot && p.online !== false);
       if (!hu.length || ps.length >= MAXP) return;
@@ -759,7 +902,7 @@ function watchRooms() {
 function unwatchRooms() { if (roomsRef) { roomsRef.off(); roomsRef = null } }
 function cleanOld() {
   const cut = Date.now() - STALE;
-  db.ref(ROOT).orderByChild('lastActive').endAt(cut).once('value').then(s => { const v = s.val() || {}; Object.entries(v).forEach(([k, r]) => { if (r && (r.lastActive || r.created || 0) < cut) { db.ref(ROOT + '/' + k).remove(); db.ref(MOVROOT + '/' + k).remove() } }) }).catch(() => {});
+  db.ref(ROOT).orderByChild('lastActive').endAt(cut).once('value').then(s => { const v = s.val() || {}; Object.entries(v).forEach(([k, r]) => { if (r && (r.lastActive || r.created || 0) < cut) { db.ref(ROOT + '/' + k).remove(); db.ref(MOVROOT + '/' + k).remove(); db.ref(IMGROOT + '/' + k).remove() } }) }).catch(() => {});
 }
 function reset() { if (ref) ref.off(); ref = null; if (movRef) movRef.off(); movRef = null; MOVS = {}; roomOD = false; clearInterval(hbT); R = null; ROOM = ''; sessionStorage.removeItem('cf_room'); show('home') }
 async function leave() {
@@ -767,7 +910,7 @@ async function leave() {
   const s = await db.ref(ROOT + '/' + r).once('value'); const v = s.val();
   if (v) {
     const humans = Object.entries(v.players || {}).filter(([id, p]) => !p.bot && id !== PID && p.online);
-    if (!humans.length) { await db.ref(ROOT + '/' + r).onDisconnect().cancel(); await db.ref(ROOT + '/' + r).remove(); await db.ref(MOVROOT + '/' + r).remove() }   // último humano: se borra la sala
+    if (!humans.length) { await db.ref(ROOT + '/' + r).onDisconnect().cancel(); await db.ref(ROOT + '/' + r).remove(); await db.ref(MOVROOT + '/' + r).remove(); await db.ref(IMGROOT + '/' + r).remove() }   // último humano: se borra la sala
     else {
       if (v.status === 'lobby') await db.ref(`${ROOT}/${r}/players/${PID}`).remove();
       else { await db.ref(`${ROOT}/${r}/players/${PID}/online`).onDisconnect().cancel(); await db.ref(`${ROOT}/${r}/players/${PID}/online`).set(false) }
@@ -789,8 +932,8 @@ function onRoom(s) {
   if (key === lastKey) return; lastKey = key; R = v;
   if (!R.players || !R.players[PID]) { toast('Saliste de la sala'); return reset() }
   const onl = Object.entries(R.players).filter(([id, p]) => !p.bot && (id === PID || p.online)).length, rr = RREF();
-  if (onl <= 1 && !roomOD) { roomOD = true; rr.onDisconnect().remove(); db.ref(MOVROOT + '/' + ROOM).onDisconnect().remove() }
-  else if (onl > 1 && roomOD) { roomOD = false; db.ref(MOVROOT + '/' + ROOM).onDisconnect().cancel().then(() => db.ref(`${MOVROOT}/${ROOM}/${PID}`).onDisconnect().remove()); rr.onDisconnect().cancel().then(() => RREF().child(`players/${PID}/online`).onDisconnect().set(false)) }
+  if (onl <= 1 && !roomOD) { roomOD = true; rr.onDisconnect().remove(); db.ref(MOVROOT + '/' + ROOM).onDisconnect().remove(); db.ref(IMGROOT + '/' + ROOM).onDisconnect().remove() }
+  else if (onl > 1 && roomOD) { roomOD = false; db.ref(IMGROOT + '/' + ROOM).onDisconnect().cancel(); db.ref(MOVROOT + '/' + ROOM).onDisconnect().cancel().then(() => db.ref(`${MOVROOT}/${ROOM}/${PID}`).onDisconnect().remove()); rr.onDisconnect().cancel().then(() => RREF().child(`players/${PID}/online`).onDisconnect().set(false)) }
   const hp = P(R.host);
   if (!hp || hp.bot || hp.online === false) {
     const first = seatOrder().find(id => !isBot(id) && (id === PID || P(id).online));
@@ -825,10 +968,11 @@ function renderLobby() {
   const opt = (el, k, list) => { $(el).innerHTML = list.map(([v, t, s]) => `<button class="${c[k] === v ? 'on' : ''}" onclick='setCfg("${k}",${JSON.stringify(v)})'>${t}${s ? `<small>${s}</small>` : ''}</button>`).join('') };
   opt('cfgHide', 'hide', [[60, '60 s'], [90, '90 s'], [120, '2 min'], [180, '3 min']]);
   opt('cfgHunt', 'hunt', [[45, '45 s'], [75, '75 s'], [100, '100 s']]);
-  if (c.map !== 'chico') c.map = 'grande';
-  opt('cfgMap', 'map', [['grande', 'Grande', '4 zonas'], ['chico', 'Chico', '2 zonas']]);
+  if (c.map !== 'chico' && c.map !== 'imagen') c.map = 'grande';
+  opt('cfgMap', 'map', [['grande', 'Grande', '4 zonas'], ['chico', 'Chico', '2 zonas'], ['imagen', 'Imagen', 'foto o pintura']]);
+  renderImgBox();
   opt('cfgLaps', 'laps', [[1, '1', `${ids.length} rondas`], [2, '2', `${ids.length * 2} rondas`]]);
-  $('lCfgTxt').innerHTML = `Esconderse <b>${c.hide} s</b> · Caza <b>${c.hunt} s</b> · Mundo <b>${c.map === 'chico' ? 'chico (2 zonas)' : 'grande (4 zonas)'}</b> · <b>${c.laps}</b> vuelta${c.laps > 1 ? 's' : ''}`;
+  $('lCfgTxt').innerHTML = `Esconderse <b>${c.hide} s</b> · Caza <b>${c.hunt} s</b> · Mapa <b>${c.map === 'imagen' ? 'imagen' + (c.imgN ? ': ' + esc(c.imgN) : '') : c.map === 'chico' ? 'chico (2 zonas)' : 'grande (4 zonas)'}</b> · <b>${c.laps}</b> vuelta${c.laps > 1 ? 's' : ''}`;
 }
 function setCfg(k, v) { if (!isHost()) return; RREF().child('cfg/' + k).set(v); localStorage.setItem('cf_cfg', JSON.stringify(Object.assign(cfg(), { [k]: v }))) }
 const pendingBots = new Set();   // bots recién agregados que todavía no llegan de la base de datos
@@ -852,6 +996,7 @@ function totalRounds(g) { return (g.order || []).length * (+cfg().laps || 1) }
 async function startGame() {
   if (!isHost()) return;
   const order = seatOrder(); if (order.length < 2) return toast('Faltan jugadores');
+  if (cfg().map === 'imagen' && !(IMG.im && IMG.t === cfg().imgT)) return toast('Primero elige la imagen del mapa');
   const startedAt = Date.now(), t0 = R.g && R.g.theme0 != null ? R.g.theme0 : Math.floor(Math.random() * MAPK.length);
   await RREF().update({ status: 'play', startedAt, g: { order, round: -1, score: {}, theme0: t0 } });
   R.g = { order, round: -1, score: {}, theme0: t0 }; R.status = 'play';
@@ -860,7 +1005,7 @@ async function startGame() {
 async function newRound(i) {
   const g = R.g, c = cfg(), hunter = g.order[i % g.order.length];
   db.ref(MOVROOT + '/' + ROOM).remove().catch(() => {});
-  const all = MAPK.slice().sort(() => Math.random() - .5), theme = (c.map === 'chico' ? all.slice(0, 2) : all).join(',');   // zonas mezcladas cada ronda
+  const all = MAPK.slice().sort(() => Math.random() - .5), theme = c.map === 'imagen' ? 'imagen' : (c.map === 'chico' ? all.slice(0, 2) : all).join(',');   // zonas mezcladas cada ronda
   await RREF().child('g').update({
     round: i, hunter, theme, seed: Math.random().toString(36).slice(2, 10), phase: 'intro', phaseEnd: now() + INTRO,
     figs: null, shots: null, dead: null, weapon: null, pts: null, ammo: 0, huntStart: 0, huntDur: c.hunt * 1000
@@ -889,7 +1034,7 @@ async function hostTick() {
   } catch (e) { console.warn(e) }
   busy = false;
 }
-function randSpot(rr) { const z = BG.zones[Math.floor(rr() * BG.zones.length)]; return { x: Math.round(z.x0 + 30 + rr() * (ZW - FW - 60)), y: Math.round(z.y0 + 30 + rr() * (ZH - FH - 60)) } }
+function randSpot(rr) { const z = BG.zones[Math.floor(rr() * BG.zones.length)]; return { x: Math.round(z.x0 + 30 + rr() * (z.x1 - z.x0 - FW - 60)), y: Math.round(z.y0 + 30 + rr() * (z.y1 - z.y0 - FH - 60)) } }
 function botFig(g, id) {   // el bot copia el fondo con algunos errores (manchas)
   const bg = useMap(g), rr = rng(g.seed + id), q = .55 + rr() * .35, { x, y } = randSpot(rr);
   const c = document.createElement('canvas'); c.width = FW; c.height = FH; const cx = c.getContext('2d');
@@ -918,7 +1063,7 @@ async function botShoot() {
   const g = R.g, al = aliveHiders(g); if (!al.length) return;
   let x, y;
   if (Math.random() < .38) { const id = al[Math.floor(Math.random() * al.length)], f = (g.figs || {})[id]; if (!f) return; const [i, j] = MASKPTS[Math.floor(Math.random() * MASKPTS.length)]; x = f.x + i + (Math.random() - .5) * 50; y = f.y + j + (Math.random() - .5) * 50 }
-  else { const z = BG.zones[Math.floor(Math.random() * BG.zones.length)]; x = z.x0 + Math.random() * ZW; y = z.y0 + Math.random() * ZH }
+  else { const z = BG.zones[Math.floor(Math.random() * BG.zones.length)]; x = z.x0 + Math.random() * (z.x1 - z.x0); y = z.y0 + Math.random() * (z.y1 - z.y0) }
   await shootAt(clamp(x, 0, W), clamp(y, 0, H));
 }
 // Registra un disparo (lo hace el asesino, o el anfitrión por un bot)
@@ -964,7 +1109,7 @@ function syncMyFig() {
   resetFig(PC(PID));
   const f = (g.figs || {})[PID];
   if (f) { ME.x = f.x; ME.y = f.y; if (f.img) { const im = new Image(); im.onload = () => { ME.cx.clearRect(0, 0, FW, FH); ME.cx.drawImage(im, 0, 0); ME.blank = false; dirty = true }; im.src = f.img } }
-  else { const z = BG.zones[Math.floor(Math.random() * BG.zones.length)]; ME.x = Math.round(z.x0 + 40 + Math.random() * (ZW - FW - 80)); ME.y = Math.round(z.y0 + 40 + Math.random() * (ZH - FH - 80)) }
+  else { const sp = randSpot(Math.random); ME.x = sp.x; ME.y = sp.y }
   ME.fx = ME.x; ME.fy = ME.y; setTool('brush'); renderPal(); camReady = false;
 }
 function touched() { ME.dirtyUp = true; clearTimeout(ME.upT); ME.upT = setTimeout(upload, 900); dirty = true }
@@ -1222,7 +1367,9 @@ const fmtT = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.fl
 let seenShots = 0, seenKey = '', lastPhase = '', lastTick = -1;
 function renderGame() {
   const g = R.g; if (!g || !g.seed) return;
-  const prevBG = BG && BG.key; useMap(g); if (!prevBG || prevBG !== BG.key) { AIM = null; camReady = false }
+  const prevBG = BG && BG.key;
+  if (!useMap(g)) { if (!$('game').classList.contains('on')) show('game'); $('ovIntro').classList.remove('hide'); $('ovIntro').innerHTML = '<h2>CARGANDO <em>MAPA</em></h2><p>Descargando la imagen…</p>'; return }
+  if (!prevBG || prevBG !== BG.key) { AIM = null; camReady = false }
   syncMyFig();
   const me = amHunter(), ph = g.phase, pk = R.startedAt + ':' + g.round + ':' + ph;
   if (pk !== lastPhase) {   // cambio de fase
@@ -1244,14 +1391,14 @@ function renderGame() {
   const deadMe = !me && deadOf(g)[PID];
   $('hRole').className = 'chip ' + (me ? 'k' : deadMe ? 'd' : 'h');
   $('hRole').textContent = me ? '🔪 ASESINO' : deadMe ? '💀 FUERA' : '👤 ESCONDIDO';
-  $('hSub').textContent = `Ronda ${g.round + 1}/${totalRounds(g)}` + (ph === 'hide' && !me ? ` · Estás en ${zoneAt(ME.x + FW / 2, ME.y + FH)}` : ` · ${layoutOf(g).length} zonas`);
+  $('hSub').textContent = `Ronda ${g.round + 1}/${totalRounds(g)}` + (ph === 'hide' && !me ? ` · Estás en ${zoneAt(ME.x + FW / 2, ME.y + FH)}` : (g.theme === 'imagen' ? ` · ${IMG.n || 'Imagen'}` : ` · ${layoutOf(g).length} zonas`));
   $('hAlive').textContent = (ph === 'hunt' || ph === 'result') ? `👤 ${aliveHiders(g).length}/${hiders(g).length}` : '';
   // capas
   $('ovIntro').classList.toggle('hide', ph !== 'intro');
   if (ph === 'intro') {
     $('ovIntro').innerHTML = me
       ? `<h2>TÚ ERES EL <em>ASESINO</em></h2><p>Cuando empiece, cierra los ojos. Los demás se van a esconder pintándose como el mapa.</p>`
-      : `<h2>RONDA ${g.round + 1}</h2><p>Zonas: ${layoutOf(g).map(k => MAPS[k]).join(', ')}. El asesino es…</p>${avHtml(g.hunter, 64)}<h2 style="margin-top:8px;font-size:36px"><em>${esc(N(g.hunter))}</em></h2>`;
+      : `<h2>RONDA ${g.round + 1}</h2><p>${g.theme === 'imagen' ? 'Mapa: ' + esc(IMG.n || 'imagen') : 'Zonas: ' + layoutOf(g).map(k => MAPS[k]).join(', ')}. El asesino es…</p>${avHtml(g.hunter, 64)}<h2 style="margin-top:8px;font-size:36px"><em>${esc(N(g.hunter))}</em></h2>`;
     paintAv($('ovIntro'));
   }
   $('ovBlind').classList.toggle('hide', !(ph === 'hide' && me));
