@@ -1437,7 +1437,7 @@ addEventListener('keydown', e => {
 });
 
 /* ======================= DIBUJO ======================= */
-const RELIEF_K = .65;   // fuerza del relieve 3D; toma el color de la pintura (0 = sin relieve)
+const RELIEF_K = .3;   // fuerza del relieve 3D; toma el color de la pintura (0 = sin relieve)
 function drawFigAt(src, col, x, y, pk) {   // src: canvas o dataURL de la figura; sin pintura = blanco
   const P = POSES[pk] || POSES.parado, im = typeof src === 'string' ? figImage(src) : src, X = V.ox + x * V.s, Y = V.oy + y * V.s;
   ctx.save(); ctx.translate(X, Y); ctx.scale(V.s, V.s); ctx.clip(P.sil);
