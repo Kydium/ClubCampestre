@@ -104,6 +104,7 @@
   .game.mk64 { --c: #b3261e; }
   .game.rankeo { --c: #ff4d1f; }
   .game.conquista { --c: #2f6f8f; }
+  .game.camuflaje { --c: #8a6d12; }
   .game h2 { font-family: var(--display); font-weight: 700; font-size: 1.55rem; line-height: 1.05; letter-spacing: -.01em; color: var(--ink); }
   .game p { margin-top: 6px; font-size: 1rem; font-weight: 500; line-height: 1.35; color: #4a463c; }
   .play { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-family: var(--mono); font-size: .78rem;
@@ -266,6 +267,7 @@
   .game.mk64 { --c: #ffcc1f; }
   .game.rankeo { --c: #ffd54a; }
   .game.conquista { --c: #4cc3ff; }
+  .game.camuflaje { --c: #f2c230; }
 
   .game svg { width: 84px; height: 84px; color: var(--c); filter: drop-shadow(0 0 8px var(--c)); }
   .game h2 {
@@ -583,6 +585,20 @@ h1,.game h2{text-transform:uppercase}
       <div>
         <h2>Conquista</h2>
         <p>Responde preguntas y conquista el mundo. De 2 a 8 jugadores.</p>
+        <span class="play">Entrar</span>
+      </div>
+    </a>
+    <a class="game camuflaje" href="camuflaje/">
+      <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="48" cy="18" r="9"/>
+        <path d="M32 32h32l6 28H58l-2 26H40l-2-26H26z"/>
+        <path d="M40 40h5v5h-5zM50 52h5v5h-5zM42 64h5v5h-5z" fill="currentColor" stroke="none"/>
+        <circle cx="70" cy="70" r="14" stroke-width="3"/>
+        <path d="M70 52v8M70 80v8M52 70h8M80 70h8" stroke-width="3"/>
+      </svg>
+      <div>
+        <h2>Camuflaje</h2>
+        <p>Píntate como el mapa y que el asesino no te encuentre. De 2 a 8 jugadores.</p>
         <span class="play">Entrar</span>
       </div>
     </a>
