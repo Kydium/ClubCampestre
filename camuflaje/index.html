@@ -98,6 +98,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.04em}
 
 /* juego */
 #game.on{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);background:#09090b;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body.rot #game.on{inset:auto;top:0;left:var(--vw);width:var(--vh);height:var(--vw);min-height:0;transform-origin:0 0;transform:rotate(90deg)}
 .hud{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 6px;background:#0f0f12;border-bottom:2px solid #000;position:relative;z-index:5}
 .chip{font-family:var(--display);font-size:18px;letter-spacing:.06em;padding:3px 10px 1px;border-radius:2px;white-space:nowrap}
 .chip.k{background:var(--blood);color:#fff}
@@ -133,6 +134,10 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.04em}
 .weap button small{font-family:var(--type);color:var(--muted);font-size:12px;display:block;margin-top:2px}
 .weap button.on{border-color:var(--blood);background:#2a0c11}
 .intro .av{width:64px;height:64px;font-size:28px;margin:12px auto 0;box-shadow:0 0 0 4px var(--blood)}
+.sheet.small .rl,.sheet.small .note{display:none}
+.sheet.small{left:auto;right:8px;bottom:8px;border:2px solid var(--tape);border-radius:4px;padding:6px 10px}
+.sheet.small h3{font-size:18px}
+.sheet .tg{float:right;font-family:var(--type);font-size:12px;color:var(--tape);background:none;border:1px solid var(--tape);border-radius:3px;padding:3px 8px;margin-left:10px}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:rgba(12,12,15,.94);border-top:3px solid var(--tape);padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 12px);max-height:62%;overflow:auto}
 .sheet h3{font-size:26px;text-align:center}
 .sheet .note{margin-bottom:6px}
@@ -158,8 +163,9 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.04em}
 .sz button.on{background:var(--tape);color:#111}
 .hunt{display:flex;align-items:center;gap:10px}
 .ammo{flex:1;display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-width:0}
-.ammo i{width:7px;height:20px;border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,#f6d36b,#b8860b 60%,#7a5a10);display:block}
-.ammo i.x{background:#2a2a2e}
+.hpbar{flex:1;min-width:90px;max-width:260px;height:24px;border-radius:3px;background:#2a2a2e;position:relative;overflow:hidden;border:1px solid #000}
+.hpbar i{position:absolute;left:0;top:0;bottom:0;transition:width .3s,background .3s}
+.hpbar b{position:relative;display:block;text-align:center;font-family:var(--display);font-size:19px;line-height:24px;letter-spacing:.05em;color:#fff;text-shadow:0 1px 2px #000}
 .ammo span{font-family:var(--display);font-size:20px;color:var(--muted);margin-right:6px}
 .fire{width:auto;flex:0 0 auto;min-width:150px;padding:13px 18px;font-size:20px;font-family:var(--display);letter-spacing:.08em}
 .info{font-family:var(--type);color:var(--muted);text-align:center;font-size:14px;padding:6px 0}
@@ -208,7 +214,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.04em}
     <ol class="how">
       <li>En cada ronda uno es el <b>asesino 🔪</b> y los demás se esconden. Todos son asesinos una vez.</li>
       <li><b>Escondite:</b> el asesino cierra los ojos. Tú <b>caminas</b> por un mundo abierto con varias zonas (jardín, biblioteca, mercado, bosque) con el joystick o WASD, eliges dónde pararte y <b>pintas tu figura</b> con pincel y spray. Con el <b>gotero 💧</b> copias un color del suelo. Lo que no pintes se queda de tu color chillón.</li>
-      <li><b>Caza:</b> ya no te puedes mover. El asesino mira el mapa y dispara donde sospeche. Tiene balas contadas.</li>
+      <li><b>Caza:</b> ya no te puedes mover. El asesino tiene balas infinitas pero <b>100 de vida</b>: cada disparo fallado le quita vida y cada acierto lo cura. Si llega a 0, pierde la caza.</li>
       <li><b>Puntos:</b> asesino +100 por cada uno que elimina (+50 si caza a todos). Si sobrevives +150. Si te eliminan, ganas hasta 60 según cuánto aguantaste.</li>
     </ol>
   </div>
@@ -255,7 +261,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.04em}
   </div>
   <div id="stage">
     <canvas id="cv"></canvas>
-    <div class="zoom"><button onclick="zoomBy(1.4)" aria-label="Acercar">+</button><button onclick="zoomBy(1/1.4)" aria-label="Alejar">−</button><button onclick="fitView()" aria-label="Ver todo" style="font-size:15px">⤢</button></div>
+    <div class="zoom"><button onclick="zoomBy(1.4)" aria-label="Acercar">+</button><button onclick="zoomBy(1/1.4)" aria-label="Alejar">−</button><button onclick="fitView()" aria-label="Ver todo" style="font-size:15px">⤢</button><button onclick="recenter()" aria-label="Centrar" style="font-size:16px">🎯</button></div>
     <canvas id="mini" class="mini hide"></canvas>
     <div class="joy hide" id="joy"><small>CAMINAR</small><div class="knob" id="knob"></div></div>
     <div class="ov intro hide" id="ovIntro"></div>
@@ -350,8 +356,22 @@ let tt; function toast(m) { clearTimeout(tt); $('toast').textContent = m; $('toa
 function banner(txt, sub, col) { const b = $('banner'); b.innerHTML = (sub ? `<small>${esc(sub)}</small>` : '') + esc(txt); b.style.setProperty('--bc', col || '#f2c230'); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on') }
 function flash() { const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on') }
 function confetti(n = 80) { const C = ['#f2c230', '#d0283a', '#ece6d6', '#5fd38a']; for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.className = 'confetti'; e.style.left = Math.random() * 100 + 'vw'; e.style.background = C[i % C.length]; e.style.animationDuration = 2 + Math.random() * 2 + 's'; e.style.animationDelay = Math.random() * .6 + 's'; document.body.appendChild(e); setTimeout(() => e.remove(), 5000) } }
+/* ---------- el juego siempre en horizontal: si el celular está vertical, se gira la pantalla ---------- */
+let ROT = false;
+const TOUCH = matchMedia('(pointer:coarse)').matches;
+function layout() {
+  const w = innerWidth, h = innerHeight, inGame = $('game').classList.contains('on');
+  ROT = inGame && TOUCH && h > w;
+  document.documentElement.style.setProperty('--vw', w + 'px'); document.documentElement.style.setProperty('--vh', h + 'px');
+  document.body.classList.toggle('rot', ROT);
+  ['toast', 'banner', 'flash', 'mMenu'].forEach(id => { const el = $(id), to = inGame ? $('game') : document.body; if (el && el.parentNode !== to) to.appendChild(el) });
+}
+addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 200));
+// posición del dedo dentro de un elemento, aunque la pantalla esté girada
+function localXY(el, e) { const r = el.getBoundingClientRect(); return ROT ? { x: e.clientY - r.top, y: r.right - e.clientX } : { x: e.clientX - r.left, y: e.clientY - r.top } }
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0);
+  layout();
   if (id === 'home') watchRooms(); else unwatchRooms();
   if (id === 'game') { requestAnimationFrame(() => { sizeCanvas(); setupCam() }) }
 }
@@ -823,9 +843,10 @@ function encodeFig(cv) { const u = cv.toDataURL('image/webp', .9); return u.star
 
 /* ======================= ARMAS ======================= */
 const WEAP = {
-  rifle: { n: 'Rifle', i: '🎯', r: 7, extra: 3, cd: 650, d: 'Mira fina · más balas' },
-  escopeta: { n: 'Escopeta', i: '💥', r: 24, extra: 1, cd: 1000, d: 'Gran área · menos balas' }
+  rifle: { n: 'Rifle', i: '🎯', r: 7, miss: 10, cd: 650, d: 'Mira fina · fallar quita 10 ❤' },
+  escopeta: { n: 'Escopeta', i: '💥', r: 24, miss: 20, cd: 1000, d: 'Gran área · fallar quita 20 ❤' }
 };
+const HPMAX = 100, HEAL = 20;   // el asesino tiene 100 de vida: fallar le quita vida, acertar lo cura
 const weap = g => WEAP[(g && g.weapon) || 'rifle'] || WEAP.rifle;
 
 /* ======================= JUGADOR ======================= */
@@ -986,11 +1007,12 @@ function addBot() {
 function kick(id) { if (isHost() && isBot(id)) RREF().child('players/' + id).remove() }
 
 /* ======================= LÓGICA DE RONDAS (la lleva el anfitrión) ======================= */
-const INTRO = 4500, RESULT = 9000;
+const INTRO = 4500, RESULT = 16000;   // tiempo para revisar dónde estaba cada uno
 const hiders = g => (g.order || []).filter(id => id !== g.hunter && P(id));
 const shotList = g => Object.entries(g.shots || {}).sort((a, b) => (a[1].t || 0) - (b[1].t || 0)).map(e => e[1]);
 const deadOf = g => g.dead || {};
 const aliveHiders = g => hiders(g).filter(id => !deadOf(g)[id]);
+const hunterOf = (g, i) => (g.hord && g.hord[i]) || g.order[i % g.order.length];
 function totalRounds(g) { return (g.order || []).length * (+cfg().laps || 1) }
 
 async function startGame() {
@@ -998,17 +1020,19 @@ async function startGame() {
   const order = seatOrder(); if (order.length < 2) return toast('Faltan jugadores');
   if (cfg().map === 'imagen' && !(IMG.im && IMG.t === cfg().imgT)) return toast('Primero elige la imagen del mapa');
   const startedAt = Date.now(), t0 = R.g && R.g.theme0 != null ? R.g.theme0 : Math.floor(Math.random() * MAPK.length);
-  await RREF().update({ status: 'play', startedAt, g: { order, round: -1, score: {}, theme0: t0 } });
-  R.g = { order, round: -1, score: {}, theme0: t0 }; R.status = 'play';
+  const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
+  let hord = []; for (let l = 0; l < (+cfg().laps || 1); l++) { let o = shuf(order); if (hord.length && o[0] === hord[hord.length - 1]) o.push(o.shift()); hord = hord.concat(o) }   // nadie es asesino dos veces seguidas
+  await RREF().update({ status: 'play', startedAt, g: { order, hord, round: -1, score: {}, theme0: t0 } });
+  R.g = { order, hord, round: -1, score: {}, theme0: t0 }; R.status = 'play';
   await newRound(0);
 }
 async function newRound(i) {
-  const g = R.g, c = cfg(), hunter = g.order[i % g.order.length];
+  const g = R.g, c = cfg(), hunter = hunterOf(g, i);
   db.ref(MOVROOT + '/' + ROOM).remove().catch(() => {});
   const all = MAPK.slice().sort(() => Math.random() - .5), theme = c.map === 'imagen' ? 'imagen' : (c.map === 'chico' ? all.slice(0, 2) : all).join(',');   // zonas mezcladas cada ronda
   await RREF().child('g').update({
     round: i, hunter, theme, seed: Math.random().toString(36).slice(2, 10), phase: 'intro', phaseEnd: now() + INTRO,
-    figs: null, shots: null, dead: null, weapon: null, pts: null, ammo: 0, huntStart: 0, huntDur: c.hunt * 1000
+    figs: null, shots: null, dead: null, weapon: null, pts: null, hp: HPMAX, huntStart: 0, huntDur: c.hunt * 1000
   });
 }
 let busy = false, botNext = 0;
@@ -1025,7 +1049,7 @@ async function hostTick() {
     }
     else if (g.phase === 'hunt') {
       const sl = shotList(g), last = sl.length ? sl[sl.length - 1].t : 0;
-      if (!aliveHiders(g).length || (sl.length >= g.ammo && t - last > 1300) || t >= g.phaseEnd) await endRound();
+      if (!aliveHiders(g).length || ((g.hp ?? HPMAX) <= 0 && t - last > 1300) || t >= g.phaseEnd) await endRound();
       else if (isAuto(g.hunter) && t >= botNext) { await botShoot(); botNext = t + 2600 + Math.random() * 2800 }
     }
     else if (g.phase === 'result' && t >= g.phaseEnd) {
@@ -1055,7 +1079,7 @@ async function startHunt() {
     else { const sp = randSpot(rng(g.seed + id + 'x')); u['figs/' + id] = { x: sp.x, y: sp.y, img: '' } }
   });
   const w = g.weapon && WEAP[g.weapon] ? g.weapon : 'rifle';
-  Object.assign(u, { phase: 'hunt', phaseEnd: t + g.huntDur, huntStart: t, weapon: w, ammo: hs.length + WEAP[w].extra });
+  Object.assign(u, { phase: 'hunt', phaseEnd: t + g.huntDur, huntStart: t, weapon: w, hp: HPMAX });
   botNext = t + 3500 + Math.random() * 2000;
   await RREF().child('g').update(u);
 }
@@ -1067,17 +1091,16 @@ async function botShoot() {
   await shootAt(clamp(x, 0, W), clamp(y, 0, H));
 }
 // Registra un disparo (lo hace el asesino, o el anfitrión por un bot)
-let localShots = 0, localShotsKey = '';
+let shotBusy = false;
 async function shootAt(x, y) {
-  const g = R.g; if (!g || g.phase !== 'hunt') return false;
-  const rk = R.startedAt + ':' + g.round; if (localShotsKey !== rk) { localShotsKey = rk; localShots = 0 }
-  const used = Math.max(shotList(g).length, localShots); if (used >= g.ammo) return false;
-  localShots = used + 1;
+  const g = R.g; if (!g || g.phase !== 'hunt' || shotBusy || (g.hp ?? HPMAX) <= 0) return false;
+  shotBusy = true; const used = shotList(g).length;
   const r = weap(g).r, t = now(), dead = deadOf(g), hits = hiders(g).filter(id => !dead[id] && figHit((g.figs || {})[id], x, y, r));
   const key = 's' + String(used).padStart(2, '0') + Math.random().toString(36).slice(2, 6), u = {};
   u['shots/' + key] = { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, t, h: hits.join(',') };
   hits.forEach(id => u['dead/' + id] = t);
-  await RREF().child('g').update(u);
+  u.hp = hits.length ? Math.min(HPMAX, (g.hp ?? HPMAX) + HEAL) : Math.max(0, (g.hp ?? HPMAX) - weap(g).miss);
+  try { await RREF().child('g').update(u) } finally { shotBusy = false }
   return true;
 }
 async function endRound() {
@@ -1151,8 +1174,8 @@ const KEYS = new Set(), JOY = { x: 0, y: 0, id: null };
 let walking = false, walkT = 0, lastMovSend = 0;
 const joy = $('joy'), knob = $('knob');
 function joyAt(e) {
-  const r = joy.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, R0 = r.width / 2 - 14;
-  let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy); if (d > R0) { dx *= R0 / d; dy *= R0 / d }
+  const p = localXY(joy, e), half = joy.offsetWidth / 2, R0 = half - 14;
+  let dx = p.x - half, dy = p.y - half; const d = Math.hypot(dx, dy); if (d > R0) { dx *= R0 / d; dy *= R0 / d }
   JOY.x = dx / R0; JOY.y = dy / R0; knob.style.transform = `translate(${dx}px,${dy}px)`;
 }
 joy.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); JOY.id = e.pointerId; try { joy.setPointerCapture(e.pointerId) } catch (x) {} joyAt(e) });
@@ -1174,9 +1197,9 @@ function moveStep(dt) {
   const m = Math.hypot(vx, vy);
   if (m < .12) { if (walking) { walking = false; touched(); sendMov(true) } return }
   if (m > 1) { vx /= m; vy /= m }
-  ME.fx = clamp(ME.fx + vx * SPEED * dt, EDGE * .4, W - FW - EDGE * .4); ME.fy = clamp(ME.fy + vy * SPEED * dt, EDGE * .4, H - FH - EDGE * .4);
+  ME.fx = clamp(ME.fx + vx * SPEED * dt, 0, W - FW); ME.fy = clamp(ME.fy + vy * SPEED * dt, 0, H - FH);
   const nx = Math.round(ME.fx), ny = Math.round(ME.fy);
-  walking = true; walkT += dt; dirty = true;
+  walking = true; walkT += dt; dirty = true; camFree = false;
   if (nx !== ME.x || ny !== ME.y) {
     ME.x = nx; ME.y = ny; sendMov(false);
     const zt = `Ronda ${R.g.round + 1}/${totalRounds(R.g)} · Estás en ${zoneAt(ME.x + FW / 2, ME.y + FH)}`; if ($('hSub').textContent !== zt) $('hSub').textContent = zt;
@@ -1189,29 +1212,31 @@ let VW = 1, VH = 1, DPR = 1, dirty = true, animUntil = 0, camReady = false;
 const V = { s: 1, ox: 0, oy: 0, min: .3, max: 4 };
 const followMode = () => R && R.g && R.g.phase === 'hide' && !amHunter();
 function sizeCanvas() {
-  const r = $('stage').getBoundingClientRect(); VW = Math.max(1, r.width); VH = Math.max(1, r.height); DPR = Math.min(2, window.devicePixelRatio || 1);
+  const st = $('stage'); VW = Math.max(1, st.clientWidth); VH = Math.max(1, st.clientHeight);   // tamaño real (sin el giro) DPR = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); dirty = true;
 }
 function fitScale() { return Math.min(VW / W, VH / H) }
-function clampView() {
+function clampView() {   // se puede mover a todos lados: el borde del mapa puede llegar hasta el centro de la pantalla
   const mw = W * V.s, mh = H * V.s;
-  V.ox = mw <= VW ? (VW - mw) / 2 : clamp(V.ox, VW - mw, 0);
-  V.oy = mh <= VH ? (VH - mh) / 2 : clamp(V.oy, VH - mh, 0);
+  V.ox = clamp(V.ox, VW / 2 - mw, VW / 2); V.oy = clamp(V.oy, VH / 2 - mh, VH / 2);
 }
+let camFree = false;   // al esconderte: arrastra con dos dedos para mirar; al caminar la cámara vuelve a seguirte
+function recenter() { camFree = false; if (followMode()) centerOn(ME.x + FW / 2, ME.y + FH / 2); else fitView() }
 function centerOn(x, y) { V.ox = VW / 2 - x * V.s; V.oy = VH / 2 - y * V.s; clampView(); dirty = true }
 function setupCam() {   // al empezar cada fase: el que se esconde va de cerca; el asesino ve todo el mundo
   if (!BG) return;
+  camFree = false;
   if (followMode()) { V.min = .5; V.max = 4; V.s = clamp(Math.min(VH * .3 / FH, VW * .3 / FW), .7, 2.4); centerOn(ME.x + FW / 2, ME.y + FH / 2) }
   else { V.min = fitScale() * .98; V.max = 4; V.s = V.min; centerOn(W / 2, H / 2) }
   camReady = true;
 }
 function zoomAt(f, sx, sy) {
   const s = clamp(V.s * f, V.min, V.max);
-  if (followMode()) { V.s = s; centerOn(ME.x + FW / 2, ME.y + FH / 2); return }
+  if (followMode() && !camFree) { V.s = s; centerOn(ME.x + FW / 2, ME.y + FH / 2); return }
   const mx = (sx - V.ox) / V.s, my = (sy - V.oy) / V.s; V.s = s; V.ox = sx - mx * s; V.oy = sy - my * s; clampView(); dirty = true;
 }
 function zoomBy(f) { zoomAt(f, VW / 2, VH / 2) }
-function fitView() { if (followMode()) { V.s = clamp(Math.min(VH * .3 / FH, VW * .3 / FW), .7, 2.4); centerOn(ME.x + FW / 2, ME.y + FH / 2) } else { V.s = V.min; centerOn(W / 2, H / 2) } }
+function fitView() { if (followMode()) { camFree = false; V.s = clamp(Math.min(VH * .3 / FH, VW * .3 / FW), .7, 2.4); centerOn(ME.x + FW / 2, ME.y + FH / 2) } else { V.s = V.min; centerOn(W / 2, H / 2) } }
 new ResizeObserver(() => { sizeCanvas(); if (camReady) { if (!followMode()) V.min = fitScale() * .98; V.s = clamp(V.s, V.min, V.max); clampView() } }).observe($('stage'));
 const toMap = (sx, sy) => ({ x: (sx - V.ox) / V.s, y: (sy - V.oy) / V.s });
 
@@ -1225,11 +1250,11 @@ function drawMini() {
   mctx.strokeStyle = '#f2c230'; mctx.lineWidth = 1.2; mctx.strokeRect(-V.ox / V.s * k, -V.oy / V.s * k, VW / V.s * k, VH / V.s * k);
   if (followMode()) { mctx.fillStyle = '#000'; mctx.beginPath(); mctx.arc((ME.x + FW / 2) * k, (ME.y + FH / 2) * k, 4, 0, 6.28); mctx.fill(); mctx.fillStyle = PC(PID); mctx.beginPath(); mctx.arc((ME.x + FW / 2) * k, (ME.y + FH / 2) * k, 2.6, 0, 6.28); mctx.fill() }
 }
-mini.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (!BG || followMode()) return; const r = mini.getBoundingClientRect(); centerOn((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H) });
+mini.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (!BG) return; const p = localXY(mini, e); camFree = true; centerOn(p.x / mini.offsetWidth * W, p.y / mini.offsetHeight * H) });
 
 /* ---------- entrada táctil / mouse ---------- */
 const PTR = new Map(); let gest = null, act = null, AIM = null, lastFire = 0;
-function evPos(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top } }
+function evPos(e) { return localXY(cv, e) }
 const figLocal = m => ({ x: m.x - ME.x, y: m.y - ME.y });
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); try { cv.setPointerCapture(e.pointerId) } catch (x) {}
@@ -1251,7 +1276,7 @@ cv.addEventListener('pointermove', e => {
   if (gest && PTR.size >= 2) {
     const [a, b] = [...PTR.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     const s = clamp(gest.s * d / gest.d, V.min, V.max);
-    if (followMode()) { V.s = s; centerOn(ME.x + FW / 2, ME.y + FH / 2); return }
+    if (followMode()) camFree = true;
     const px = (gest.mx - gest.ox) / gest.s, py = (gest.my - gest.oy) / gest.s;
     V.s = s; V.ox = mx - px * s; V.oy = my - py * s; clampView(); dirty = true; return;
   }
@@ -1286,10 +1311,29 @@ addEventListener('keydown', e => {
 });
 
 /* ======================= DIBUJO ======================= */
+// Relieve 3D: luz desde arriba a la izquierda sobre cada parte del cuerpo (va encima de la pintura)
+const RELIEF = (() => {
+  const P = 4, c = document.createElement('canvas'); c.width = FW * P; c.height = FH * P; const x = c.getContext('2d'); x.scale(P, P);
+  const parts = [['r', 2, 33, 10, 37, 5], ['r', 44, 33, 10, 37, 5], ['r', 15, 66, 11, 43, 5], ['r', 30, 66, 11, 43, 5], ['r', 11, 31, 34, 42, 10], ['r', 23, 25, 10, 8, 2], ['c', 28, 15, 13]];
+  parts.forEach(([t, a, b, w, h, r]) => {
+    x.save(); x.beginPath();
+    if (t === 'c') x.arc(a, b, w, 0, 6.2832); else { x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath() }
+    x.clip(); x.clearRect(0, 0, FW, FH);
+    if (t === 'c') { const g = x.createRadialGradient(a - w * .4, b - w * .45, 1, a, b, w * 1.05); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.35, 'rgba(255,255,255,.08)'); g.addColorStop(.7, 'rgba(0,0,0,.08)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = g; x.fillRect(0, 0, FW, FH) }
+    else {
+      const g = x.createLinearGradient(a, 0, a + w, 0); g.addColorStop(0, 'rgba(255,255,255,.42)'); g.addColorStop(.3, 'rgba(255,255,255,.1)'); g.addColorStop(.62, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = g; x.fillRect(0, 0, FW, FH);
+      const v = x.createLinearGradient(0, b, 0, b + h); v.addColorStop(0, 'rgba(255,255,255,.18)'); v.addColorStop(.15, 'rgba(255,255,255,0)'); v.addColorStop(.85, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.35)'); x.fillStyle = v; x.fillRect(0, 0, FW, FH);
+    }
+    x.restore();
+  });
+  return c;
+})();
 function drawFigAt(src, col, x, y) {   // src: canvas o dataURL de la figura; sin pintura = color chillón
   const im = typeof src === 'string' ? figImage(src) : src, X = V.ox + x * V.s, Y = V.oy + y * V.s;
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(X + (FW / 2 + 6) * V.s, Y + (FH - 1) * V.s, 26 * V.s, 6 * V.s, 0, 0, 6.2832); ctx.fill(); ctx.restore();   // sombra en el suelo
   if (im) ctx.drawImage(im, X, Y, FW * V.s, FH * V.s);
   else { ctx.save(); ctx.translate(X, Y); ctx.scale(V.s, V.s); ctx.fillStyle = col; ctx.fill(SIL); ctx.restore() }
+  ctx.drawImage(RELIEF, X, Y, FW * V.s, FH * V.s);
 }
 const RINGC = new Map(), RPAD = 10;
 function ring(color, w) {   // contorno solo por fuera de la silueta (sin las uniones internas)
@@ -1313,7 +1357,7 @@ function render() {
   dirty = false;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, VW, VH);
   const g = R && R.g; if (!g || !BG) return;
-  if (followMode()) centerOn(ME.x + FW / 2, ME.y + FH / 2);
+  if (followMode() && !camFree) centerOn(ME.x + FW / 2, ME.y + FH / 2);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   const x0 = clamp(-V.ox / V.s, 0, W), y0 = clamp(-V.oy / V.s, 0, H), x1 = clamp((VW - V.ox) / V.s, 0, W), y1 = clamp((VH - V.oy) / V.s, 0, H);
   if (x1 > x0 && y1 > y0) ctx.drawImage(BG.cv, x0, y0, x1 - x0, y1 - y0, V.ox + x0 * V.s, V.oy + y0 * V.s, (x1 - x0) * V.s, (y1 - y0) * V.s);
@@ -1376,8 +1420,8 @@ function renderGame() {
     lastPhase = pk; closeMenu();
     camReady = false;
     if (ph === 'hide' && !me) { banner('¡ESCÓNDETE!', 'Camina, elige tu lugar y píntate', '#f2c230'); sfx.start() }
-    if (ph === 'hunt' && me && matchMedia('(pointer:coarse)').matches && innerHeight > innerWidth) setTimeout(() => toast('Tip: gira el celular y usa dos dedos para hacer zoom'), 1900);
     if (ph === 'hunt') { banner(me ? '¡A CAZAR!' : '¡QUIETO!', me ? 'Toca para apuntar' : 'El asesino abrió los ojos', '#d0283a'); sfx.start(); upload() }
+    if (ph === 'result') { sheetMini = false; clearTimeout(sheetT); sheetT = setTimeout(() => { sheetMini = true; renderResult() }, 4000); camReady = false }
     if (ph === 'result') { const al = aliveHiders(g).length; banner(al ? (al > 1 ? `${al} SOBREVIVIERON` : '1 SOBREVIVIÓ') : 'TODOS CAZADOS', 'Fin de la ronda', al ? '#5fd38a' : '#d0283a') }
   }
   // disparos nuevos → sonido
@@ -1392,7 +1436,7 @@ function renderGame() {
   $('hRole').className = 'chip ' + (me ? 'k' : deadMe ? 'd' : 'h');
   $('hRole').textContent = me ? '🔪 ASESINO' : deadMe ? '💀 FUERA' : '👤 ESCONDIDO';
   $('hSub').textContent = `Ronda ${g.round + 1}/${totalRounds(g)}` + (ph === 'hide' && !me ? ` · Estás en ${zoneAt(ME.x + FW / 2, ME.y + FH)}` : (g.theme === 'imagen' ? ` · ${IMG.n || 'Imagen'}` : ` · ${layoutOf(g).length} zonas`));
-  $('hAlive').textContent = (ph === 'hunt' || ph === 'result') ? `👤 ${aliveHiders(g).length}/${hiders(g).length}` : '';
+  $('hAlive').textContent = (ph === 'hunt' || ph === 'result') ? `👤 ${aliveHiders(g).length}/${hiders(g).length}` + (ph === 'hunt' && !me ? ` · 🔪❤${g.hp ?? HPMAX}` : '') : '';
   // capas
   $('ovIntro').classList.toggle('hide', ph !== 'intro');
   if (ph === 'intro') {
@@ -1428,20 +1472,23 @@ function renderResult() {
     return `<div class="rl">${avHtml(id)}<span class="nm">${esc(N(id))}</span><span class="st">${st}</span><span class="pt">+${pts[id] || 0}</span></div>`;
   }).join('');
   const last = g.round + 1 >= totalRounds(g);
-  const h = `<h3>RONDA ${g.round + 1} · RESULTADO</h3><div class="note">${last ? 'Última ronda. Ahora el puntaje final…' : 'Siguiente asesino: ' + esc(N(g.order[(g.round + 1) % g.order.length]))}</div>${rows}`;
+  const h = `<h3><button class="tg" onclick="toggleSheet()">${sheetMini ? '▲ Puntos' : '▼ Ocultar'}</button>RONDA ${g.round + 1}</h3><div class="note">Mueve el mapa para ver dónde estaba cada uno. ` + `${last ? 'Última ronda. Ahora el puntaje final…' : 'Siguiente asesino: ' + esc(N(hunterOf(g, g.round + 1)))}</div>${rows}`;
   if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; paintAv(el) }
+  el.classList.toggle('small', sheetMini);
 }
+let sheetMini = false, sheetT = null;
+function toggleSheet() { sheetMini = !sheetMini; clearTimeout(sheetT); renderResult() }
 function updateHuntBar() {
   const g = R && R.g; if (!g || g.phase !== 'hunt' || !amHunter()) return;
-  const used = shotList(g).length, left = Math.max(0, (g.ammo || 0) - used), w = weap(g);
-  $('ammo').innerHTML = `<span>${w.i} ${w.n.toUpperCase()}</span>` + Array.from({ length: g.ammo || 0 }, (_, i) => `<i class="${i < left ? '' : 'x'}"></i>`).join('');
-  $('btnFire').disabled = !AIM || !left;
-  $('btnFire').textContent = !left ? 'SIN BALAS' : AIM ? 'DISPARAR' : 'TOCA EL MAPA';
+  const hp = g.hp ?? HPMAX, w = weap(g);
+  $('ammo').innerHTML = `<span>${w.i} ${w.n.toUpperCase()}</span><div class="hpbar"><i style="width:${hp}%;background:${hp > 50 ? '#5fd38a' : hp > 20 ? '#f2c230' : '#d0283a'}"></i><b>❤ ${hp}</b></div>`;
+  $('btnFire').disabled = !AIM || hp <= 0;
+  $('btnFire').textContent = hp <= 0 ? 'SIN VIDA' : AIM ? 'DISPARAR' : 'TOCA EL MAPA';
 }
 async function fire() {
   const g = R && R.g; if (!g || g.phase !== 'hunt' || !amHunter() || !AIM) return;
   const t = Date.now(); if (t - lastFire < weap(g).cd) return; lastFire = t;
-  const ok = await shootAt(AIM.x, AIM.y); if (!ok) toast('Ya no te quedan balas');
+  await shootAt(AIM.x, AIM.y);
 }
 function tickHud() {
   const g = R && R.g; if (!g || R.status !== 'play') return;
