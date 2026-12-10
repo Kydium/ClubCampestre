@@ -92,7 +92,8 @@ h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.04em}
 .imgprev{aspect-ratio:16/10;background:#0c0c0e center/contain no-repeat;border:1px solid var(--line);border-radius:3px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:var(--type);font-size:13px;text-align:center;padding:10px}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .gal button{aspect-ratio:4/3;background:#111 center/cover no-repeat;border:2px solid var(--line);border-radius:3px;position:relative;overflow:hidden}
-.gal button.on{border-color:var(--tape)}
+.gal button.on{border-color:var(--tape);box-shadow:0 0 0 2px var(--tape)}
+.gal button i{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:var(--tape);color:#111;font-style:normal;font-weight:900;font-size:13px;line-height:22px}
 .gal button small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);font-size:10px;padding:3px 2px;line-height:1.15;color:#fff}
 .note{font-family:var(--type);font-size:13px;color:var(--muted);text-align:center}
 
@@ -116,6 +117,24 @@ body.rot #game.on{inset:auto;top:0;left:var(--vw);width:var(--vh);height:var(--v
 .zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:3}
 .zoom button{width:40px;height:40px;border-radius:3px;background:rgba(15,15,18,.85);border:1px solid var(--line);font-size:18px;font-weight:800}
 .mini{position:absolute;left:8px;top:8px;width:150px;z-index:3;border:2px solid #000;box-shadow:0 0 0 1px var(--line),0 6px 16px rgba(0,0,0,.5);border-radius:3px;cursor:pointer;touch-action:none}
+.cpanel{position:absolute;inset:0;z-index:6;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:8px}
+.cpbox{display:flex;gap:14px;background:#141418;border:2px solid var(--tape);border-radius:6px;padding:12px;max-width:100%;max-height:100%;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.cpcol{display:flex;flex-direction:column;gap:8px;min-width:150px}
+.cpcol>*{flex:0 0 auto}
+#cpSV{width:240px;height:150px;border-radius:4px;touch-action:none;cursor:crosshair}
+#cpH{width:240px;height:22px;border-radius:4px;touch-action:none;cursor:pointer}
+.cppre{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.cppre button{aspect-ratio:1;border-radius:3px;border:1px solid #000;box-shadow:0 0 0 1px var(--line)}
+.cprow{display:flex;align-items:center;gap:10px}
+.cpprev{width:46px;height:46px;border-radius:6px;border:2px solid #000;box-shadow:0 0 0 1px var(--line)}
+.cprow b{font-family:var(--type);font-size:14px}
+.cpl{font-family:var(--type);font-size:12px;color:var(--tape)}
+.cpl b{color:var(--paper)}
+.cpbar{position:relative;height:26px;border-radius:13px;background:#2a2a2e;border:1px solid #000;touch-action:none;cursor:pointer}
+.cpbar i{position:absolute;left:0;top:0;bottom:0;width:var(--f,50%);border-radius:13px;background:linear-gradient(90deg,#c99a12,var(--tape))}
+@media (max-height:440px){#cpSV{height:96px}#cpH{height:18px}.cpbox{padding:8px;gap:10px}.cpcol{gap:5px}.cppre button{aspect-ratio:auto;height:18px}.cpprev{width:34px;height:34px}.cpbar{height:22px}.cpbox .btn{padding:6px!important;font-size:14px;margin-top:4px!important}}
+body.rot #cpSV{height:96px}body.rot #cpH{height:18px}body.rot .cpbox{padding:8px;gap:10px}body.rot .cpcol{gap:5px}body.rot .cppre button{aspect-ratio:auto;height:18px}body.rot .cpprev{width:34px;height:34px}body.rot .cpbar{height:22px}body.rot .cpbox .btn{padding:6px!important;font-size:14px;margin-top:4px!important}
+body.rot .cpbox{max-height:calc(var(--vw) - 120px)}
 .joy{position:absolute;left:14px;bottom:14px;width:124px;height:124px;border-radius:50%;z-index:3;touch-action:none;
   background:radial-gradient(circle,rgba(242,194,48,.10),rgba(15,15,18,.55) 70%);border:2px solid rgba(242,194,48,.55);box-shadow:0 0 0 4px rgba(0,0,0,.35)}
 .joy .knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:var(--tape);box-shadow:0 3px 0 var(--tape2),0 0 14px rgba(242,194,48,.5);pointer-events:none}
@@ -233,17 +252,16 @@ body.rot #game.on{inset:auto;top:0;left:var(--vw);width:var(--vh);height:var(--v
   <div class="box" id="lCfg"><h3>Reglas</h3>
     <span class="cfgl">Tiempo para esconderse</span><div class="opts" id="cfgHide"></div>
     <span class="cfgl">Tiempo de caza</span><div class="opts" id="cfgHunt"></div>
-    <span class="cfgl">Mapa</span><div class="opts" id="cfgMap"></div>
     <span class="cfgl">Vueltas (cada vuelta, todos son asesinos una vez)</span><div class="opts" id="cfgLaps"></div>
   </div>
-  <div class="box hide" id="lImg"><h3>Imagen del mapa</h3>
-    <div id="imgPrev" class="imgprev"><span>Todavía no hay imagen</span></div>
+  <div class="box" id="lMaps"><h3>Mapas</h3>
+    <div class="note" id="mapHint" style="text-align:left;margin-bottom:8px"></div>
+    <div class="gal" id="mapSel"></div>
     <div id="imgCtl">
-      <div style="height:10px"></div>
+      <span class="cfgl">Agregar tu propia imagen</span>
       <button class="btn b-sec" onclick="$('imgFile').click()">📷 Subir foto del celular</button>
       <input type="file" id="imgFile" accept="image/*" class="hide" onchange="useFile(this)">
       <div class="row" style="margin-top:10px"><input id="imgUrl" class="inp" placeholder="o pega el link de una imagen" autocomplete="off"><button class="btn b-sec" style="flex:0 0 auto;width:auto" onclick="useUrl()">Usar</button></div>
-      <span class="cfgl">Galería: pinturas llenas de gente</span><div class="gal" id="gal"></div>
     </div>
   </div>
   <div class="box hide" id="lCfgView"><h3>Reglas</h3><div class="note" id="lCfgTxt" style="text-align:left"></div></div>
@@ -273,6 +291,22 @@ body.rot #game.on{inset:auto;top:0;left:var(--vw);width:var(--vh);height:var(--v
       <div class="weap" id="weapPick"></div>
     </div>
     <div class="sheet hide" id="ovResult"></div>
+    <div class="cpanel hide" id="cpanel" onpointerdown="if(event.target===this)cpDone()">
+      <div class="cpbox">
+        <div class="cpcol">
+          <canvas id="cpSV" width="240" height="150"></canvas>
+          <canvas id="cpH" width="240" height="22"></canvas>
+          <div class="cppre" id="cpPre"></div>
+        </div>
+        <div class="cpcol">
+          <div class="cprow"><span id="cpPrev" class="cpprev"></span><b id="cpHex"></b></div>
+          <span class="cpl">Tamaño <b id="cpSizeV"></b></span><div class="cpbar" id="cpSizeBar"><i></i></div>
+          <span class="cpl">Fuerza <b id="cpForceV"></b></span><div class="cpbar" id="cpForceBar"><i></i></div>
+          <button class="btn b-sec" style="margin-top:8px;padding:9px" onclick="closeCP();setTool('pick')">💧 Gotero</button>
+          <button class="btn b-pri" style="margin-top:8px;padding:9px" onclick="cpDone()">Listo</button>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="bar" id="barPaint">
     <div class="tools">
@@ -280,12 +314,13 @@ body.rot #game.on{inset:auto;top:0;left:var(--vw);width:var(--vh);height:var(--v
       <button class="tb" data-t="spray" onclick="setTool('spray')">💨<small>Spray</small></button>
       <button class="tb" data-t="pick" onclick="setTool('pick')">💧<small>Gotero</small></button>
       <button class="tb" onclick="setTool('fill')">🪣<small>Rellenar</small></button>
+      <button class="tb" data-t="pan" onclick="setTool('pan')">✋<small>Mover vista</small></button>
       <span class="sep"></span>
-      <div class="sz" id="szBox"><button data-s="1.5" onclick="setSize(1.5)">S</button><button data-s="4" class="on" onclick="setSize(4)">M</button><button data-s="9" onclick="setSize(9)">L</button></div>
-      <span class="sep"></span>
-      <button class="sw cur" id="swCur" title="Color actual" onclick="setTool('pick')"></button>
+      <button class="sw cur" id="swCur" title="Color, tamaño y fuerza" onclick="openCP()"></button>
+      <button class="tb" onclick="openCP()">🎨<small>Color</small></button>
       <span id="swPal" style="display:flex;gap:6px"></span>
       <span class="sep"></span>
+      <button class="tb" id="btnPose" onclick="nextPose()">🧍<small>Parado</small></button>
       <button class="tb" onclick="undo()">↶<small>Deshacer</small></button>
       <button class="tb" id="btnOutline" onclick="toggleOutline()">👁️<small>Contorno</small></button>
     </div>
@@ -704,7 +739,7 @@ function useMap(g) {
   if (!g || !g.seed) return null;
   const key = g.seed + '|' + g.theme;
   if (BG && BG.key === key) return BG;
-  if (g.theme === 'imagen') return imageMap(g, key);
+  if (String(g.theme).startsWith('img:')) return imageMap(g, key, g.theme.slice(4));
   const layout = layoutOf(g), n = layout.length, cols = n > 1 ? 2 : 1, rows = Math.ceil(n / cols);
   W = EDGE * 2 + cols * ZW + (cols - 1) * ROAD; H = EDGE * 2 + rows * ZH + (rows - 1) * ROAD;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -728,37 +763,41 @@ function useMap(g) {
   BG = { key, cv, data: d, zones, thumb: th }; FIGC.clear();
   return BG;
 }
-/* ---------- modo imagen: una foto o pintura es el mapa ---------- */
-let IMG = { t: 0, n: '', im: null, loading: 0 };
-function watchImg() {
-  const t = (R && R.cfg && R.cfg.imgT) || 0;
-  if (!t || IMG.t === t || IMG.loading === t) return;
-  IMG.loading = t;
-  db.ref(IMGROOT + '/' + ROOM).once('value').then(s => {
-    const v = s.val(); if (!v || !v.d || v.t !== t) { IMG.loading = 0; return }
+/* ---------- mapas con imagen (foto, link o pintura de la galería); se guardan por sala ---------- */
+const IMGS = {};   // key → { t, n, im, loading }
+const isGal = k => /^g\d+$/.test(k), isImgKey = k => isGal(k) || /^u/.test(k);   // ojo: 'grande' también empieza con g
+function watchImg(k) {
+  const info = ((R && R.cfg && R.cfg.imgs) || {})[k]; if (!info) return;
+  const e = IMGS[k] || (IMGS[k] = {});
+  if (e.t === info.t || e.loading === info.t) return;
+  e.loading = info.t;
+  db.ref(`${IMGROOT}/${ROOM}/${k}`).once('value').then(s => {
+    const v = s.val(); if (!v || !v.d || v.t !== info.t) { e.loading = 0; return }
     const im = new Image();
-    im.onload = () => { IMG = { t, n: v.n || '', im, loading: 0 }; dirty = true; if (R) { if (R.status === 'lobby') renderLobby(); else if (R.status === 'play' && R.g) renderGame() } };
-    im.onerror = () => { IMG.loading = 0 };
+    im.onload = () => { Object.assign(e, { t: info.t, n: v.n || '', im, loading: 0 }); dirty = true; if (R) { if (R.status === 'lobby') renderLobby(); else if (R.status === 'play' && R.g) renderGame() } };
+    im.onerror = () => { e.loading = 0 };
     im.src = v.d;
-  }).catch(() => { IMG.loading = 0 });
+  }).catch(() => { e.loading = 0 });
 }
-function imageMap(g, key) {
-  if (!IMG.im || IMG.t !== (R.cfg || {}).imgT) { watchImg(); return null }
-  const im = IMG.im; W = im.naturalWidth; H = im.naturalHeight;
+const imgReady = k => { const e = IMGS[k], info = ((R && R.cfg && R.cfg.imgs) || {})[k]; return !!(e && e.im && info && e.t === info.t) };
+function preloadMaps() { (cfg().maps || []).filter(isImgKey).forEach(watchImg) }
+function imageMap(g, key, k) {
+  if (!imgReady(k)) { watchImg(k); return null }
+  const im = IMGS[k].im; W = im.naturalWidth; H = im.naturalHeight;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(im, 0, 0);
   const d0 = c.getImageData(0, 0, W, H), d = d0.data; let s = hash(g.seed) | 1;
   for (let i = 0; i < d.length; i += 4) { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; const n = ((s & 15) - 7) * .6; d[i] += n; d[i + 1] += n; d[i + 2] += n }
   c.putImageData(d0, 0, 0);
   const th = document.createElement('canvas'), tw = 150; th.width = tw; th.height = Math.round(tw * H / W); th.getContext('2d').drawImage(cv, 0, 0, th.width, th.height);
-  BG = { key: key + '|' + IMG.t, cv, data: d, zones: [{ theme: 'imagen', x0: 0, y0: 0, x1: W, y1: H }], thumb: th }; BG.key = key; FIGC.clear();
+  BG = { key, cv, data: d, zones: [{ theme: 'imagen', x0: 0, y0: 0, x1: W, y1: H }], thumb: th, name: IMGS[k].n }; FIGC.clear();
   return BG;
 }
 // Galería: pinturas de dominio público (Wikimedia Commons) con muchísima gente
 const GAL = [
-  { n: 'Juegos de niños · Bruegel', f: 'Pieter_Bruegel_the_Elder_-_Children\u2019s_Games_-_Google_Art_Project.jpg', h: '1e' },
+  { n: 'Juegos de niños · Bruegel', f: 'Pieter_Bruegel_the_Elder_-_Children’s_Games_-_Google_Art_Project.jpg', h: '1e' },
   { n: 'Proverbios flamencos · Bruegel', f: 'Pieter_Brueghel_the_Elder_-_The_Dutch_Proverbs_-_Google_Art_Project.jpg', h: '7e' },
-  { n: 'Carnaval y Cuaresma · Bruegel', f: 'Pieter_Bruegel_d._\u00c4._066.jpg', h: '1a' },
+  { n: 'Carnaval y Cuaresma · Bruegel', f: 'Pieter_Bruegel_d._Ä._066.jpg', h: '1a' },
   { n: 'Cazadores en la nieve · Bruegel', f: 'Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_(Winter)_-_Google_Art_Project.jpg', h: 'd8' },
   { n: 'La Grande Jatte · Seurat', f: 'A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg', h: '7d' }
 ];
@@ -767,69 +806,105 @@ const galUrls = it => [galThumb(it, 1920), galThumb(it, 1280), `https://commons.
 function loadImg(src, cors) { return new Promise((res, rej) => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => rej(new Error('load')); im.src = src }) }
 async function loadFirst(urls) { for (const u of urls) { try { return await loadImg(u, true) } catch (e) {} } throw new Error('load') }
 let imgBusy = false;
-async function setMapImage(getImg, name) {
-  if (!isHost() || imgBusy) return; imgBusy = true; toast('Cargando imagen…');
+async function storeImage(k, getImg, name) {   // el anfitrión prepara la imagen y la guarda en la sala
+  if (!isHost() || imgBusy) return false; imgBusy = true; toast('Cargando imagen…');
   try {
     const im = await getImg();
     let w = im.naturalWidth, h = im.naturalHeight; if (!w || !h) throw new Error('load');
-    let k = Math.min(1, 1900 / Math.max(w, h)); if (Math.max(w, h) * k < 1300) k = 1300 / Math.max(w, h);
-    w = Math.round(w * k); h = Math.round(h * k);
+    let z = Math.min(1, 1900 / Math.max(w, h)); if (Math.max(w, h) * z < 1300) z = 1300 / Math.max(w, h);
+    w = Math.round(w * z); h = Math.round(h * z);
     const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
     let d; try { d = c.toDataURL('image/jpeg', .84) } catch (e) { throw new Error('cors') }
     if (d.length > 1400000) d = c.toDataURL('image/jpeg', .7);
     const t = Date.now();
-    await db.ref(IMGROOT + '/' + ROOM).set({ d, n: name, t });
-    await RREF().child('cfg').update({ imgT: t, imgN: name, map: 'imagen' });
-    toast('Imagen lista ✔');
+    await db.ref(`${IMGROOT}/${ROOM}/${k}`).set({ d, n: name, t });
+    await RREF().child('cfg/imgs/' + k).set({ n: name, t });
+    toast('Imagen lista ✔'); imgBusy = false; return true;
   } catch (e) {
     toast(e.message === 'cors' ? 'Ese link no deja usar la imagen. Descárgala y súbela con 📷' : 'No se pudo cargar esa imagen');
+    imgBusy = false; return false;
   }
-  imgBusy = false;
 }
+const selMaps = () => { const m = cfg().maps; return Array.isArray(m) && m.length ? m.slice() : ['grande'] };
+async function toggleMap(k) {
+  if (!isHost()) return;
+  const sel = selMaps();
+  if (sel.includes(k)) { if (sel.length === 1) return toast('Tiene que quedar al menos un mapa'); return RREF().child('cfg/maps').set(sel.filter(x => x !== k)) }
+  if (isGal(k) && !(cfg().imgs || {})[k]) { const it = GAL[+k.slice(1)]; if (!(await storeImage(k, () => loadFirst(galUrls(it)), it.n))) return }
+  RREF().child('cfg/maps').set([...selMaps().filter(x => x !== k), k]);
+}
+async function addUserImage(getImg, name) { const k = 'u' + Date.now().toString(36); if (await storeImage(k, getImg, name)) RREF().child('cfg/maps').set([...selMaps(), k]) }
 function useFile(inp) {
   const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
   const name = f.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Foto';
-  setMapImage(() => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => loadImg(fr.result, false).then(res, rej); fr.onerror = rej; fr.readAsDataURL(f) }), name);
+  addUserImage(() => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => loadImg(fr.result, false).then(res, rej); fr.onerror = rej; fr.readAsDataURL(f) }), name);
 }
 function useUrl() {
   const u = $('imgUrl').value.trim(); if (!/^https?:\/\//i.test(u)) return toast('Pega un link que empiece con http');
-  setMapImage(() => loadImg(u, true), (u.split('/').pop() || 'Imagen').split('?')[0].slice(0, 40));
+  addUserImage(() => loadImg(u, true), (u.split('/').pop() || 'Imagen').split('?')[0].slice(0, 40)); $('imgUrl').value = '';
 }
-function pickGal(i) { const it = GAL[i]; setMapImage(() => loadFirst(galUrls(it)), it.n) }
-function renderImgBox() {
-  const c = cfg(), on = c.map === 'imagen', host = isHost();
-  $('lImg').classList.toggle('hide', !on); if (!on) return;
-  watchImg();
+function mapName(k) { if (k === 'grande') return 'Mundo grande'; if (k === 'chico') return 'Mundo chico'; if (isGal(k)) return (GAL[+k.slice(1)] || {}).n || 'Pintura'; return ((cfg().imgs || {})[k] || {}).n || 'Imagen' }
+function renderMaps() {
+  const c = cfg(), host = isHost(), sel = selMaps(), imgs = c.imgs || {};
+  preloadMaps();
+  const keys = ['grande', 'chico', ...GAL.map((_, i) => 'g' + i), ...Object.keys(imgs).filter(k => k[0] === 'u')];
+  const tile = k => {
+    const on = sel.includes(k);
+    if (!host && !on) return '';
+    let bg = '';
+    if (isGal(k)) bg = `background-image:url('${galThumb(GAL[+k.slice(1)], 330)}')`;
+    else if (k[0] === 'u' && imgReady(k)) bg = `background-image:url('${IMGS[k].im.src}')`;
+    else if (k === 'grande' || k === 'chico') bg = `background:linear-gradient(135deg,#5c9443 0 50%,#b06a3a 50% 100%)`;
+    return `<button class="${on ? 'on' : ''}" style="${bg}" ${host ? `onclick="toggleMap('${k}')"` : ''}>${on ? '<i>✔</i>' : ''}<small>${esc(mapName(k))}</small></button>`;
+  };
+  const h = keys.map(tile).join('');
+  if ($('mapSel').dataset.h !== h) { $('mapSel').dataset.h = h; $('mapSel').innerHTML = h }
   $('imgCtl').classList.toggle('hide', !host);
-  const ready = IMG.im && IMG.t === c.imgT, pv = $('imgPrev');
-  pv.style.backgroundImage = ready ? `url("${IMG.im.src}")` : 'none';
-  pv.innerHTML = ready ? '' : `<span>${c.imgT ? 'Cargando imagen…' : host ? 'Elige una imagen: será el mapa donde todos se esconden' : 'El anfitrión todavía no eligió la imagen'}</span>`;
-  const gh = GAL.map((it, i) => `<button class="${c.imgN === it.n ? 'on' : ''}" style="background-image:url('${galThumb(it, 330)}')" onclick="pickGal(${i})"><small>${esc(it.n)}</small></button>`).join('');
-  if ($('gal').dataset.h !== gh) { $('gal').dataset.h = gh; $('gal').innerHTML = gh }
+  $('mapHint').textContent = sel.length > 1 ? `${sel.length} mapas: cambian en cada ronda` : 'Un solo mapa';
 }
 function zoneAt(x, y) { const z = BG && BG.zones.find(z => x >= z.x0 && x < z.x1 && y >= z.y0 && y < z.y1); return z ? (z.theme === 'imagen' ? 'la imagen' : MAPS[z.theme]) : 'el camino' }
 function bgColor(x, y) { x = clamp(Math.floor(x), 0, W - 1); y = clamp(Math.floor(y), 0, H - 1); const o = (y * W + x) * 4, d = BG.data; return (d[o] << 16) | (d[o + 1] << 8) | d[o + 2] }
 
-/* ======================= FIGURA (silueta que se pinta) ======================= */
-const FW = 56, FH = 110;
-const SIL = new Path2D();
-SIL.moveTo(41, 15); SIL.arc(28, 15, 13, 0, 6.2832); SIL.closePath();
-SIL.rect(23, 25, 10, 8);
-[[11, 31, 34, 42, 10], [2, 33, 10, 37, 5], [44, 33, 10, 37, 5], [15, 66, 11, 43, 5], [30, 66, 11, 43, 5]].forEach(([x, y, w, h, r]) => {   // torso, brazos y piernas redondeados
-  SIL.moveTo(x + r, y); SIL.arcTo(x + w, y, x + w, y + h, r); SIL.arcTo(x + w, y + h, x, y + h, r); SIL.arcTo(x, y + h, x, y, r); SIL.arcTo(x, y, x + w, y, r); SIL.closePath();
-});
-const MASKB = new Uint8Array(FW * FH), MASKPTS = [];
-(() => {
-  const cv = document.createElement('canvas'); cv.width = FW; cv.height = FH; const c = cv.getContext('2d');
-  c.fillStyle = '#fff'; c.fill(SIL, 'nonzero'); const d = c.getImageData(0, 0, FW, FH).data;
-  for (let i = 0; i < FW * FH; i++) if (d[i * 4 + 3] > 110) { MASKB[i] = 1; MASKPTS.push([i % FW, Math.floor(i / FW)]) }
-})();
-const inFig = (lx, ly) => lx >= 0 && ly >= 0 && lx < FW && ly < FH && MASKB[(ly | 0) * FW + (lx | 0)] === 1;
+/* ======================= FIGURA (silueta que se pinta, con poses) ======================= */
+const FW = 110, FH = 110;   // caja de la figura: todas las poses caben dentro
+const WHITE = '#f2f2f0';    // el personaje empieza blanco
+function rrPath(p, x, y, w, h, r) { p.moveTo(x + r, y); p.arcTo(x + w, y, x + w, y + h, r); p.arcTo(x + w, y + h, x, y + h, r); p.arcTo(x, y + h, x, y, r); p.arcTo(x, y, x + w, y, r); p.closePath() }
+// partes: brazos y piernas primero, luego torso, cuello y cabeza (para el relieve)
+const POSE_DEF = {
+  parado: { n: 'Parado', i: '🧍', top: 2, sh: [61, 109, 26, 6], parts: [['r', 29, 33, 10, 37, 5], ['r', 71, 33, 10, 37, 5], ['r', 42, 66, 11, 43, 5], ['r', 57, 66, 11, 43, 5], ['r', 38, 31, 34, 42, 10], ['r', 50, 25, 10, 8, 2], ['c', 55, 15, 13]] },
+  agachado: { n: 'Agachado', i: '🧎', top: 30, sh: [59, 109, 32, 6], parts: [['r', 34, 88, 18, 21, 7], ['r', 58, 88, 18, 21, 7], ['r', 25, 66, 11, 28, 5], ['r', 74, 66, 11, 28, 5], ['r', 36, 62, 38, 32, 11], ['r', 50, 55, 10, 9, 2], ['c', 55, 43, 13]] },
+  acostado: { n: 'Acostado', i: '🛌', top: 58, sh: [60, 103, 56, 9], parts: [['r', 70, 72, 38, 11, 5], ['r', 70, 87, 38, 11, 5], ['r', 32, 58, 36, 10, 5], ['r', 32, 101, 36, 8, 4], ['r', 28, 68, 44, 32, 11], ['r', 21, 79, 9, 10, 2], ['c', 12, 84, 11]] }
+};
+function makeRelief(parts) {   // relieve 3D: luz desde arriba a la izquierda sobre cada parte del cuerpo
+  const P = 3, c = document.createElement('canvas'); c.width = FW * P; c.height = FH * P; const x = c.getContext('2d'); x.scale(P, P);
+  parts.forEach(([t, a, b, w, h, r]) => {
+    x.save(); x.beginPath();
+    if (t === 'c') x.arc(a, b, w, 0, 6.2832); else rrPath(x, a, b, w, h, r);
+    x.clip(); x.clearRect(0, 0, FW, FH);
+    if (t === 'c') { const g = x.createRadialGradient(a - w * .4, b - w * .45, 1, a, b, w * 1.05); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.35, 'rgba(255,255,255,.08)'); g.addColorStop(.7, 'rgba(0,0,0,.08)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = g; x.fillRect(0, 0, FW, FH) }
+    else {
+      const hor = w >= h, g = hor ? x.createLinearGradient(0, b, 0, b + h) : x.createLinearGradient(a, 0, a + w, 0);
+      g.addColorStop(0, 'rgba(255,255,255,.42)'); g.addColorStop(.3, 'rgba(255,255,255,.1)'); g.addColorStop(.62, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = g; x.fillRect(0, 0, FW, FH);
+    }
+    x.restore();
+  });
+  return c;
+}
+const POSES = {};
+for (const [k, d] of Object.entries(POSE_DEF)) {
+  const sil = new Path2D(); d.parts.forEach(([t, a, b, w, h, r]) => { if (t === 'c') { sil.moveTo(a + w, b); sil.arc(a, b, w, 0, 6.2832); sil.closePath() } else rrPath(sil, a, b, w, h, r) });
+  const cv = document.createElement('canvas'); cv.width = FW; cv.height = FH; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fill(sil);
+  const dd = c.getImageData(0, 0, FW, FH).data, mask = new Uint8Array(FW * FH), pts = [];
+  for (let i = 0; i < FW * FH; i++) if (dd[i * 4 + 3] > 110) { mask[i] = 1; pts.push([i % FW, Math.floor(i / FW)]) }
+  POSES[k] = Object.assign({ k, sil, mask, pts, relief: makeRelief(d.parts) }, d);
+}
+const POSEK = Object.keys(POSES);
+const poseOf = f => POSES[(f && f.p) || 'parado'] || POSES.parado;
 // ¿El disparo en (sx,sy) con radio r toca a la figura?
 function figHit(f, sx, sy, r) {
   if (!f) return false;
-  const lx = sx - f.x, ly = sy - f.y; if (lx < -r || ly < -r || lx > FW + r || ly > FH + r) return false;
-  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r && inFig(Math.round(lx + dx), Math.round(ly + dy))) return true;
+  const m = poseOf(f).mask, lx = sx - f.x, ly = sy - f.y; if (lx < -r || ly < -r || lx > FW + r || ly > FH + r) return false;
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (dx * dx + dy * dy > r * r) continue; const X = Math.round(lx + dx), Y = Math.round(ly + dy); if (X >= 0 && Y >= 0 && X < FW && Y < FH && m[Y * FW + X]) return true }
   return false;
 }
 const FIGC = new Map();   // imagen de cada figura (dataURL → Image)
@@ -867,7 +942,7 @@ function hslHex(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12,
 const PC = id => { const g = R && R.g, ord = (g && g.order) || seatOrder(), i = Math.max(0, ord.indexOf(id)); return i < PCOLS.length ? PCOLS[i] : hslHex((i * 137.5) % 360, 95, 58) };   // del 9.º en adelante, colores generados
 const isBot = id => !!(P(id) && P(id).bot);
 const isAuto = id => { const x = P(id); return !x || x.bot || x.online === false };
-const DEFCFG = { hide: 90, hunt: 75, map: 'grande', laps: 1 };
+const DEFCFG = { hide: 90, hunt: 75, maps: ['grande'], laps: 1 };
 const cfg = () => Object.assign({}, DEFCFG, (R && R.cfg) || {});
 
 function getName() { const n = $('inName').value.trim(); if (!n) { toast('Escribe tu nombre'); $('inName').focus(); return null } localStorage.setItem('cf_name', n); return n }
@@ -875,6 +950,7 @@ async function createRoom() {
   const name = getName(); if (!name) return;
   let code; do { code = Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random() * 32 | 0]).join('') } while ((await db.ref(ROOT + '/' + code + '/host').once('value')).exists());
   const c = Object.assign({}, DEFCFG, JSON.parse(localStorage.getItem('cf_cfg') || 'null') || {});
+  c.maps = (Array.isArray(c.maps) ? c.maps : ['grande']).filter(k => k === 'grande' || k === 'chico'); if (!c.maps.length) c.maps = ['grande']; delete c.imgs; delete c.map; delete c.imgT; delete c.imgN;   // las imágenes son de cada sala
   await db.ref(ROOT + '/' + code).set({ host: PID, status: 'lobby', created: Date.now(), lastActive: Date.now(), cfg: c, players: { [PID]: { name, uid: ACCT_UID, seat: 0, online: true } } });
   enter(code);
 }
@@ -989,11 +1065,9 @@ function renderLobby() {
   const opt = (el, k, list) => { $(el).innerHTML = list.map(([v, t, s]) => `<button class="${c[k] === v ? 'on' : ''}" onclick='setCfg("${k}",${JSON.stringify(v)})'>${t}${s ? `<small>${s}</small>` : ''}</button>`).join('') };
   opt('cfgHide', 'hide', [[60, '60 s'], [90, '90 s'], [120, '2 min'], [180, '3 min']]);
   opt('cfgHunt', 'hunt', [[45, '45 s'], [75, '75 s'], [100, '100 s']]);
-  if (c.map !== 'chico' && c.map !== 'imagen') c.map = 'grande';
-  opt('cfgMap', 'map', [['grande', 'Grande', '4 zonas'], ['chico', 'Chico', '2 zonas'], ['imagen', 'Imagen', 'foto o pintura']]);
-  renderImgBox();
+  renderMaps();
   opt('cfgLaps', 'laps', [[1, '1', `${ids.length} rondas`], [2, '2', `${ids.length * 2} rondas`]]);
-  $('lCfgTxt').innerHTML = `Esconderse <b>${c.hide} s</b> · Caza <b>${c.hunt} s</b> · Mapa <b>${c.map === 'imagen' ? 'imagen' + (c.imgN ? ': ' + esc(c.imgN) : '') : c.map === 'chico' ? 'chico (2 zonas)' : 'grande (4 zonas)'}</b> · <b>${c.laps}</b> vuelta${c.laps > 1 ? 's' : ''}`;
+  $('lCfgTxt').innerHTML = `Esconderse <b>${c.hide} s</b> · Caza <b>${c.hunt} s</b> · Mapas <b>${selMaps().length}</b> · <b>${c.laps}</b> vuelta${c.laps > 1 ? 's' : ''}`;
 }
 function setCfg(k, v) { if (!isHost()) return; RREF().child('cfg/' + k).set(v); localStorage.setItem('cf_cfg', JSON.stringify(Object.assign(cfg(), { [k]: v }))) }
 const pendingBots = new Set();   // bots recién agregados que todavía no llegan de la base de datos
@@ -1019,7 +1093,7 @@ function totalRounds(g) { return (g.order || []).length * (+cfg().laps || 1) }
 async function startGame() {
   if (!isHost()) return;
   const order = seatOrder(); if (order.length < 2) return toast('Faltan jugadores');
-  if (cfg().map === 'imagen' && !(IMG.im && IMG.t === cfg().imgT)) return toast('Primero elige la imagen del mapa');
+  if (selMaps().some(k => isImgKey(k) && !(cfg().imgs || {})[k])) return toast('Hay una imagen que todavía no carga');
   const startedAt = Date.now(), t0 = R.g && R.g.theme0 != null ? R.g.theme0 : Math.floor(Math.random() * MAPK.length);
   const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
   let hord = []; for (let l = 0; l < (+cfg().laps || 1); l++) { let o = shuf(order); if (hord.length && o[0] === hord[hord.length - 1]) o.push(o.shift()); hord = hord.concat(o) }   // nadie es asesino dos veces seguidas
@@ -1030,9 +1104,11 @@ async function startGame() {
 async function newRound(i) {
   const g = R.g, c = cfg(), hunter = hunterOf(g, i);
   db.ref(MOVROOT + '/' + ROOM).remove().catch(() => {});
-  const all = MAPK.slice().sort(() => Math.random() - .5), theme = c.map === 'imagen' ? 'imagen' : (c.map === 'chico' ? all.slice(0, 2) : all).join(',');   // zonas mezcladas cada ronda
+  const maps = selMaps().filter(k => !isImgKey(k) || (c.imgs || {})[k]), opts = maps.length > 1 ? maps.filter(k => k !== g.mapk) : maps;
+  const mk = opts[Math.floor(Math.random() * opts.length)] || 'grande';   // un mapa distinto en cada ronda
+  const all = MAPK.slice().sort(() => Math.random() - .5), theme = isImgKey(mk) ? 'img:' + mk : (mk === 'chico' ? all.slice(0, 2) : all).join(',');
   await RREF().child('g').update({
-    round: i, hunter, theme, seed: Math.random().toString(36).slice(2, 10), phase: 'intro', phaseEnd: now() + INTRO,
+    round: i, hunter, theme, mapk: mk, seed: Math.random().toString(36).slice(2, 10), phase: 'intro', phaseEnd: now() + INTRO,
     figs: null, shots: null, dead: null, weapon: null, pts: null, hp: HPMAX, huntStart: 0, huntDur: c.hunt * 1000
   });
 }
@@ -1061,18 +1137,18 @@ async function hostTick() {
 }
 function randSpot(rr) { const z = BG.zones[Math.floor(rr() * BG.zones.length)]; return { x: Math.round(z.x0 + 30 + rr() * (z.x1 - z.x0 - FW - 60)), y: Math.round(z.y0 + 30 + rr() * (z.y1 - z.y0 - FH - 60)) } }
 function botFig(g, id) {   // el bot copia el fondo con algunos errores (manchas)
-  const bg = useMap(g), rr = rng(g.seed + id), q = .55 + rr() * .35, { x, y } = randSpot(rr);
+  const bg = useMap(g), rr = rng(g.seed + id), q = .55 + rr() * .35, { x, y } = randSpot(rr), p = POSEK[Math.floor(rr() * POSEK.length)];
   const c = document.createElement('canvas'); c.width = FW; c.height = FH; const cx = c.getContext('2d');
   cx.drawImage(bg.cv, x, y, FW, FH, 0, 0, FW, FH);
   const im = cx.getImageData(0, 0, FW, FH), d = im.data;
   for (let i = 0; i < FW * FH; i++) {
-    if (!MASKB[i]) { d[i * 4 + 3] = 0; continue }
     if (rr() > q) { const k = (rr() < .5 ? -1 : 1) * (18 + rr() * 22); d[i * 4] += k; d[i * 4 + 1] += k; d[i * 4 + 2] += k }
   }
   cx.putImageData(im, 0, 0);
-  return { x, y, img: encodeFig(c), b: 1 };
+  return { x, y, p, img: encodeFig(c), b: 1 };
 }
 async function startHunt() {
+  if (!useMap(R.g)) return;   // el anfitrión todavía descarga la imagen
   const g = R.g, t = now(), figs = g.figs || {}, u = {}, hs = hiders(g);
   hs.forEach(id => {
     if (figs[id]) return;
@@ -1087,7 +1163,7 @@ async function startHunt() {
 async function botShoot() {
   const g = R.g, al = aliveHiders(g); if (!al.length) return;
   let x, y;
-  if (Math.random() < .38) { const id = al[Math.floor(Math.random() * al.length)], f = (g.figs || {})[id]; if (!f) return; const [i, j] = MASKPTS[Math.floor(Math.random() * MASKPTS.length)]; x = f.x + i + (Math.random() - .5) * 50; y = f.y + j + (Math.random() - .5) * 50 }
+  if (Math.random() < .38) { const id = al[Math.floor(Math.random() * al.length)], f = (g.figs || {})[id]; if (!f) return; const pts = poseOf(f).pts, [i, j] = pts[Math.floor(Math.random() * pts.length)]; x = f.x + i + (Math.random() - .5) * 50; y = f.y + j + (Math.random() - .5) * 50 }
   else { const z = BG.zones[Math.floor(Math.random() * BG.zones.length)]; x = z.x0 + Math.random() * (z.x1 - z.x0); y = z.y0 + Math.random() * (z.y1 - z.y0) }
   await shootAt(clamp(x, 0, W), clamp(y, 0, H));
 }
@@ -1119,48 +1195,48 @@ async function finish() {
 async function again() { if (!isHost()) return; await RREF().update({ status: 'lobby', g: null, startedAt: null }) }
 
 /* ======================= MI FIGURA (pintura local) ======================= */
-const ME = { key: '', x: 0, y: 0, fx: 0, fy: 0, cv: document.createElement('canvas'), undo: [], dirtyUp: false, upT: null, blank: true };
+const ME = { key: '', x: 0, y: 0, fx: 0, fy: 0, pose: 'parado', cv: document.createElement('canvas'), undo: [], dirtyUp: false, upT: null, blank: true };
 ME.cv.width = FW; ME.cv.height = FH; ME.cx = ME.cv.getContext('2d', { willReadFrequently: true });
-let TOOL = 'brush', LASTPAINT = 'brush', SIZE = 4, CUR = 0x7f7f7f, PAL = [], OUTL = false;   // sin contorno: te ves como te ve el asesino
+let TOOL = 'brush', LASTPAINT = 'brush', SIZE = 4, FORCE = .8, CUR = 0x7f7f7f, PAL = [], OUTL = false;   // sin contorno: te ves como te ve el asesino
 const amHunter = () => R && R.g && R.g.hunter === PID;
 const canPaint = () => R && R.g && R.g.phase === 'hide' && !amHunter() && now() < R.g.phaseEnd;
-function resetFig(col) { const c = ME.cx; c.clearRect(0, 0, FW, FH); c.fillStyle = col; c.fill(SIL); ME.blank = true }
+const myPose = () => POSES[ME.pose] || POSES.parado;
+function resetFig() { const c = ME.cx; c.clearRect(0, 0, FW, FH); c.fillStyle = WHITE; c.fillRect(0, 0, FW, FH); ME.blank = true }
 function syncMyFig() {
   const g = R.g; if (!g || amHunter()) return;
   const key = ROOM + ':' + R.startedAt + ':' + g.round + ':' + g.seed;
   if (ME.key === key) return;
-  ME.key = key; ME.undo = []; ME.dirtyUp = false; PAL = [];
-  resetFig(PC(PID));
+  ME.key = key; ME.undo = []; ME.dirtyUp = false; PAL = []; ME.pose = 'parado';
+  resetFig();
   const f = (g.figs || {})[PID];
-  if (f) { ME.x = f.x; ME.y = f.y; if (f.img) { const im = new Image(); im.onload = () => { ME.cx.clearRect(0, 0, FW, FH); ME.cx.drawImage(im, 0, 0); ME.blank = false; dirty = true }; im.src = f.img } }
+  if (f) { ME.x = f.x; ME.y = f.y; ME.pose = f.p || 'parado'; if (f.img) { const im = new Image(); im.onload = () => { ME.cx.clearRect(0, 0, FW, FH); ME.cx.drawImage(im, 0, 0); ME.blank = false; dirty = true }; im.src = f.img } }
   else { const sp = randSpot(Math.random); ME.x = sp.x; ME.y = sp.y }
-  ME.fx = ME.x; ME.fy = ME.y; setTool('brush'); renderPal(); camReady = false;
+  ME.fx = ME.x; ME.fy = ME.y; setTool('brush'); renderPal(); renderPoseBtn(); camReady = false;
 }
-function touched() { ME.dirtyUp = true; clearTimeout(ME.upT); ME.upT = setTimeout(upload, 900); dirty = true }
+// los demás te ven moverte y pintarte casi en vivo (se envía como máximo cada 0,6 s)
+function touched() { ME.dirtyUp = true; dirty = true; if (!ME.upT) ME.upT = setTimeout(upload, 600) }
 function upload() {
-  clearTimeout(ME.upT); if (!R || !R.g || R.g.phase !== 'hide' || amHunter() || !ME.dirtyUp) return;
+  clearTimeout(ME.upT); ME.upT = null; if (!R || !R.g || R.g.phase !== 'hide' || amHunter() || !ME.dirtyUp) return;
   ME.dirtyUp = false;
-  RREF().child('g/figs/' + PID).set({ x: ME.x, y: ME.y, img: ME.blank ? '' : encodeFig(ME.cv) }).catch(() => { ME.dirtyUp = true });
+  RREF().child('g/figs/' + PID).set({ x: ME.x, y: ME.y, p: ME.pose, img: ME.blank ? '' : encodeFig(ME.cv) }).catch(() => { ME.dirtyUp = true });
 }
-function pushUndo() { ME.undo.push({ d: ME.cx.getImageData(0, 0, FW, FH), b: ME.blank }); if (ME.undo.length > 30) ME.undo.shift() }
+function pushUndo() { ME.undo.push({ d: ME.cx.getImageData(0, 0, FW, FH), b: ME.blank, p: ME.pose }); if (ME.undo.length > 30) ME.undo.shift() }
 function undo() { if (!canPaint()) return; const u = ME.undo.pop(); if (!u) return toast('Nada que deshacer'); ME.cx.putImageData(u.d, 0, 0); ME.blank = u.b; touched() }
-const palPick = () => { const p = PAL.slice(0, 4); return p.length ? p[Math.floor(Math.random() * p.length)] : CUR };
 function paintSeg(a, b) {   // a y b en coordenadas de la figura
-  const c = ME.cx; c.save(); c.clip(SIL);
-  if (TOOL === 'brush') { c.strokeStyle = hex(CUR); c.fillStyle = hex(CUR); c.lineCap = 'round'; c.lineWidth = SIZE * 2; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x + .01, b.y); c.stroke() }
-  else {   // spray: nube de puntitos del color elegido, más densa al centro (como un aerosol)
-    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 1.5)), rad = SIZE * 2.4, n = Math.round(SIZE * SIZE * 1.6 + 6);
+  const c = ME.cx; c.save(); c.clip(myPose().sil);
+  if (TOOL === 'brush') { c.globalAlpha = FORCE; c.strokeStyle = hex(CUR); c.lineCap = 'round'; c.lineWidth = SIZE * 2; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x + .01, b.y); c.stroke() }
+  else {   // spray: nube de puntitos del color elegido, más densa al centro (como un aerosol); la fuerza = cuánta pintura sale
+    const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 1.5)), rad = SIZE * 2.4, n = Math.round((SIZE * SIZE * 1.6 + 6) * FORCE);
     for (let s = 0; s <= steps; s++) {
       const x = a.x + (b.x - a.x) * s / steps, y = a.y + (b.y - a.y) * s / steps;
-      for (let k = 0; k < n; k++) { const an = Math.random() * 6.283, d = Math.pow(Math.random(), 1.3) * rad, v = Math.random(); c.fillStyle = hex(v < .7 ? CUR : sh(CUR, v < .85 ? -1 : 1)); c.globalAlpha = .55 + Math.random() * .45; c.fillRect(x + Math.cos(an) * d - .6, y + Math.sin(an) * d - .6, 1.2, 1.2) }
+      for (let k = 0; k < n; k++) { const an = Math.random() * 6.283, d = Math.pow(Math.random(), 1.3) * rad, v = Math.random(); c.fillStyle = hex(v < .7 ? CUR : sh(CUR, v < .85 ? -1 : 1)); c.globalAlpha = (.55 + Math.random() * .45) * (.4 + FORCE * .6); c.fillRect(x + Math.cos(an) * d - .6, y + Math.sin(an) * d - .6, 1.2, 1.2) }
     }
-    c.globalAlpha = 1;
   }
   c.restore(); ME.blank = false; touched();
 }
-function fillAll() { pushUndo(); ME.cx.save(); ME.cx.fillStyle = hex(CUR); ME.cx.fill(SIL); ME.cx.restore(); ME.blank = false; touched() }
+function fillAll() { pushUndo(); ME.cx.save(); ME.cx.globalAlpha = FORCE; ME.cx.fillStyle = hex(CUR); ME.cx.fill(myPose().sil); ME.cx.restore(); ME.blank = false; touched() }
 function pickAt(wx, wy) { if (!BG) return; setColor(bgColor(wx, wy)); sfx.pick(); setTool(LASTPAINT) }
-function setColor(c) { CUR = c; PAL = [c, ...PAL.filter(x => x !== c)].slice(0, 6); renderPal() }
+function setColor(c) { CUR = c; PAL = [c, ...PAL.filter(x => x !== c)].slice(0, 6); renderPal(); if (!$('cpanel').classList.contains('hide')) cpSync() }
 function renderPal() {
   $('swCur').style.background = hex(CUR);
   $('swPal').innerHTML = PAL.slice(1).map(c => `<button class="sw" style="background:${hex(c)}" onclick="setColor(${c})"></button>`).join('');
@@ -1170,8 +1246,43 @@ function setTool(t) {
   TOOL = t; if (t === 'brush' || t === 'spray') LASTPAINT = t;
   document.querySelectorAll('#barPaint .tb[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
 }
-function setSize(s) { SIZE = s; document.querySelectorAll('#szBox button').forEach(b => b.classList.toggle('on', +b.dataset.s === s)) }
+function setPose(k) { if (!canPaint() || !POSES[k]) return; ME.pose = k; renderPoseBtn(); touched(); sendMov(true); toast(POSES[k].i + ' ' + POSES[k].n) }
+function nextPose() { setPose(POSEK[(POSEK.indexOf(ME.pose) + 1) % POSEK.length]) }
+function renderPoseBtn() { const P = myPose(); $('btnPose').innerHTML = `${P.i}<small>${P.n}</small>` }
 function toggleOutline() { OUTL = !OUTL; $('btnOutline').classList.toggle('on', OUTL); dirty = true; toast(OUTL ? 'Contorno visible (solo tú lo ves)' : 'Sin contorno: así te ve el asesino') }
+
+/* ---------- panel de color: cualquier color + tamaño y fuerza del pincel/spray ---------- */
+let HSV = [0, 0, .5];
+function rgb2hsv(c) { const r = (c >> 16 & 255) / 255, g = (c >> 8 & 255) / 255, b = (c & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360 } return [h, mx ? d / mx : 0, mx] }
+function hsv2rgb(h, s, v) { const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)) }; return rgb(f(5) * 255, f(3) * 255, f(1) * 255) }
+const PRESETS = [0xffffff, 0xd8d8d8, 0x9a9a9a, 0x555555, 0x111111, 0x6b3e1e, 0xa8703f, 0xd9b48a, 0x3f7a32, 0x6eaa4c, 0x1e5a86, 0x5aa8d0, 0xd0283a, 0xf28a1e, 0xf2c230, 0x8a3aa0];
+function openCP() { if (!canPaint()) return; HSV = rgb2hsv(CUR); $('cpanel').classList.remove('hide'); $('cpPre').innerHTML = PRESETS.map(c => `<button style="background:${hex(c)}" onclick="setColor(${c});HSV=rgb2hsv(${c});cpSync()"></button>`).join(''); cpSync() }
+function closeCP() { $('cpanel').classList.add('hide') }
+function bar(id, frac) { $(id).style.setProperty('--f', (frac * 100).toFixed(1) + '%') }
+function cpSync() {
+  const cv = $('cpSV'), x = cv.getContext('2d'), w = cv.width, h = cv.height;
+  x.fillStyle = hex(hsv2rgb(HSV[0], 1, 1)); x.fillRect(0, 0, w, h);
+  let g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const px = HSV[1] * w, py = (1 - HSV[2]) * h; x.strokeStyle = '#000'; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 7, 0, 6.28); x.stroke(); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.stroke();
+  const hc = $('cpH'), hx = hc.getContext('2d'); for (let i = 0; i < hc.width; i++) { hx.fillStyle = hex(hsv2rgb(i / hc.width * 360, 1, 1)); hx.fillRect(i, 0, 1, hc.height) }
+  const hp = HSV[0] / 360 * hc.width; hx.fillStyle = '#000'; hx.fillRect(hp - 3, 0, 6, hc.height); hx.fillStyle = '#fff'; hx.fillRect(hp - 1.5, 0, 3, hc.height);
+  $('cpPrev').style.background = hex(CUR); $('cpHex').textContent = hex(CUR).toUpperCase();
+  bar('cpSizeBar', (SIZE - 1) / 23); $('cpSizeV').textContent = SIZE; bar('cpForceBar', (FORCE - .1) / .9); $('cpForceV').textContent = Math.round(FORCE * 100) + '%';
+}
+function cpDrag(el, fn) {
+  let on = false;
+  const go = e => { const p = localXY(el, e); fn(clamp(p.x / el.offsetWidth, 0, 1), clamp(p.y / el.offsetHeight, 0, 1)) };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); on = true; try { el.setPointerCapture(e.pointerId) } catch (x) {} go(e) });
+  el.addEventListener('pointermove', e => { if (on) go(e) });
+  el.addEventListener('pointerup', () => on = false); el.addEventListener('pointercancel', () => on = false);
+}
+function cpApply() { CUR = hsv2rgb(HSV[0], HSV[1], HSV[2]); renderPal(); cpSync() }
+cpDrag($('cpSV'), (u, v) => { HSV[1] = u; HSV[2] = 1 - v; cpApply() });
+cpDrag($('cpH'), u => { HSV[0] = u * 359.9; cpApply() });
+cpDrag($('cpSizeBar'), u => { SIZE = Math.round((1 + u * 23) * 2) / 2; cpSync() });
+cpDrag($('cpForceBar'), u => { FORCE = Math.round((.1 + u * .9) * 100) / 100; cpSync() });
+function cpDone() { setColor(CUR); closeCP() }
 
 /* ======================= CAMINAR (joystick / teclado) ======================= */
 const SPEED = 230;                     // píxeles del mundo por segundo
@@ -1193,7 +1304,8 @@ addEventListener('keyup', e => { const k = KMAP[(e.key || '').toLowerCase()]; if
 addEventListener('blur', () => KEYS.clear());
 function sendMov(force) {
   const t = Date.now(); if (!force && t - lastMovSend < 110) return; lastMovSend = t;
-  db.ref(`${MOVROOT}/${ROOM}/${PID}`).set({ x: ME.x, y: ME.y, w: walking ? 1 : 0, r: R.g.round }).catch(() => {});
+  if (!R || !R.g) return;
+  db.ref(`${MOVROOT}/${ROOM}/${PID}`).set({ x: ME.x, y: ME.y, w: walking ? 1 : 0, r: R.g.round, p: ME.pose }).catch(() => {});
 }
 function moveStep(dt) {
   if (!R || !R.g || amHunter()) return;
@@ -1221,9 +1333,9 @@ function sizeCanvas() {
   cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); dirty = true;
 }
 function fitScale() { return Math.min(VW / W, VH / H) }
-function clampView() {   // se puede mover a todos lados: el borde del mapa puede llegar hasta el centro de la pantalla
+function clampView() {   // se puede mover a todos lados: solo evita perder el mapa de vista por completo
   const mw = W * V.s, mh = H * V.s;
-  V.ox = clamp(V.ox, VW / 2 - mw, VW / 2); V.oy = clamp(V.oy, VH / 2 - mh, VH / 2);
+  V.ox = clamp(V.ox, VW * .1 - mw, VW * .9); V.oy = clamp(V.oy, VH * .1 - mh, VH * .9);
 }
 let camFree = false;   // al esconderte: arrastra con dos dedos para mirar; al caminar la cámara vuelve a seguirte
 function recenter() { camFree = false; if (followMode()) centerOn(ME.x + FW / 2, ME.y + FH / 2); else fitView() }
@@ -1231,8 +1343,8 @@ function centerOn(x, y) { V.ox = VW / 2 - x * V.s; V.oy = VH / 2 - y * V.s; clam
 function setupCam() {   // al empezar cada fase: el que se esconde va de cerca; el asesino ve todo el mundo
   if (!BG) return;
   camFree = false;
-  if (followMode()) { V.min = .5; V.max = 4; V.s = clamp(Math.min(VH * .3 / FH, VW * .3 / FW), .7, 2.4); centerOn(ME.x + FW / 2, ME.y + FH / 2) }
-  else { V.min = fitScale() * .98; V.max = 4; V.s = V.min; centerOn(W / 2, H / 2) }
+  if (followMode()) { V.min = Math.min(.5, fitScale() * .5); V.max = 8; V.s = clamp(Math.min(VH * .3 / FH, VW * .3 / FW), .7, 2.4); centerOn(ME.x + FW / 2, ME.y + FH / 2) }
+  else { V.min = fitScale() * .5; V.max = 8; V.s = fitScale(); centerOn(W / 2, H / 2) }
   camReady = true;
 }
 function zoomAt(f, sx, sy) {
@@ -1241,8 +1353,8 @@ function zoomAt(f, sx, sy) {
   const mx = (sx - V.ox) / V.s, my = (sy - V.oy) / V.s; V.s = s; V.ox = sx - mx * s; V.oy = sy - my * s; clampView(); dirty = true;
 }
 function zoomBy(f) { zoomAt(f, VW / 2, VH / 2) }
-function fitView() { if (followMode()) { camFree = false; V.s = clamp(Math.min(VH * .3 / FH, VW * .3 / FW), .7, 2.4); centerOn(ME.x + FW / 2, ME.y + FH / 2) } else { V.s = V.min; centerOn(W / 2, H / 2) } }
-new ResizeObserver(() => { sizeCanvas(); if (camReady) { if (!followMode()) V.min = fitScale() * .98; V.s = clamp(V.s, V.min, V.max); clampView() } }).observe($('stage'));
+function fitView() { camFree = followMode(); V.s = clamp(fitScale(), V.min, V.max); centerOn(W / 2, H / 2) }   // ver todo el mapa
+new ResizeObserver(() => { sizeCanvas(); if (camReady) { V.min = Math.min(.5, fitScale() * .5); V.s = clamp(V.s, V.min, V.max); clampView() } }).observe($('stage'));
 const toMap = (sx, sy) => ({ x: (sx - V.ox) / V.s, y: (sy - V.oy) / V.s });
 
 /* ---------- minimapa ---------- */
@@ -1306,7 +1418,7 @@ function inputMode(e) {
   const g = R && R.g; if (!g) return 'pan';
   if (e.button === 2 || e.button === 1) return 'pan';
   if (g.phase === 'hunt' && amHunter()) return 'aim';
-  if (canPaint()) return TOOL === 'pick' ? 'pick' : 'paint';
+  if (canPaint()) { if (TOOL === 'pan') { camFree = true; return 'pan' } return TOOL === 'pick' ? 'pick' : 'paint' }
   return 'pan';
 }
 addEventListener('keydown', e => {
@@ -1316,46 +1428,30 @@ addEventListener('keydown', e => {
 });
 
 /* ======================= DIBUJO ======================= */
-// Relieve 3D: luz desde arriba a la izquierda sobre cada parte del cuerpo (va encima de la pintura)
-const RELIEF = (() => {
-  const P = 4, c = document.createElement('canvas'); c.width = FW * P; c.height = FH * P; const x = c.getContext('2d'); x.scale(P, P);
-  const parts = [['r', 2, 33, 10, 37, 5], ['r', 44, 33, 10, 37, 5], ['r', 15, 66, 11, 43, 5], ['r', 30, 66, 11, 43, 5], ['r', 11, 31, 34, 42, 10], ['r', 23, 25, 10, 8, 2], ['c', 28, 15, 13]];
-  parts.forEach(([t, a, b, w, h, r]) => {
-    x.save(); x.beginPath();
-    if (t === 'c') x.arc(a, b, w, 0, 6.2832); else { x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath() }
-    x.clip(); x.clearRect(0, 0, FW, FH);
-    if (t === 'c') { const g = x.createRadialGradient(a - w * .4, b - w * .45, 1, a, b, w * 1.05); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.35, 'rgba(255,255,255,.08)'); g.addColorStop(.7, 'rgba(0,0,0,.08)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = g; x.fillRect(0, 0, FW, FH) }
-    else {
-      const g = x.createLinearGradient(a, 0, a + w, 0); g.addColorStop(0, 'rgba(255,255,255,.42)'); g.addColorStop(.3, 'rgba(255,255,255,.1)'); g.addColorStop(.62, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = g; x.fillRect(0, 0, FW, FH);
-      const v = x.createLinearGradient(0, b, 0, b + h); v.addColorStop(0, 'rgba(255,255,255,.18)'); v.addColorStop(.15, 'rgba(255,255,255,0)'); v.addColorStop(.85, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.35)'); x.fillStyle = v; x.fillRect(0, 0, FW, FH);
-    }
-    x.restore();
-  });
-  return c;
-})();
 const RELIEF_K = .25;   // intensidad del relieve 3D (1 = fuerte)
-function drawFigAt(src, col, x, y) {   // src: canvas o dataURL de la figura; sin pintura = color chillón
-  const im = typeof src === 'string' ? figImage(src) : src, X = V.ox + x * V.s, Y = V.oy + y * V.s;
-  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(X + (FW / 2 + 6) * V.s, Y + (FH - 1) * V.s, 26 * V.s, 6 * V.s, 0, 0, 6.2832); ctx.fill(); ctx.restore();   // sombra en el suelo
-  if (im) ctx.drawImage(im, X, Y, FW * V.s, FH * V.s);
-  else { ctx.save(); ctx.translate(X, Y); ctx.scale(V.s, V.s); ctx.fillStyle = col; ctx.fill(SIL); ctx.restore() }
-  ctx.save(); ctx.globalAlpha = RELIEF_K; ctx.drawImage(RELIEF, X, Y, FW * V.s, FH * V.s); ctx.restore();
+function drawFigAt(src, col, x, y, pk) {   // src: canvas o dataURL de la figura; sin pintura = blanco
+  const P = POSES[pk] || POSES.parado, im = typeof src === 'string' ? figImage(src) : src, X = V.ox + x * V.s, Y = V.oy + y * V.s;
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(X + (P.sh[0] + 5) * V.s, Y + P.sh[1] * V.s, P.sh[2] * V.s, P.sh[3] * V.s, 0, 0, 6.2832); ctx.fill(); ctx.restore();   // sombra en el suelo
+  ctx.save(); ctx.translate(X, Y); ctx.scale(V.s, V.s); ctx.clip(P.sil);
+  if (im) ctx.drawImage(im, 0, 0, FW, FH); else { ctx.fillStyle = WHITE; ctx.fillRect(0, 0, FW, FH) }
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha = RELIEF_K; ctx.drawImage(P.relief, X, Y, FW * V.s, FH * V.s); ctx.restore();
 }
 const RINGC = new Map(), RPAD = 10;
-function ring(color, w) {   // contorno solo por fuera de la silueta (sin las uniones internas)
-  const k = color + '|' + w; if (RINGC.has(k)) return RINGC.get(k);
-  const P = 4, c = document.createElement('canvas'); c.width = (FW + RPAD * 2) * P; c.height = (FH + RPAD * 2) * P;
-  const x = c.getContext('2d'); x.scale(P, P); x.translate(RPAD, RPAD); x.fillStyle = color;
-  for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832; x.save(); x.translate(Math.cos(a) * w, Math.sin(a) * w); x.fill(SIL); x.restore() }
-  x.globalCompositeOperation = 'destination-out'; x.fill(SIL);
+function ring(color, w, pk) {   // contorno solo por fuera de la silueta (sin las uniones internas)
+  const P = POSES[pk] || POSES.parado, k = color + '|' + w + '|' + P.k; if (RINGC.has(k)) return RINGC.get(k);
+  const S = 3, c = document.createElement('canvas'); c.width = (FW + RPAD * 2) * S; c.height = (FH + RPAD * 2) * S;
+  const x = c.getContext('2d'); x.scale(S, S); x.translate(RPAD, RPAD); x.fillStyle = color;
+  for (let i = 0; i < 24; i++) { const a = i / 24 * 6.2832; x.save(); x.translate(Math.cos(a) * w, Math.sin(a) * w); x.fill(P.sil); x.restore() }
+  x.globalCompositeOperation = 'destination-out'; x.fill(P.sil);
   if (RINGC.size > 60) RINGC.clear(); RINGC.set(k, c); return c;
 }
-function drawOutline(x, y, color, w) {
+function drawOutline(x, y, color, w, pk) {
   const fw = clamp(Math.round(w / V.s * 2) / 2, .5, RPAD - 1);
-  ctx.drawImage(ring(color, fw), V.ox + (x - RPAD) * V.s, V.oy + (y - RPAD) * V.s, (FW + RPAD * 2) * V.s, (FH + RPAD * 2) * V.s);
+  ctx.drawImage(ring(color, fw, pk), V.ox + (x - RPAD) * V.s, V.oy + (y - RPAD) * V.s, (FW + RPAD * 2) * V.s, (FH + RPAD * 2) * V.s);
 }
-function meTag(x, y) {   // marca blanca "TÚ" encima de tu personaje (sin contorno)
-  const cx = V.ox + (x + FW / 2) * V.s, top = V.oy + y * V.s - 6;
+function meTag(x, y, pk) {   // marca blanca "TÚ" encima de tu personaje (sin contorno)
+  const cx = V.ox + (x + FW / 2) * V.s, top = V.oy + (y + (POSES[pk] || POSES.parado).top) * V.s - 6;
   ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - 7, top - 10); ctx.lineTo(cx + 7, top - 10); ctx.lineTo(cx, top); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   label('TÚ', cx, top - 10, '#fff');
 }
@@ -1378,23 +1474,24 @@ function render() {
       if (id === PID) return;
       const m = MOVS[id], f = figs[id], live = m && m.r === g.round; if (!live && !f) return;
       const x = live ? m.x : f.x, y = (live ? m.y : f.y) + (live && m.w ? Math.sin(t / 70) * 2 : 0);
-      ctx.save(); ctx.globalAlpha = .92; drawFigAt(f && f.img, PC(id), x, y); ctx.restore();
-      label(N(id), V.ox + (x + FW / 2) * V.s, V.oy + y * V.s, '#ece6d6');
+      const pk = (live && m.p) || (f && f.p) || 'parado';
+      drawFigAt(f && f.img, PC(id), x, y, pk);
+      label(N(id), V.ox + (x + FW / 2) * V.s, V.oy + (y + POSES[pk].top) * V.s, '#ece6d6');
     });
     const bob = walking ? Math.sin(walkT * 14) * 2 : 0;
-    drawFigAt(ME.cv, PC(PID), ME.x, ME.y + bob);
-    if (OUTL) { drawOutline(ME.x, ME.y + bob, '#000', 3); drawOutline(ME.x, ME.y + bob, '#fff', 1.5) }
-    meTag(ME.x, ME.y + bob);
+    drawFigAt(ME.cv, PC(PID), ME.x, ME.y + bob, ME.pose);
+    if (OUTL) { drawOutline(ME.x, ME.y + bob, '#000', 3, ME.pose); drawOutline(ME.x, ME.y + bob, '#fff', 1.5, ME.pose) }
+    meTag(ME.x, ME.y + bob, ME.pose);
   } else if (hunt || res) {
     const blinkOff = res && Math.floor(t / 650) % 2 === 1;   // al final, los vivos parpadean: con pintura / sin pintura (el fondo de atrás)
     if (res) animUntil = t + 200;
-    hiders(g).forEach(id => { const f = figs[id]; if (f && !(blinkOff && !dead[id])) drawFigAt(f.img, PC(id), f.x, f.y) });
+    hiders(g).forEach(id => { const f = figs[id]; if (f && !(blinkOff && !dead[id])) drawFigAt(f.img, PC(id), f.x, f.y, f.p) });
     hiders(g).forEach(id => {
       const f = figs[id]; if (!f) return;
-      const cx = V.ox + (f.x + FW / 2) * V.s, top = V.oy + f.y * V.s;
-      if (dead[id]) { drawOutline(f.x, f.y, '#000', 4); drawOutline(f.x, f.y, '#d0283a', 2); label('💀 ' + N(id), cx, top, '#ff6b78') }
+      const cx = V.ox + (f.x + FW / 2) * V.s, top = V.oy + (f.y + poseOf(f).top) * V.s;
+      if (dead[id]) { drawOutline(f.x, f.y, '#000', 4, f.p); drawOutline(f.x, f.y, '#d0283a', 2, f.p); label('💀 ' + N(id), cx, top, '#ff6b78') }
       else if (res) label('✔ ' + N(id), cx, top, '#9dffbf');
-      else if (!me && id === PID) meTag(f.x, f.y);
+      else if (!me && id === PID) meTag(f.x, f.y, f.p);
     });
     const r = weap(g).r;
     shotList(g).forEach(s => {
@@ -1433,7 +1530,7 @@ function renderGame() {
   if (pk !== lastPhase) {   // cambio de fase
     lastPhase = pk; closeMenu();
     camReady = false;
-    if (ph === 'hide' && !me) { banner('¡ESCÓNDETE!', 'Camina, elige tu lugar y píntate', '#f2c230'); sfx.start() }
+    if (ph === 'hide' && !me) { ME.dirtyUp = true; upload(); sendMov(true); banner('¡ESCÓNDETE!', 'Camina, elige tu lugar y píntate', '#f2c230'); sfx.start() }
     if (ph === 'hunt') { banner(me ? '¡A CAZAR!' : '¡QUIETO!', me ? 'Toca para apuntar' : 'El asesino abrió los ojos', '#d0283a'); sfx.start(); upload() }
     if (ph === 'result') { sheetMini = false; clearTimeout(sheetT); sheetT = setTimeout(() => { sheetMini = true; renderResult() }, 4000); camReady = false }
     if (ph === 'result') { const al = aliveHiders(g).length; banner(al ? (al > 1 ? `${al} SOBREVIVIERON` : '1 SOBREVIVIÓ') : 'TODOS CAZADOS', 'Fin de la ronda', al ? '#5fd38a' : '#d0283a') }
@@ -1449,14 +1546,14 @@ function renderGame() {
   const deadMe = !me && deadOf(g)[PID];
   $('hRole').className = 'chip ' + (me ? 'k' : deadMe ? 'd' : 'h');
   $('hRole').textContent = me ? '🔪 ASESINO' : deadMe ? '💀 FUERA' : '👤 ESCONDIDO';
-  $('hSub').textContent = `Ronda ${g.round + 1}/${totalRounds(g)}` + (ph === 'hide' && !me ? ` · Estás en ${zoneAt(ME.x + FW / 2, ME.y + FH)}` : (g.theme === 'imagen' ? ` · ${IMG.n || 'Imagen'}` : ` · ${layoutOf(g).length} zonas`));
+  $('hSub').textContent = `Ronda ${g.round + 1}/${totalRounds(g)}` + (ph === 'hide' && !me ? ` · Estás en ${zoneAt(ME.x + FW / 2, ME.y + FH)}` : (BG && BG.name ? ` · ${BG.name}` : ` · ${layoutOf(g).length} zonas`));
   $('hAlive').textContent = (ph === 'hunt' || ph === 'result') ? `👤 ${aliveHiders(g).length}/${hiders(g).length}` + (ph === 'hunt' && !me ? ` · 🔪❤${g.hp ?? HPMAX}` : '') : '';
   // capas
   $('ovIntro').classList.toggle('hide', ph !== 'intro');
   if (ph === 'intro') {
     $('ovIntro').innerHTML = me
       ? `<h2>TÚ ERES EL <em>ASESINO</em></h2><p>Cuando empiece, cierra los ojos. Los demás se van a esconder pintándose como el mapa.</p>`
-      : `<h2>RONDA ${g.round + 1}</h2><p>${g.theme === 'imagen' ? 'Mapa: ' + esc(IMG.n || 'imagen') : 'Zonas: ' + layoutOf(g).map(k => MAPS[k]).join(', ')}. El asesino es…</p>${avHtml(g.hunter, 64)}<h2 style="margin-top:8px;font-size:36px"><em>${esc(N(g.hunter))}</em></h2>`;
+      : `<h2>RONDA ${g.round + 1}</h2><p>${BG && BG.name ? 'Mapa: ' + esc(BG.name) : 'Zonas: ' + layoutOf(g).map(k => MAPS[k]).join(', ')}. El asesino es…</p>${avHtml(g.hunter, 64)}<h2 style="margin-top:8px;font-size:36px"><em>${esc(N(g.hunter))}</em></h2>`;
     paintAv($('ovIntro'));
   }
   $('ovBlind').classList.toggle('hide', !(ph === 'hide' && me));
