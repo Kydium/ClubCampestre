@@ -382,7 +382,7 @@ try {
 
 let OFF = 0; db.ref('.info/serverTimeOffset').on('value', s => OFF = s.val() || 0);
 const now = () => Date.now() + OFF;
-const GAME_VER = '1.14 · 10/12/2026';   // súbela en cada cambio
+const GAME_VER = '1.15 · 10/12/2026';   // súbela en cada cambio
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'Camuflaje · versión ' + GAME_VER);
 const ROOT = 'camuflaje', MOVROOT = 'camuflaje_mov', IMGROOT = 'camuflaje_img';   // posiciones en vivo aparte, para no reenviar la sala entera a cada paso
 
@@ -901,7 +901,13 @@ for (const [k, d] of Object.entries(POSE_DEF)) {
   const cv = document.createElement('canvas'); cv.width = FW; cv.height = FH; const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fill(sil);
   const dd = c.getImageData(0, 0, FW, FH).data, mask = new Uint8Array(FW * FH), pts = [];
   for (let i = 0; i < FW * FH; i++) if (dd[i * 4 + 3] > 110) { mask[i] = 1; pts.push([i % FW, Math.floor(i / FW)]) }
-  POSES[k] = Object.assign({ k, sil, mask, pts, relief: makeRelief(d.parts) }, d);
+  // máscara de UNA sola pieza (sin rendijas entre cabeza, brazos, torso y piernas): se dibuja a 4x, se rellena
+  // por completo cualquier píxel tocado y se reduce a 2x para que el borde quede suave
+  const c4 = document.createElement('canvas'); c4.width = FW * 4; c4.height = FH * 4; const x4 = c4.getContext('2d');
+  x4.scale(4, 4); x4.fillStyle = '#fff'; d.parts.forEach(([t, a, b, w, h, r]) => { x4.beginPath(); if (t === 'c') x4.arc(a, b, w, 0, 6.2832); else rrPath(x4, a, b, w, h, r); x4.fill() });
+  const id4 = x4.getImageData(0, 0, c4.width, c4.height); for (let i = 3; i < id4.data.length; i += 4) id4.data[i] = id4.data[i] > 20 ? 255 : 0; x4.putImageData(id4, 0, 0);
+  const maskCv = document.createElement('canvas'); maskCv.width = FW * 2; maskCv.height = FH * 2; const xm = maskCv.getContext('2d'); xm.imageSmoothingQuality = 'high'; xm.drawImage(c4, 0, 0, FW * 2, FH * 2);
+  POSES[k] = Object.assign({ k, sil, mask, pts, maskCv, relief: makeRelief(d.parts) }, d);
 }
 const POSEK = Object.keys(POSES);
 const poseOf = f => POSES[(f && f.p) || 'parado'] || POSES.parado;
@@ -1210,13 +1216,13 @@ async function finish() {
 async function again() { if (!isHost()) return; await RREF().update({ status: 'lobby', g: null, startedAt: null }) }
 
 /* ======================= MI FIGURA (pintura local) ======================= */
-const ME = { key: '', x: 0, y: 0, fx: 0, fy: 0, pose: 'parado', cv: document.createElement('canvas'), undo: [], dirtyUp: false, upT: null, blank: true };
+const ME = { key: '', ver: 0, x: 0, y: 0, fx: 0, fy: 0, pose: 'parado', cv: document.createElement('canvas'), undo: [], dirtyUp: false, upT: null, blank: true };
 ME.cv.width = FW; ME.cv.height = FH; ME.cx = ME.cv.getContext('2d', { willReadFrequently: true });
 let TOOL = 'brush', LASTPAINT = 'brush', SIZE = 4, FORCE = .8, CUR = 0x7f7f7f, PAL = [], OUTL = false;   // sin contorno: te ves como te ve el asesino
 const amHunter = () => R && R.g && R.g.hunter === PID;
 const canPaint = () => R && R.g && R.g.phase === 'hide' && !amHunter() && now() < R.g.phaseEnd;
 const myPose = () => POSES[ME.pose] || POSES.parado;
-function resetFig() { const c = ME.cx; c.clearRect(0, 0, FW, FH); c.fillStyle = WHITE; c.fillRect(0, 0, FW, FH); ME.blank = true }
+function resetFig() { const c = ME.cx; c.clearRect(0, 0, FW, FH); c.fillStyle = WHITE; c.fillRect(0, 0, FW, FH); ME.blank = true; ME.ver++ }
 function syncMyFig() {
   const g = R.g; if (!g || amHunter()) return;
   const key = ROOM + ':' + R.startedAt + ':' + g.round + ':' + g.seed;
@@ -1224,12 +1230,12 @@ function syncMyFig() {
   ME.key = key; ME.undo = []; ME.dirtyUp = false; PAL = []; ME.pose = 'parado';
   resetFig();
   const f = (g.figs || {})[PID];
-  if (f) { ME.x = f.x; ME.y = f.y; ME.pose = f.p || 'parado'; if (f.img) { const im = new Image(); im.onload = () => { ME.cx.clearRect(0, 0, FW, FH); ME.cx.drawImage(im, 0, 0); ME.blank = false; dirty = true }; im.src = f.img } }
+  if (f) { ME.x = f.x; ME.y = f.y; ME.pose = f.p || 'parado'; if (f.img) { const im = new Image(); im.onload = () => { ME.cx.clearRect(0, 0, FW, FH); ME.cx.drawImage(im, 0, 0); ME.blank = false; ME.ver++; dirty = true }; im.src = f.img } }
   else { const sp = randSpot(Math.random); ME.x = sp.x; ME.y = sp.y }
   ME.fx = ME.x; ME.fy = ME.y; setTool('brush'); renderPal(); renderPoseBtn(); camReady = false;
 }
 // los demás te ven moverte y pintarte casi en vivo (se envía como máximo cada 0,6 s)
-function touched() { ME.dirtyUp = true; dirty = true; if (!ME.upT) ME.upT = setTimeout(upload, 600) }
+function touched() { ME.ver++; ME.dirtyUp = true; dirty = true; if (!ME.upT) ME.upT = setTimeout(upload, 600) }
 function upload() {
   clearTimeout(ME.upT); ME.upT = null; if (!R || !R.g || R.g.phase !== 'hide' || amHunter() || !ME.dirtyUp) return;
   ME.dirtyUp = false;
@@ -1459,11 +1465,23 @@ addEventListener('keydown', e => {
 
 /* ======================= DIBUJO ======================= */
 const RELIEF_K = 0;   // fuerza del relieve 3D; toma el color de la pintura (0 = sin relieve)
+// Figura ya recortada con la máscara (sin clip de varias partes, que dejaba líneas claras en las uniones)
+const FIGCOMP = new Map();
+function figComposite(im, P, key) {
+  if (key && FIGCOMP.has(key)) return FIGCOMP.get(key);
+  const c = document.createElement('canvas'); c.width = FW * 2; c.height = FH * 2; const x = c.getContext('2d');
+  x.imageSmoothingQuality = 'high';
+  if (im) x.drawImage(im, 0, 0, FW * 2, FH * 2); else { x.fillStyle = WHITE; x.fillRect(0, 0, FW * 2, FH * 2) }
+  x.globalCompositeOperation = 'destination-in'; x.drawImage(P.maskCv, 0, 0);
+  if (key) { if (FIGCOMP.size > 80) FIGCOMP.clear(); FIGCOMP.set(key, c) }
+  return c;
+}
 function drawFigAt(src, col, x, y, pk) {   // src: canvas o dataURL de la figura; sin pintura = blanco
-  const P = POSES[pk] || POSES.parado, im = typeof src === 'string' ? figImage(src) : src, X = V.ox + x * V.s, Y = V.oy + y * V.s;
-  ctx.save(); ctx.translate(X, Y); ctx.scale(V.s, V.s); ctx.clip(P.sil);
-  if (im) ctx.drawImage(im, 0, 0, FW, FH); else { ctx.fillStyle = WHITE; ctx.fillRect(0, 0, FW, FH) }
-  ctx.restore();
+  const P = POSES[pk] || POSES.parado, X = V.ox + x * V.s, Y = V.oy + y * V.s;
+  let comp;
+  if (typeof src === 'string' || !src) { const im = src ? figImage(src) : null; comp = figComposite(im, P, (im ? src : 'blanco') + '|' + P.k) }
+  else comp = figComposite(src, P, 'yo|' + ME.ver + '|' + P.k);
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(comp, X, Y, FW * V.s, FH * V.s); ctx.restore();
   if (RELIEF_K > 0) { ctx.save(); ctx.globalAlpha = RELIEF_K; ctx.globalCompositeOperation = 'soft-light'; ctx.drawImage(P.relief, X, Y, FW * V.s, FH * V.s); ctx.restore() }   // soft-light: aclara/oscurece el mismo color, no lo vuelve blanco
 }
 const RINGC = new Map(), RPAD = 10;
