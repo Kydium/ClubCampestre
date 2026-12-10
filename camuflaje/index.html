@@ -253,6 +253,7 @@ body.rot .cpbox{max-height:calc(var(--vw) - 120px)}
     <span class="cfgl">Tiempo para esconderse</span><div class="opts" id="cfgHide"></div>
     <span class="cfgl">Tiempo de caza</span><div class="opts" id="cfgHunt"></div>
     <span class="cfgl">Vueltas (cada vuelta, todos son asesinos una vez)</span><div class="opts" id="cfgLaps"></div>
+    <span class="cfgl">Sombra de los personajes en el suelo</span><div class="opts" id="cfgShadow"></div>
   </div>
   <div class="box" id="lMaps"><h3>Mapas</h3>
     <div class="note" id="mapHint" style="text-align:left;margin-bottom:8px"></div>
@@ -942,6 +943,12 @@ function hslHex(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12,
 const PC = id => { const g = R && R.g, ord = (g && g.order) || seatOrder(), i = Math.max(0, ord.indexOf(id)); return i < PCOLS.length ? PCOLS[i] : hslHex((i * 137.5) % 360, 95, 58) };   // del 9.º en adelante, colores generados
 const isBot = id => !!(P(id) && P(id).bot);
 const isAuto = id => { const x = P(id); return !x || x.bot || x.online === false };
+const OFFT = {};
+function hunterGone(id) {   // ¿el bot debe disparar por el asesino? solo si es bot o lleva 10 s desconectado
+  const x = P(id); if (!x || x.bot) return true; if (id === PID) return false;
+  if (x.online !== false) { delete OFFT[id]; return false }
+  OFFT[id] = OFFT[id] || Date.now(); return Date.now() - OFFT[id] > 10000;
+}
 const DEFCFG = { hide: 90, hunt: 75, maps: ['grande'], laps: 1 };
 const cfg = () => Object.assign({}, DEFCFG, (R && R.cfg) || {});
 
@@ -967,6 +974,13 @@ async function joinRoom(c) {
   } else await db.ref(`${ROOT}/${code}/players/${PID}`).update({ name, online: true });
   enter(code);
 }
+// Si el celular pierde la conexión un momento, Firebase te marca desconectado; al volver hay que marcarte conectado otra vez
+db.ref('.info/connected').on('value', s => {
+  if (!s.val() || !ROOM) return;
+  const pr = db.ref(`${ROOT}/${ROOM}/players/${PID}/online`); pr.onDisconnect().set(false); pr.set(true).catch(() => {});
+  db.ref(`${MOVROOT}/${ROOM}/${PID}`).onDisconnect().remove();
+  if (roomOD) { RREF().onDisconnect().remove(); db.ref(MOVROOT + '/' + ROOM).onDisconnect().remove(); db.ref(IMGROOT + '/' + ROOM).onDisconnect().remove() }
+});
 function enter(code) {
   ROOM = code; roomOD = false; lastKey = ''; sessionStorage.setItem('cf_room', code);
   const pr = db.ref(`${ROOT}/${code}/players/${PID}/online`); pr.onDisconnect().set(false); pr.set(true);
@@ -1067,7 +1081,9 @@ function renderLobby() {
   opt('cfgHunt', 'hunt', [[45, '45 s'], [75, '75 s'], [100, '100 s']]);
   renderMaps();
   opt('cfgLaps', 'laps', [[1, '1', `${ids.length} rondas`], [2, '2', `${ids.length * 2} rondas`]]);
-  $('lCfgTxt').innerHTML = `Esconderse <b>${c.hide} s</b> · Caza <b>${c.hunt} s</b> · Mapas <b>${selMaps().length}</b> · <b>${c.laps}</b> vuelta${c.laps > 1 ? 's' : ''}`;
+  if (c.shadow !== false) c.shadow = true;
+  opt('cfgShadow', 'shadow', [[true, 'Con sombra'], [false, 'Sin sombra', 'más difícil de ver']]);
+  $('lCfgTxt').innerHTML = `Esconderse <b>${c.hide} s</b> · Caza <b>${c.hunt} s</b> · Mapas <b>${selMaps().length}</b> · <b>${c.shadow === false ? 'sin' : 'con'}</b> sombra · <b>${c.laps}</b> vuelta${c.laps > 1 ? 's' : ''}`;
 }
 function setCfg(k, v) { if (!isHost()) return; RREF().child('cfg/' + k).set(v); localStorage.setItem('cf_cfg', JSON.stringify(Object.assign(cfg(), { [k]: v }))) }
 const pendingBots = new Set();   // bots recién agregados que todavía no llegan de la base de datos
@@ -1121,13 +1137,13 @@ async function hostTick() {
   try {
     if (g.phase === 'intro' && t >= g.phaseEnd) await RREF().child('g').update({ phase: 'hide', phaseEnd: t + cfg().hide * 1000 });
     else if (g.phase === 'hide') {
-      if (isAuto(g.hunter) && !g.weapon) await RREF().child('g/weapon').set(Math.random() < .6 ? 'rifle' : 'escopeta');
+      if (hunterGone(g.hunter) && !g.weapon) await RREF().child('g/weapon').set(Math.random() < .6 ? 'rifle' : 'escopeta');
       if (t >= g.phaseEnd + 1500) await startHunt();
     }
     else if (g.phase === 'hunt') {
       const sl = shotList(g), last = sl.length ? sl[sl.length - 1].t : 0;
       if (!aliveHiders(g).length || ((g.hp ?? HPMAX) <= 0 && t - last > 1300) || t >= g.phaseEnd) await endRound();
-      else if (isAuto(g.hunter) && t >= botNext) { await botShoot(); botNext = t + 2600 + Math.random() * 2800 }
+      else if (hunterGone(g.hunter) && t >= botNext) { await botShoot(); botNext = t + 2600 + Math.random() * 2800 }
     }
     else if (g.phase === 'result' && t >= g.phaseEnd) {
       if (g.round + 1 >= totalRounds(g)) await finish(); else await newRound(g.round + 1);
@@ -1431,7 +1447,7 @@ addEventListener('keydown', e => {
 const RELIEF_K = .25;   // intensidad del relieve 3D (1 = fuerte)
 function drawFigAt(src, col, x, y, pk) {   // src: canvas o dataURL de la figura; sin pintura = blanco
   const P = POSES[pk] || POSES.parado, im = typeof src === 'string' ? figImage(src) : src, X = V.ox + x * V.s, Y = V.oy + y * V.s;
-  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(X + (P.sh[0] + 5) * V.s, Y + P.sh[1] * V.s, P.sh[2] * V.s, P.sh[3] * V.s, 0, 0, 6.2832); ctx.fill(); ctx.restore();   // sombra en el suelo
+  if (cfg().shadow !== false) { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(X + (P.sh[0] + 5) * V.s, Y + P.sh[1] * V.s, P.sh[2] * V.s, P.sh[3] * V.s, 0, 0, 6.2832); ctx.fill(); ctx.restore() }   // sombra en el suelo (se puede quitar en la sala)
   ctx.save(); ctx.translate(X, Y); ctx.scale(V.s, V.s); ctx.clip(P.sil);
   if (im) ctx.drawImage(im, 0, 0, FW, FH); else { ctx.fillStyle = WHITE; ctx.fillRect(0, 0, FW, FH) }
   ctx.restore();
