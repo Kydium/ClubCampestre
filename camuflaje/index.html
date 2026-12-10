@@ -248,7 +248,7 @@ body.rot .cpbox{max-height:calc(var(--vw) - 120px)}
     <div class="row"><button class="btn b-sec" onclick="share()">Compartir</button><button class="btn b-sec" onclick="leave()">Salir</button></div>
   </div>
   <div class="box"><h3>Sospechosos <span id="lCount"></span></h3><div id="lPlayers"></div>
-    <div style="height:10px"></div><button class="btn b-sec" id="btnBot" onclick="addBot()">+ Agregar bot</button></div>
+</div>
   <div class="box" id="lCfg"><h3>Reglas</h3>
     <span class="cfgl">Tiempo para esconderse</span><div class="opts" id="cfgHide"></div>
     <span class="cfgl">Tiempo de caza</span><div class="opts" id="cfgHunt"></div>
@@ -322,7 +322,6 @@ body.rot .cpbox{max-height:calc(var(--vw) - 120px)}
       <span class="sep"></span>
       <button class="tb" id="btnPose" onclick="nextPose()">🧍<small>Parado</small></button>
       <button class="tb" onclick="undo()">↶<small>Deshacer</small></button>
-      <button class="tb" id="btnOutline" onclick="toggleOutline()">👁️<small>Contorno</small></button>
     </div>
   </div>
   <div class="bar hide" id="barHunt">
@@ -942,11 +941,8 @@ function hslHex(h, s, l) { s /= 100; l /= 100; const k = n => (n + h / 30) % 12,
 const PC = id => { const g = R && R.g, ord = (g && g.order) || seatOrder(), i = Math.max(0, ord.indexOf(id)); return i < PCOLS.length ? PCOLS[i] : hslHex((i * 137.5) % 360, 95, 58) };   // del 9.º en adelante, colores generados
 const isBot = id => !!(P(id) && P(id).bot);
 const isAuto = id => { const x = P(id); return !x || x.bot || x.online === false };
-const OFFT = {};
-function hunterGone(id) {   // ¿el bot debe disparar por el asesino? solo si es bot o lleva 10 s desconectado
-  const x = P(id); if (!x || x.bot) return true; if (id === PID) return false;
-  if (x.online !== false) { delete OFFT[id]; return false }
-  OFFT[id] = OFFT[id] || Date.now(); return Date.now() - OFFT[id] > 10000;
+function hunterGone(id) {   // sin bots: nadie dispara por un asesino humano, aunque se desconecte
+  return !!(P(id) && P(id).bot);
 }
 const DEFCFG = { hide: 90, hunt: 75, maps: ['grande'], laps: 1 };
 const cfg = () => Object.assign({}, DEFCFG, (R && R.cfg) || {});
@@ -1069,12 +1065,11 @@ function renderLobby() {
   const html = ids.map(id => { const p = P(id);
     return `<div class="pl">${avHtml(id)}<span class="nm">${esc(p.name)}</span><span class="tg">${id === R.host ? 'anfitrión' : p.bot ? 'bot' : p.online === false ? 'desconectado' : ''}</span>${host && p.bot ? `<button class="xbtn" onclick="kick('${id}')">✕</button>` : ''}</div>` }).join('');
   if ($('lPlayers').dataset.h !== html) { $('lPlayers').dataset.h = html; $('lPlayers').innerHTML = html; paintAv($('lPlayers')) }
-  $('btnBot').classList.toggle('hide', !host);
   $('lCfg').classList.toggle('hide', !host);
   $('lCfgView').classList.toggle('hide', host);
   $('btnStart').classList.toggle('hide', !host);
   $('btnStart').disabled = ids.length < 2;
-  $('lWait').textContent = host ? (ids.length < 2 ? 'Necesitas al menos 2 jugadores (puedes agregar bots).' : '') : `Esperando a que ${N(R.host)} empiece…`;
+  $('lWait').textContent = host ? (ids.length < 2 ? 'Necesitas al menos 2 jugadores. Comparte el código de la sala.' : '') : `Esperando a que ${N(R.host)} empiece…`;
   const opt = (el, k, list) => { $(el).innerHTML = list.map(([v, t, s]) => `<button class="${c[k] === v ? 'on' : ''}" onclick='setCfg("${k}",${JSON.stringify(v)})'>${t}${s ? `<small>${s}</small>` : ''}</button>`).join('') };
   opt('cfgHide', 'hide', [[60, '60 s'], [90, '90 s'], [120, '2 min'], [180, '3 min']]);
   opt('cfgHunt', 'hunt', [[45, '45 s'], [75, '75 s'], [100, '100 s']]);
@@ -1165,7 +1160,7 @@ async function startHunt() {
   const g = R.g, t = now(), figs = g.figs || {}, u = {}, hs = hiders(g);
   hs.forEach(id => {
     if (figs[id]) return;
-    if (isAuto(id)) u['figs/' + id] = botFig(g, id);   // bots (y quien se desconectó sin dejar figura)
+    if (isBot(id)) u['figs/' + id] = botFig(g, id);
     else { const sp = randSpot(rng(g.seed + id + 'x')); u['figs/' + id] = { x: sp.x, y: sp.y, img: '' } }
   });
   const w = g.weapon && WEAP[g.weapon] ? g.weapon : 'rifle';
@@ -1262,7 +1257,6 @@ function setTool(t) {
 function setPose(k) { if (!canPaint() || !POSES[k]) return; ME.pose = k; renderPoseBtn(); touched(); sendMov(true); toast(POSES[k].i + ' ' + POSES[k].n) }
 function nextPose() { setPose(POSEK[(POSEK.indexOf(ME.pose) + 1) % POSEK.length]) }
 function renderPoseBtn() { const P = myPose(); $('btnPose').innerHTML = `${P.i}<small>${P.n}</small>` }
-function toggleOutline() { OUTL = !OUTL; $('btnOutline').classList.toggle('on', OUTL); dirty = true; toast(OUTL ? 'Contorno visible (solo tú lo ves)' : 'Sin contorno: así te ve el asesino') }
 
 /* ---------- panel de color: cualquier color + tamaño y fuerza del pincel/spray ---------- */
 let HSV = [0, 0, .5];
@@ -1492,7 +1486,6 @@ function render() {
     });
     const bob = walking ? Math.sin(walkT * 14) * 2 : 0;
     drawFigAt(ME.cv, PC(PID), ME.x, ME.y + bob, ME.pose);
-    if (OUTL) { drawOutline(ME.x, ME.y + bob, '#000', 3, ME.pose); drawOutline(ME.x, ME.y + bob, '#fff', 1.5, ME.pose) }
     meTag(ME.x, ME.y + bob, ME.pose);
   } else if (hunt || res) {
     const blinkOff = res && Math.floor(t / 650) % 2 === 1;   // al final, los vivos parpadean: con pintura / sin pintura (el fondo de atrás)
@@ -1501,7 +1494,7 @@ function render() {
     hiders(g).forEach(id => {
       const f = figs[id]; if (!f) return;
       const cx = V.ox + (f.x + FW / 2) * V.s, top = V.oy + (f.y + poseOf(f).top) * V.s;
-      if (dead[id]) { drawOutline(f.x, f.y, '#000', 4, f.p); drawOutline(f.x, f.y, '#d0283a', 2, f.p); label('💀 ' + N(id), cx, top, '#ff6b78') }
+      if (dead[id]) label('💀 ' + N(id), cx, top, '#ff6b78');
       else if (res) label('✔ ' + N(id), cx, top, '#9dffbf');
       else if (!me && id === PID) meTag(f.x, f.y, f.p);
     });
