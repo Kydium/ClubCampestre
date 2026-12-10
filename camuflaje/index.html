@@ -1333,7 +1333,7 @@ const RELIEF = (() => {
   });
   return c;
 })();
-const RELIEF_K = .15;   // intensidad del relieve 3D (1 = fuerte)
+const RELIEF_K = .25;   // intensidad del relieve 3D (1 = fuerte)
 function drawFigAt(src, col, x, y) {   // src: canvas o dataURL de la figura; sin pintura = color chillón
   const im = typeof src === 'string' ? figImage(src) : src, X = V.ox + x * V.s, Y = V.oy + y * V.s;
   ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(X + (FW / 2 + 6) * V.s, Y + (FH - 1) * V.s, 26 * V.s, 6 * V.s, 0, 0, 6.2832); ctx.fill(); ctx.restore();   // sombra en el suelo
