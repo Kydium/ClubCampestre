@@ -1435,13 +1435,13 @@ addEventListener('keydown', e => {
 });
 
 /* ======================= DIBUJO ======================= */
-const RELIEF_K = 0;   // relieve 3D desactivado (1 = fuerte)
+const RELIEF_K = .65;   // fuerza del relieve 3D; toma el color de la pintura (0 = sin relieve)
 function drawFigAt(src, col, x, y, pk) {   // src: canvas o dataURL de la figura; sin pintura = blanco
   const P = POSES[pk] || POSES.parado, im = typeof src === 'string' ? figImage(src) : src, X = V.ox + x * V.s, Y = V.oy + y * V.s;
   ctx.save(); ctx.translate(X, Y); ctx.scale(V.s, V.s); ctx.clip(P.sil);
   if (im) ctx.drawImage(im, 0, 0, FW, FH); else { ctx.fillStyle = WHITE; ctx.fillRect(0, 0, FW, FH) }
   ctx.restore();
-  if (RELIEF_K > 0) { ctx.save(); ctx.globalAlpha = RELIEF_K; ctx.drawImage(P.relief, X, Y, FW * V.s, FH * V.s); ctx.restore() }
+  if (RELIEF_K > 0) { ctx.save(); ctx.globalAlpha = RELIEF_K; ctx.globalCompositeOperation = 'soft-light'; ctx.drawImage(P.relief, X, Y, FW * V.s, FH * V.s); ctx.restore() }   // soft-light: aclara/oscurece el mismo color, no lo vuelve blanco
 }
 const RINGC = new Map(), RPAD = 10;
 function ring(color, w, pk) {   // contorno solo por fuera de la silueta (sin las uniones internas)
