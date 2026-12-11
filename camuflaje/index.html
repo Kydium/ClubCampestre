@@ -381,7 +381,7 @@ try {
 
 let OFF = 0; db.ref('.info/serverTimeOffset').on('value', s => OFF = s.val() || 0);
 const now = () => Date.now() + OFF;
-const GAME_VER = '1.18 · 11/12/2026';   // súbela en cada cambio
+const GAME_VER = '1.19 · 11/12/2026';   // súbela en cada cambio
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'Camuflaje · versión ' + GAME_VER);
 const ROOT = 'camuflaje', MOVROOT = 'camuflaje_mov', IMGROOT = 'camuflaje_img';   // posiciones en vivo aparte, para no reenviar la sala entera a cada paso
 
@@ -908,7 +908,13 @@ const GAL = [
   { n: 'Proverbios flamencos · Bruegel', f: 'Pieter_Brueghel_the_Elder_-_The_Dutch_Proverbs_-_Google_Art_Project.jpg', h: '7e' },
   { n: 'Carnaval y Cuaresma · Bruegel', f: 'Pieter_Bruegel_d._Ä._066.jpg', h: '1a' },
   { n: 'Cazadores en la nieve · Bruegel', f: 'Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_(Winter)_-_Google_Art_Project.jpg', h: 'd8' },
-  { n: 'La Grande Jatte · Seurat', f: 'A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg', h: '7d' }
+  { n: 'La Grande Jatte · Seurat', f: 'A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg', h: '7d' },
+  { n: 'El jardín de las delicias · El Bosco', f: 'The_Garden_of_Earthly_Delights_by_Bosch_High_Resolution.jpg', h: '6d' },
+  { n: 'La torre de Babel · Bruegel', f: 'Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg', h: 'fc' },
+  { n: 'Boda campesina · Bruegel', f: 'Pieter_Bruegel_the_Elder_-_Peasant_Wedding_-_Google_Art_Project.jpg', h: 'af' },
+  { n: 'Baile en el Moulin de la Galette · Renoir', f: 'Pierre-Auguste_Renoir,_Le_Moulin_de_la_Galette.jpg', h: '21' },
+  { n: 'El día del Derby · Frith', f: 'William_Powell_Frith_-_The_Derby_Day_-_Google_Art_Project.jpg', h: '0a' },
+  { n: 'La escuela de Atenas · Rafael', f: '"The_School_of_Athens"_by_Raffaello_Sanzio_da_Urbino.jpg', h: '49' }
 ];
 const galThumb = (it, w) => { const q = encodeURIComponent(it.f); return `https://upload.wikimedia.org/wikipedia/commons/thumb/${it.h[0]}/${it.h}/${q}/${w}px-${q}` };
 const galUrls = it => [galThumb(it, 1920), galThumb(it, 1280), `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(it.f)}?width=1600`];
