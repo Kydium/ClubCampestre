@@ -382,7 +382,7 @@ try {
 
 let OFF = 0; db.ref('.info/serverTimeOffset').on('value', s => OFF = s.val() || 0);
 const now = () => Date.now() + OFF;
-const GAME_VER = '1.16 · 10/12/2026';   // súbela en cada cambio
+const GAME_VER = '1.17 · 11/12/2026';   // súbela en cada cambio
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'Camuflaje · versión ' + GAME_VER);
 const ROOT = 'camuflaje', MOVROOT = 'camuflaje_mov', IMGROOT = 'camuflaje_img';   // posiciones en vivo aparte, para no reenviar la sala entera a cada paso
 
@@ -1181,12 +1181,18 @@ async function startHunt() {
   botNext = t + 3500 + Math.random() * 2000;
   await RREF().child('g').update(u);
 }
+function sendAim(m) {   // todos ven dónde apunta el asesino
+  if (!R || !R.g) return;
+  db.ref(`${MOVROOT}/${ROOM}/_aim`).set({ x: Math.round(m.x), y: Math.round(m.y), r: R.g.round, t: now() }).catch(() => {});
+}
 async function botShoot() {
   const g = R.g, al = aliveHiders(g); if (!al.length) return;
   let x, y;
   if (Math.random() < .38) { const id = al[Math.floor(Math.random() * al.length)], f = (g.figs || {})[id]; if (!f) return; const pts = poseOf(f).pts, [i, j] = pts[Math.floor(Math.random() * pts.length)]; x = f.x + i + (Math.random() - .5) * 50; y = f.y + j + (Math.random() - .5) * 50 }
   else { const z = BG.zones[Math.floor(Math.random() * BG.zones.length)]; x = z.x0 + Math.random() * (z.x1 - z.x0); y = z.y0 + Math.random() * (z.y1 - z.y0) }
-  await shootAt(clamp(x, 0, W), clamp(y, 0, H));
+  x = clamp(x, 0, W); y = clamp(y, 0, H); sendAim({ x, y });
+  await new Promise(r => setTimeout(r, 700));   // el bot apunta un momento antes de disparar
+  await shootAt(x, y);
 }
 // Registra un disparo (lo hace el asesino, o el anfitrión por un bot)
 let shotBusy = false;
@@ -1401,6 +1407,8 @@ function drawMini() {
   if (mini.width !== tw * 2) { mini.width = tw * 2; mini.height = th * 2; mini.style.height = th + 'px' }
   mctx.setTransform(2, 0, 0, 2, 0, 0); mctx.drawImage(BG.thumb, 0, 0); const k = tw / W;
   mctx.strokeStyle = '#f2c230'; mctx.lineWidth = 1.2; mctx.strokeRect(-V.ox / V.s * k, -V.oy / V.s * k, VW / V.s * k, VH / V.s * k);
+  const g = R && R.g, A = g && g.phase === 'hunt' ? (amHunter() ? AIM : (MOVS._aim && MOVS._aim.r === g.round ? MOVS._aim : null)) : null;
+  if (A) { mctx.fillStyle = '#000'; mctx.beginPath(); mctx.arc(A.x * k, A.y * k, 4.5, 0, 6.28); mctx.fill(); mctx.fillStyle = '#ff3344'; mctx.beginPath(); mctx.arc(A.x * k, A.y * k, 3, 0, 6.28); mctx.fill() }   // mira del asesino
   if (followMode()) { mctx.fillStyle = '#000'; mctx.beginPath(); mctx.arc((ME.x + FW / 2) * k, (ME.y + FH / 2) * k, 4, 0, 6.28); mctx.fill(); mctx.fillStyle = PC(PID); mctx.beginPath(); mctx.arc((ME.x + FW / 2) * k, (ME.y + FH / 2) * k, 2.6, 0, 6.28); mctx.fill() }
 }
 mini.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (!BG) return; const p = localXY(mini, e); camFree = true; centerOn(p.x / mini.offsetWidth * W, p.y / mini.offsetHeight * H) });
@@ -1443,7 +1451,7 @@ function ptrEnd(e) {
   PTR.delete(e.pointerId);
   if (PTR.size < 2) gest = null;
   if (PTR.size === 0 && act) {
-    if (act.mode === 'aim' && !act.moved) { const p = evPos(e), m = toMap(p.x, p.y); if (m.x >= 0 && m.y >= 0 && m.x <= W && m.y <= H) { AIM = m; dirty = true; updateHuntBar() } }
+    if (act.mode === 'aim' && !act.moved) { const p = evPos(e), m = toMap(p.x, p.y); if (m.x >= 0 && m.y >= 0 && m.x <= W && m.y <= H) { AIM = m; dirty = true; updateHuntBar(); sendAim(m) } }
     act = null;
   }
 }
@@ -1548,10 +1556,14 @@ function render() {
       if (r > 12) { ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.arc(x, y, r * V.s, 0, 6.283); ctx.stroke() }
       ctx.restore();
     });
-    if (hunt && me && AIM) {
-      const x = V.ox + AIM.x * V.s, y = V.oy + AIM.y * V.s, rr = Math.max(8, r * V.s);
+    const A = me ? AIM : (MOVS._aim && MOVS._aim.r === g.round ? MOVS._aim : null);
+    if (hunt && A) {
+      if (!me) animUntil = t + 200;
+      const x = V.ox + A.x * V.s, y = V.oy + A.y * V.s, rr = Math.max(8, r * V.s) * (me ? 1 : 1 + .08 * Math.sin(t / 120));
       ctx.save(); ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, rr, 0, 6.283); line(x - rr - 8, y, x - rr * .4, y); line(x + rr * .4, y, x + rr + 8, y); line(x, y - rr - 8, x, y - rr * .4); line(x, y + rr * .4, x, y + rr + 8); ctx.stroke();
-      ctx.strokeStyle = '#ff3344'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#ff3344'; ctx.fillRect(x - 1, y - 1, 2, 2); ctx.restore();
+      ctx.strokeStyle = '#ff3344'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#ff3344'; ctx.fillRect(x - 1, y - 1, 2, 2);
+      if (!me) label('🔪 ' + N(g.hunter), x, y - rr - 10, '#ff6b78');
+      ctx.restore();
     }
   }
   drawMini();
