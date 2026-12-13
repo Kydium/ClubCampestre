@@ -182,6 +182,9 @@ body.rot .cpbox{max-height:calc(var(--vw) - 120px)}
 .sz button.on{background:var(--tape);color:#111}
 .hunt{display:flex;align-items:center;gap:10px}
 .ammo{flex:1;display:flex;flex-wrap:wrap;gap:3px;align-items:center;min-width:0}
+.sig{display:flex;align-items:flex-end;gap:2px;margin-left:8px;height:24px}
+.sig i{width:5px;background:#2a2a2e;border-radius:1px}
+.sig i.on{background:var(--tape);box-shadow:0 0 6px var(--tape)}
 .hpbar{flex:1;min-width:90px;max-width:260px;height:24px;border-radius:3px;background:#2a2a2e;position:relative;overflow:hidden;border:1px solid #000}
 .hpbar i{position:absolute;left:0;top:0;bottom:0;transition:width .3s,background .3s}
 .hpbar b{position:relative;display:block;text-align:center;font-family:var(--display);font-size:19px;line-height:24px;letter-spacing:.05em;color:#fff;text-shadow:0 1px 2px #000}
@@ -256,6 +259,7 @@ body.rot .cpbox{max-height:calc(var(--vw) - 120px)}
     <span class="cfgl">Tiempo para esconderse</span><div class="opts" id="cfgHide"></div>
     <span class="cfgl">Tiempo de caza</span><div class="opts" id="cfgHunt"></div>
     <span class="cfgl">Vueltas (cada vuelta, todos son asesinos una vez)</span><div class="opts" id="cfgLaps"></div>
+    <span class="cfgl">Sonido de proximidad para el asesino</span><div class="opts" id="cfgProx"></div>
   </div>
   <div class="box" id="lMaps"><h3>Mapas</h3>
     <div class="note" id="mapHint" style="text-align:left;margin-bottom:8px"></div>
@@ -381,7 +385,7 @@ try {
 
 let OFF = 0; db.ref('.info/serverTimeOffset').on('value', s => OFF = s.val() || 0);
 const now = () => Date.now() + OFF;
-const GAME_VER = '1.19 · 11/12/2026';   // súbela en cada cambio
+const GAME_VER = '1.20 · 12/12/2026';   // súbela en cada cambio
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'Camuflaje · versión ' + GAME_VER);
 const ROOT = 'camuflaje', MOVROOT = 'camuflaje_mov', IMGROOT = 'camuflaje_img';   // posiciones en vivo aparte, para no reenviar la sala entera a cada paso
 
@@ -1198,7 +1202,9 @@ function renderLobby() {
   opt('cfgHunt', 'hunt', [[45, '45 s'], [75, '75 s'], [100, '100 s']]);
   renderMaps();
   opt('cfgLaps', 'laps', [[1, '1', `${ids.length} rondas`], [2, '2', `${ids.length * 2} rondas`]]);
-  $('lCfgTxt').innerHTML = `Esconderse <b>${c.hide} s</b> · Caza <b>${c.hunt} s</b> · Mapas <b>${selMaps().length}</b> · <b>${c.laps}</b> vuelta${c.laps > 1 ? 's' : ''}`;
+  if (c.prox !== false) c.prox = true;
+  opt('cfgProx', 'prox', [[true, 'Activado', 'bip cerca de la mira'], [false, 'Apagado', 'más difícil']]);
+  $('lCfgTxt').innerHTML = `Esconderse <b>${c.hide} s</b> · Caza <b>${c.hunt} s</b> · Mapas <b>${selMaps().length}</b> · <b>${c.laps}</b> vuelta${c.laps > 1 ? 's' : ''} · proximidad <b>${c.prox === false ? 'no' : 'sí'}</b>`;
 }
 function setCfg(k, v) { if (!isHost()) return; RREF().child('cfg/' + k).set(v); localStorage.setItem('cf_cfg', JSON.stringify(Object.assign(cfg(), { [k]: v }))) }
 const pendingBots = new Set();   // bots recién agregados que todavía no llegan de la base de datos
@@ -1527,6 +1533,7 @@ const PTR = new Map(); let gest = null, act = null, AIM = null, lastFire = 0;
 function evPos(e) { return localXY(cv, e) }
 const figLocal = m => ({ x: m.x - ME.x, y: m.y - ME.y });
 cv.addEventListener('pointerdown', e => {
+  try { const a = ac(); if (a.state === 'suspended') a.resume() } catch (x) {}
   e.preventDefault(); try { cv.setPointerCapture(e.pointerId) } catch (x) {}
   const p = evPos(e); PTR.set(e.pointerId, p);
   if (PTR.size === 2) {   // dos dedos: zoom (se cancela lo que hacía el primer dedo si fue un toque rápido)
@@ -1755,7 +1762,7 @@ function toggleSheet() { sheetMini = !sheetMini; clearTimeout(sheetT); renderRes
 function updateHuntBar() {
   const g = R && R.g; if (!g || g.phase !== 'hunt' || !amHunter()) return;
   const hp = g.hp ?? HPMAX, w = weap(g);
-  $('ammo').innerHTML = `<span>${w.i} ${w.n.toUpperCase()}</span><div class="hpbar"><i style="width:${hp}%;background:${hp > 50 ? '#5fd38a' : hp > 20 ? '#f2c230' : '#d0283a'}"></i><b>❤ ${hp}</b></div>`;
+  $('ammo').innerHTML = `<span>${w.i} ${w.n.toUpperCase()}</span><div class="hpbar"><i style="width:${hp}%;background:${hp > 50 ? '#5fd38a' : hp > 20 ? '#f2c230' : '#d0283a'}"></i><b>❤ ${hp}</b></div>` + (cfg().prox !== false ? `<span class="sig" title="Proximidad">${[.15, .35, .55, .75, .9].map((v, i) => `<i style="height:${6 + i * 4}px" class="${PROX >= v ? 'on' : ''}"></i>`).join('')}</span>` : '');
   $('btnFire').disabled = !AIM || hp <= 0;
   $('btnFire').textContent = hp <= 0 ? 'SIN VIDA' : AIM ? 'DISPARAR' : 'TOCA EL MAPA';
 }
@@ -1776,6 +1783,29 @@ function tickHud() {
   if (g.phase === 'hide' && !amHunter() && left <= 0 && act) act = null;
 }
 setInterval(() => { if ($('game').classList.contains('on')) tickHud() }, 200);
+
+/* ---------- detector de proximidad: bip más rápido y agudo cuanto más cerca está la mira de un escondido vivo ---------- */
+const PROX_R = 420;   // alcance en píxeles del mundo
+let lastBeep = 0, PROX = 0;   // PROX: 0 (nada cerca) a 1 (encima)
+function nearestHider(x, y) {
+  const g = R.g, dead = deadOf(g); let best = Infinity;
+  hiders(g).forEach(id => {
+    const f = (g.figs || {})[id]; if (!f || dead[id]) return;
+    const cx = f.x + FW / 2, cy = f.y + FH / 2; if (Math.abs(cx - x) > PROX_R + FW || Math.abs(cy - y) > PROX_R + FH) return;
+    const pts = poseOf(f).pts;
+    for (let i = 0; i < pts.length; i += 7) { const d = Math.hypot(f.x + pts[i][0] - x, f.y + pts[i][1] - y); if (d < best) best = d }
+  });
+  return best;
+}
+setInterval(() => {
+  const g = R && R.g, on = g && g.phase === 'hunt' && amHunter() && AIM && cfg().prox !== false && $('game').classList.contains('on');
+  if (!on) { if (PROX) { PROX = 0; updateHuntBar() } return }
+  const d = nearestHider(AIM.x, AIM.y), k = d >= PROX_R ? 0 : 1 - d / PROX_R, old = PROX;
+  PROX = k; if (Math.abs(old - k) > .05 || (!old) !== (!k)) updateHuntBar();
+  if (!k) return;
+  const gap = 1100 - k * 1000, t = Date.now();   // de ~1 bip por segundo (lejos) a ~10 por segundo (encima)
+  if (t - lastBeep >= gap) { lastBeep = t; tone(420 + k * 900, .06, 'sine', .05 + k * .07) }
+}, 50);
 
 /* ======================= FINAL ======================= */
 let xpDone = '';
