@@ -385,7 +385,7 @@ try {
 
 let OFF = 0; db.ref('.info/serverTimeOffset').on('value', s => OFF = s.val() || 0);
 const now = () => Date.now() + OFF;
-const GAME_VER = '1.20 · 12/12/2026';   // súbela en cada cambio
+const GAME_VER = '1.21 · 12/12/2026';   // súbela en cada cambio
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'Camuflaje · versión ' + GAME_VER);
 const ROOT = 'camuflaje', MOVROOT = 'camuflaje_mov', IMGROOT = 'camuflaje_img';   // posiciones en vivo aparte, para no reenviar la sala entera a cada paso
 
@@ -1762,7 +1762,7 @@ function toggleSheet() { sheetMini = !sheetMini; clearTimeout(sheetT); renderRes
 function updateHuntBar() {
   const g = R && R.g; if (!g || g.phase !== 'hunt' || !amHunter()) return;
   const hp = g.hp ?? HPMAX, w = weap(g);
-  $('ammo').innerHTML = `<span>${w.i} ${w.n.toUpperCase()}</span><div class="hpbar"><i style="width:${hp}%;background:${hp > 50 ? '#5fd38a' : hp > 20 ? '#f2c230' : '#d0283a'}"></i><b>❤ ${hp}</b></div>` + (cfg().prox !== false ? `<span class="sig" title="Proximidad">${[.15, .35, .55, .75, .9].map((v, i) => `<i style="height:${6 + i * 4}px" class="${PROX >= v ? 'on' : ''}"></i>`).join('')}</span>` : '');
+  $('ammo').innerHTML = `<span>${w.i} ${w.n.toUpperCase()}</span><div class="hpbar"><i style="width:${hp}%;background:${hp > 50 ? '#5fd38a' : hp > 20 ? '#f2c230' : '#d0283a'}"></i><b>❤ ${hp}</b></div>` + (cfg().prox !== false ? `<span class="sig" title="Proximidad">${PROXLV.map((v, i) => `<i style="height:${6 + i * 4}px" class="${PROX >= v ? 'on' : ''}"></i>`).join('')}</span>` : '');
   $('btnFire').disabled = !AIM || hp <= 0;
   $('btnFire').textContent = hp <= 0 ? 'SIN VIDA' : AIM ? 'DISPARAR' : 'TOCA EL MAPA';
 }
@@ -1786,7 +1786,7 @@ setInterval(() => { if ($('game').classList.contains('on')) tickHud() }, 200);
 
 /* ---------- detector de proximidad: bip más rápido y agudo cuanto más cerca está la mira de un escondido vivo ---------- */
 const PROX_R = 420;   // alcance en píxeles del mundo
-let lastBeep = 0, PROX = 0;   // PROX: 0 (nada cerca) a 1 (encima)
+let lastBeep = 0, PROX = 0, proxLv = 0; const PROXLV = [.15, .35, .55, .75, .9];   // PROX: 0 (nada cerca) a 1 (encima)
 function nearestHider(x, y) {
   const g = R.g, dead = deadOf(g); let best = Infinity;
   hiders(g).forEach(id => {
@@ -1799,9 +1799,9 @@ function nearestHider(x, y) {
 }
 setInterval(() => {
   const g = R && R.g, on = g && g.phase === 'hunt' && amHunter() && AIM && cfg().prox !== false && $('game').classList.contains('on');
-  if (!on) { if (PROX) { PROX = 0; updateHuntBar() } return }
+  if (!on) { if (PROX || proxLv) { PROX = 0; proxLv = 0; updateHuntBar() } return }
   const d = nearestHider(AIM.x, AIM.y), k = d >= PROX_R ? 0 : 1 - d / PROX_R, old = PROX;
-  PROX = k; if (Math.abs(old - k) > .05 || (!old) !== (!k)) updateHuntBar();
+  PROX = k; const lv = PROXLV.filter(v => k >= v).length; if (lv !== proxLv) { proxLv = lv; updateHuntBar() }
   if (!k) return;
   const gap = 1100 - k * 1000, t = Date.now();   // de ~1 bip por segundo (lejos) a ~10 por segundo (encima)
   if (t - lastBeep >= gap) { lastBeep = t; tone(420 + k * 900, .06, 'sine', .05 + k * .07) }
