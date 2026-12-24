@@ -1650,6 +1650,12 @@ body.camfull #topbar{display:none}
 .cam3d.fx3 .tok.hop .m3{animation:m3hop .365s ease-out}
 @keyframes m3hop{0%,100%{translate:0 0 0}45%{translate:0 0 calc(var(--u)*3.2)}}
 .cam3d.fx3 .tok b{left:calc(var(--u)*-3.6);top:calc(var(--u)*-3.6);width:calc(var(--u)*7.2);height:calc(var(--u)*7.2);border-radius:50%}
+/* v3.64: con el cartel de la casilla abierto, los dados se apartan para no taparlo */
+#boardwrap.landing #dl{opacity:0!important;transition:opacity .3s}
+/* v3.64: el nombre del jugador va en su propia línea dentro de la cartilla (antes se cortaba a 1 letra con 3+ jugadores) */
+.pks .pk .ph{flex-wrap:wrap;height:auto;min-height:30px;row-gap:1px;padding-top:4px;padding-bottom:4px}
+.pks .pk .ph>.pn{flex:1 0 100%;order:5;text-align:center;font-size:12px}
+.pks .pk .ph>.pst{margin-left:auto}
 </style>
 </head>
 <body>
@@ -1746,7 +1752,7 @@ window.BOOT=(function(){
 <button id="emoB" type="button" aria-label="Reacciones y chat">😊<span class="bd" id="emoBd"></span></button>
 <script>
 'use strict';
-const VERSION='3.63.0';
+const VERSION='3.64.0';
 /* Firebase (mismo proyecto que Wolvevilles). Los datos van en el nodo "monopoly/" */
 const FBCFG={apiKey:"AIzaSyBfrs6B-j22O67pnUb5DYq5CevrIg0dtEs",authDomain:"project-349e4491-0828-4f64-bb5.firebaseapp.com",databaseURL:"https://project-349e4491-0828-4f64-bb5-default-rtdb.firebaseio.com",projectId:"project-349e4491-0828-4f64-bb5",storageBucket:"project-349e4491-0828-4f64-bb5.firebasestorage.app",messagingSenderId:"180444249462",appId:"1:180444249462:web:bdf189d171d908a0274e57"};
 
@@ -4489,6 +4495,7 @@ function renderGame(){
   if(G.landL!==O.landL)$('landL').innerHTML=G.landL;
   if(G.landR!==O.landR){$('landR').innerHTML=G.landR;const lr=$('landov').querySelector('.lrow');if(lr)lr.classList.toggle('solo',!G.landR);}
   if(!!(G.landL||G.landR)!==!!(O.landL||O.landR))$('landov').classList.toggle('on',!!(G.landL||G.landR));
+  {const bw=$('boardwrap');if(bw)bw.classList.toggle('landing',!!(G.landL||G.landR)&&G.landK!=='ord');}
   if(G.landK!==O.landK){$('landov').classList.toggle('gen',G.landK==='gen');$('landov').classList.toggle('ord',G.landK==='ord');}
   if(G.pl!==O.pl){const sc=$('pkl').querySelector('.pks'),x=sc?sc.scrollLeft:0;$('pkl').innerHTML=G.pl;const n=$('pkl').querySelector('.pks');if(n)n.scrollLeft=x;}
   if(G.bar!==O.bar)$('botbar').innerHTML=G.bar;
