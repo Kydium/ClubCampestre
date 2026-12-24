@@ -159,7 +159,13 @@
   .gate#wordBox, .gate#acctBox { z-index: 60; }
   .mini { margin-top: 6px; color: #5a5548; font-weight: 500; font-size: .9rem; }
   footer { text-align: center; font-family: var(--mono); font-size: .68rem; letter-spacing: .3em; color: rgba(241,232,212,.35); text-transform: uppercase; }
-  @media (prefers-reduced-motion: reduce) { .game { transition: none; } .game:hover { transform: none; } }
+  /* entrada escalonada de las mesas, toque en el celular y salida suave al entrar a un juego */
+  .game { animation: gameIn .55s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: calc(var(--i, 0) * 55ms + 120ms); }
+  @keyframes gameIn { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+  .game:active { transform: translateY(1px) scale(.985); box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 4px 10px rgba(0,0,0,.4); transition-duration: .06s; }
+  body.leaving main, body.leaving .userbar { opacity: 0; transform: scale(.985); transition: opacity .2s ease, transform .2s ease; }
+  body.leaving .game.go { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .game { transition: none; animation: none; } .game:hover { transform: none; } }
 
 </style>
 <style data-cc-design="original" media="not all">
@@ -802,6 +808,21 @@ h1,.game h2{text-transform:uppercase}
     opts.addEventListener('click', function(e){ var b = e.target.closest('.thopt'); if (!b) return; ccTheme.set(b.dataset.t); paint(); });
     window.addEventListener('storage', paint);
   })();
+</script>
+<script>
+/* entrada escalonada y salida suave al tocar una mesa */
+(function(){
+  var gs = document.querySelectorAll('a.game');
+  for (var i = 0; i < gs.length; i++) gs[i].style.setProperty('--i', i);
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a.game');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    e.preventDefault(); a.classList.add('go'); document.body.classList.add('leaving');
+    setTimeout(function(){ location.href = a.href; }, 190);
+  });
+  window.addEventListener('pageshow', function(){ document.body.classList.remove('leaving'); });
+})();
 </script>
 </body>
 </html>
