@@ -22,6 +22,19 @@
 }
 @media (min-width:600px){ :root{ --cw:70px; --pw:92px; } }
 @media (max-height:690px){ :root{ --cw:54px; --pw:70px; } }
+/* PC y pantallas grandes: cartas, mesa y jugadores crecen con la pantalla (no se ven chiquitos) */
+@media (min-width:900px) and (min-height:600px){
+  :root{ --cw:clamp(70px,10.5vh,124px); --pw:clamp(92px,14vh,162px); --ss:1.1 }
+  html .felt{width:min(62%,clamp(360px,62vh,700px));height:min(56%,clamp(230px,40vh,440px))}
+  html .dirring{--ringW:clamp(230px,40vh,440px)}
+  html .seat{scale:var(--ss)}
+  html .seat.turn{scale:calc(var(--ss) * 1.08)}
+  html .status .s1{font-size:clamp(19px,2.6vh,28px)} html .status .s2{font-size:clamp(13px,1.8vh,19px)}
+  html .mebar{font-size:clamp(14px,2vh,20px)}
+  html .gtop{max-width:1400px;margin:0 auto;width:100%}
+}
+@media (min-width:900px) and (min-height:860px){ :root{ --ss:1.28 } }
+@media (min-width:1100px) and (min-height:1000px){ :root{ --ss:1.45 } }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;color:var(--txt);font-family:var(--font);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased}
 body{background:linear-gradient(180deg,#1d0f52 0%,#120838 55%,#0a0522 100%)}
@@ -519,7 +532,7 @@ input.inp:focus{border-color:#ffc62e}
   <div class="sp"></div>
   <button class="btn ghost" id="bRanks">🏆 Clasificación</button>
   <div class="center mut" id="homeMsg" style="margin-top:16px;min-height:22px"></div>
-  <div class="center mut" style="font-size:11px;opacity:.6;margin-top:6px">versión 30-oct · sin parpadeo</div>
+  <div class="center mut" style="font-size:11px;opacity:.6;margin-top:6px">versión 23-dic · escala en PC</div>
  </div></div>
 </section>
 

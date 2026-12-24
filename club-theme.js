@@ -57,4 +57,20 @@
     set: function (t) { if (LOCK || THEMES.indexOf(t) < 0) return; try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); }
   };
   window.addEventListener('storage', function (e) { if (e.key === KEY) apply(get()); });
+
+  // Escala en PC: los juegos pensados para celular (una columna angosta) se agrandan en pantallas grandes
+  // para que no se vean chiquitos. Se usa zoom (el texto y los dibujos se vuelven a pintar: no pierden calidad).
+  // [ancho de diseño, alto de diseño] de cada juego; los juegos de pantalla completa no entran aquí.
+  var ZG = { bingo: [520, 880], wolvesville: [520, 880], ranking: [640, 860] };
+  function fitZoom() {
+    var g = ZG[seg]; if (!g) return;
+    var w = window.innerWidth, h = window.innerHeight, z = 1;
+    var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (fine && w >= 900) z = Math.max(1, Math.min(1.7, h / (g[1] * .8), w / (g[0] * 2.3)));
+    z = Math.round(z * 20) / 20;
+    d.style.zoom = z > 1 ? String(z) : '';
+    d.style.setProperty('--ccz', String(z));
+  }
+  fitZoom();
+  window.addEventListener('resize', fitZoom);
 })();
