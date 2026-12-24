@@ -153,6 +153,35 @@ body.rot .cpbox{max-height:calc(var(--vw) - 120px)}
 .weap button small{font-family:var(--type);color:var(--muted);font-size:12px;display:block;margin-top:2px}
 .weap button.on{border-color:var(--blood);background:#2a0c11}
 .intro .av{width:64px;height:64px;font-size:28px;margin:12px auto 0;box-shadow:0 0 0 4px var(--blood)}
+.intro{background:#08080a;overflow:hidden}
+.intro::before{content:'';position:absolute;width:150vmax;height:150vmax;left:50%;top:50%;margin:-75vmax;background:radial-gradient(circle at 50% 50%,rgba(255,240,200,.16) 0,rgba(255,240,200,.06) 9%,transparent 16%);animation:spot 3.8s ease-in-out infinite alternate;pointer-events:none}
+@keyframes spot{0%{transform:translate(-22vmax,-8vmax)}50%{transform:translate(14vmax,6vmax)}100%{transform:translate(0,0)}}
+.intro::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
+.intro>*{position:relative;z-index:1}
+.intro .case{font-family:var(--type);font-size:12px;letter-spacing:.2em;color:#111;background:var(--tape);padding:4px 12px;transform:rotate(-2deg);margin-bottom:12px;animation:in1 .5s cubic-bezier(.2,1.4,.4,1) both}
+.intro .in1{animation:in1 .55s .1s cubic-bezier(.2,1.4,.4,1) both}
+.intro .in2{animation:in2 .6s .35s ease-out both}
+@keyframes in1{from{transform:translateY(-24px) scale(1.3);opacity:0}}
+@keyframes in2{from{opacity:0;transform:translateY(10px)}}
+.xhair{position:relative;margin:14px auto 0;width:96px;height:96px;display:grid;place-items:center;animation:in2 .5s .6s both}
+.xhair .av{margin:0!important;width:72px!important;height:72px!important;font-size:30px;box-shadow:0 0 0 3px #000}
+.xhair::before{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid var(--blood);box-shadow:0 0 18px rgba(208,40,58,.6);animation:xh 1.6s ease-in-out infinite}
+.xhair::after{content:'';position:absolute;inset:-12px;background:linear-gradient(var(--blood),var(--blood)) 50% 0/3px 16px no-repeat,linear-gradient(var(--blood),var(--blood)) 50% 100%/3px 16px no-repeat,linear-gradient(var(--blood),var(--blood)) 0 50%/16px 3px no-repeat,linear-gradient(var(--blood),var(--blood)) 100% 50%/16px 3px no-repeat;animation:xr 6s linear infinite}
+@keyframes xh{50%{transform:scale(1.08);opacity:.7}}
+@keyframes xr{to{transform:rotate(360deg)}}
+.stamp{margin-top:12px;font-family:var(--display);font-size:clamp(34px,9vw,52px);color:var(--blood);border:4px solid var(--blood);padding:2px 16px;letter-spacing:.06em;transform:rotate(-6deg);text-shadow:0 0 1px var(--blood);animation:stampIn .45s 1.4s cubic-bezier(.3,1.8,.5,1) both;mix-blend-mode:screen}
+@keyframes stampIn{from{transform:rotate(-6deg) scale(2.6);opacity:0}}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:8px;margin:4px 0 14px}
+.pd{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;gap:4px;animation:in1 .6s cubic-bezier(.2,1.4,.4,1) both}
+.pd.p1{animation-delay:.3s}.pd.p3{animation-delay:.15s}
+.pd .av{margin:0}
+.pd.p1 .av{box-shadow:0 0 0 3px var(--tape),0 0 18px rgba(242,194,48,.45)}
+.pd b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd .ps{font-family:var(--display);font-size:24px;color:var(--tape);line-height:1}
+.pd .pb{width:100%;display:grid;place-items:center;font-family:var(--display);font-size:34px;color:#111;background:var(--tape);height:80px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.2)}
+.pd.p2 .pb{height:56px;background:#cfcfd4}.pd.p3 .pb{height:40px;background:#b07a44}
+.pd.me b::after,.pl.me .nm::after{content:' (tú)';color:var(--muted);font-weight:500}
+@media (max-height:520px){.intro{justify-content:center;padding:6px}.intro .case{margin-bottom:4px;font-size:10px}.intro h2{font-size:34px}.intro .in2{font-size:12px;margin-top:2px}.xhair{width:70px;height:70px;margin-top:6px}.xhair .av{width:52px!important;height:52px!important;font-size:22px}.stamp{font-size:30px;margin-top:6px;border-width:3px}}
 .sheet.small .rl,.sheet.small .note{display:none}
 .sheet.small{left:auto;right:8px;bottom:8px;border:2px solid var(--tape);border-radius:4px;padding:6px 10px}
 .sheet.small h3{font-size:18px}
@@ -385,7 +414,7 @@ try {
 
 let OFF = 0; db.ref('.info/serverTimeOffset').on('value', s => OFF = s.val() || 0);
 const now = () => Date.now() + OFF;
-const GAME_VER = '1.21 · 12/12/2026';   // súbela en cada cambio
+const GAME_VER = '1.22 · 23/12/2026';   // súbela en cada cambio
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'Camuflaje · versión ' + GAME_VER);
 const ROOT = 'camuflaje', MOVROOT = 'camuflaje_mov', IMGROOT = 'camuflaje_img';   // posiciones en vivo aparte, para no reenviar la sala entera a cada paso
 
@@ -430,7 +459,9 @@ const sfx = {
   tick: () => tone(880, .05, 'square', .04),
   start: () => [392, 330, 262].forEach((f, i) => tone(f, .25, 'triangle', .1, i * .12)),
   pick: () => tone(1100, .06, 'triangle', .08),
-  win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .25, 'triangle', .1, i * .1))
+  win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, .25, 'triangle', .1, i * .1)),
+  intro: () => { [0, .55, 1.1].forEach(d => { tone(70, .32, 'sine', .32, d); tone(58, .26, 'sine', .22, d + .2) }); tone(1318, 1.6, 'sine', .025, 1.5); tone(1244, 1.6, 'sine', .02, 1.52) },
+  stamp: () => { noise(.12, .5); tone(120, .14, 'square', .1) }
 };
 function toggleSnd() { SND = !SND; localStorage.setItem('cf_snd', SND ? '1' : '0'); $('btnSnd').textContent = SND ? '🔊 Sonido: activado' : '🔇 Sonido: desactivado'; if (SND) sfx.pick() }
 function openMenu() { $('btnSnd').textContent = SND ? '🔊 Sonido: activado' : '🔇 Sonido: desactivado'; $('mMenu').classList.remove('hide') }
@@ -1703,6 +1734,7 @@ function renderGame() {
   const me = amHunter(), ph = g.phase, pk = R.startedAt + ':' + g.round + ':' + ph;
   if (pk !== lastPhase) {   // cambio de fase
     lastPhase = pk; closeMenu();
+    if (ph === 'intro') { sfx.intro(); if (!me) setTimeout(() => sfx.stamp(), 1450) }
     camReady = false;
     if (ph === 'hide' && !me) { ME.dirtyUp = true; upload(); sendMov(true); banner('¡ESCÓNDETE!', 'Camina, elige tu lugar y píntate', '#f2c230'); sfx.start() }
     if (ph === 'hunt') { banner(me ? '¡A CAZAR!' : '¡QUIETO!', me ? 'Toca para apuntar' : 'El asesino abrió los ojos', '#d0283a'); sfx.start(); upload() }
@@ -1725,10 +1757,10 @@ function renderGame() {
   // capas
   $('ovIntro').classList.toggle('hide', ph !== 'intro');
   if (ph === 'intro') {
-    $('ovIntro').innerHTML = me
-      ? `<h2>TÚ ERES EL <em>ASESINO</em></h2><p>Cuando empiece, cierra los ojos. Los demás se van a esconder pintándose como el mapa.</p>`
-      : `<h2>RONDA ${g.round + 1}</h2><p>${BG && BG.name ? 'Mapa: ' + esc(BG.name) : 'Zonas: ' + layoutOf(g).map(k => MAPS[k]).join(', ')}. El asesino es…</p>${avHtml(g.hunter, 64)}<h2 style="margin-top:8px;font-size:36px"><em>${esc(N(g.hunter))}</em></h2>`;
-    paintAv($('ovIntro'));
+    const ih = me
+      ? `<div class="case">EXPEDIENTE · RONDA ${g.round + 1}/${totalRounds(g)}</div><h2 class="in1">TÚ ERES EL <em>ASESINO</em></h2><div class="xhair">${avHtml(PID, 72)}</div><p class="in2">Cuando empiece, cierra los ojos. Los demás se van a esconder pintándose como el mapa.</p>`
+      : `<div class="case">EXPEDIENTE · RONDA ${g.round + 1}/${totalRounds(g)}</div><h2 class="in1">RONDA ${g.round + 1}</h2><p class="in2">${BG && BG.name ? 'Mapa: ' + esc(BG.name) : 'Zonas: ' + layoutOf(g).map(k => MAPS[k]).join(', ')}. El asesino es…</p><div class="xhair">${avHtml(g.hunter, 72)}</div><div class="stamp">${esc(N(g.hunter))}</div>`;
+    if ($('ovIntro').dataset.h !== ih) { $('ovIntro').dataset.h = ih; $('ovIntro').innerHTML = ih; paintAv($('ovIntro')) }
   }
   $('ovBlind').classList.toggle('hide', !(ph === 'hide' && me));
   renderResult();
@@ -1815,7 +1847,9 @@ function renderEnd() {
   const w = rank[0];
   $('eTitle').textContent = w === PID ? '¡GANASTE!' : `GANÓ ${String(N(w)).toUpperCase()}`;
   $('eSub').textContent = 'Caso cerrado. Puntaje sumado de todas las rondas.';
-  const h = rank.map((p, i) => `<div class="pl"><span class="pos">${i + 1}</span>${avHtml(p)}<span class="nm">${esc(N(p))}</span><span class="sc">${sc[p] || 0}</span></div>`).join('');
+  const top = rank.slice(0, 3), podOrder = [top[1], top[0], top[2]].filter(Boolean);
+  const pod = podOrder.length >= 2 ? `<div class="podium">${podOrder.map(p => { const i = rank.indexOf(p); return `<div class="pd p${i + 1}${p === PID ? ' me' : ''}">${avHtml(p, i ? 52 : 66)}<b>${esc(N(p))}</b><span class="ps">${sc[p] || 0}</span><div class="pb">${i + 1}</div></div>` }).join('')}</div>` : '';
+  const h = pod + rank.map((p, i) => `<div class="pl${p === PID ? ' me' : ''}"><span class="pos">${i + 1}</span>${avHtml(p)}<span class="nm">${esc(N(p))}</span><span class="sc">${sc[p] || 0}</span></div>`).join('');
   if ($('ePod').dataset.h !== h) { $('ePod').dataset.h = h; $('ePod').innerHTML = h; paintAv($('ePod')) }
   $('btnAgain').classList.toggle('hide', !isHost());
   $('eWait').textContent = isHost() ? '' : `Esperando a que ${N(R.host)} pida revancha…`;
