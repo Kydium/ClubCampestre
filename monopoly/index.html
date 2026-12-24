@@ -1650,6 +1650,30 @@ body.camfull #topbar{display:none}
 .cam3d.fx3 .tok.hop .m3{animation:m3hop .365s ease-out}
 @keyframes m3hop{0%,100%{translate:0 0 0}45%{translate:0 0 calc(var(--u)*3.2)}}
 .cam3d.fx3 .tok b{left:calc(var(--u)*-3.6);top:calc(var(--u)*-3.6);width:calc(var(--u)*7.2);height:calc(var(--u)*7.2);border-radius:50%}
+/* v3.64: celebración final */
+#winfx{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 35%,#1d4ed8cc,#0a1a5ef2 70%);animation:wfxIn .35s ease-out;overflow:hidden}
+#winfx .wfx-in{position:relative;width:min(380px,100%);text-align:center;color:#fff}
+#winfx .wfx-rays{position:absolute;left:50%;top:40px;width:520px;height:520px;margin-left:-260px;margin-top:-200px;background:repeating-conic-gradient(#ffe06633 0 8deg,transparent 8deg 22deg);border-radius:50%;animation:wfxSpin 14s linear infinite;-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%);pointer-events:none}
+#winfx .wfx-tro{position:relative;font-size:84px;line-height:1;filter:drop-shadow(0 6px 10px #0008);animation:wfxBounce 1.2s cubic-bezier(.3,1.6,.5,1) both}
+#winfx .wfx-who{position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:6px 14px 6px 6px;border-radius:999px;background:linear-gradient(var(--cl2),var(--c));box-shadow:0 4px 0 var(--cd2),0 8px 20px #0007;animation:wfxPop .5s .35s cubic-bezier(.2,1.6,.4,1) both}
+#winfx .wfx-tk{font-size:34px;filter:drop-shadow(0 2px 1px #0007)}
+#winfx h2{position:relative;font-family:var(--fh);font-size:34px;margin:12px 0 10px;text-shadow:0 3px 0 #0a1b55,0 0 18px #ffe06688;animation:wfxPop .5s .5s cubic-bezier(.2,1.6,.4,1) both}
+#winfx .wfx-l{position:relative;display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+#winfx .wfx-r{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;background:linear-gradient(var(--cd),var(--cd2));border:2px solid var(--c);animation:wfxRow .4s cubic-bezier(.2,1.3,.4,1) both}
+#winfx .wfx-r:nth-child(1){animation-delay:.7s}#winfx .wfx-r:nth-child(2){animation-delay:.8s}#winfx .wfx-r:nth-child(3){animation-delay:.9s}#winfx .wfx-r:nth-child(n+4){animation-delay:1s}
+#winfx .wfx-r.w{border-color:#ffe066;box-shadow:0 0 0 2px #ffe06688,0 0 18px #ffd34d88}
+#winfx .wfx-r b{font-family:var(--fh);font-size:18px;width:20px;color:#ffe066}
+#winfx .wfx-r .tk{font-size:22px}
+#winfx .wfx-r .nm{flex:1;text-align:left;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#winfx .wfx-r .nw{font-family:var(--fh);font-size:16px;background:var(--cl);color:var(--ink);border-radius:999px;padding:1px 9px}
+#winfx .big{position:relative;width:100%}
+#winfx .wfx-c{position:absolute;top:-16px;height:14px;border-radius:2px;animation:wfxFall linear forwards;pointer-events:none}
+@keyframes wfxIn{from{opacity:0}}
+@keyframes wfxSpin{to{transform:rotate(360deg)}}
+@keyframes wfxBounce{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1)}}
+@keyframes wfxPop{from{transform:scale(.4);opacity:0}}
+@keyframes wfxRow{from{transform:translateY(16px);opacity:0}}
+@keyframes wfxFall{to{transform:translateY(110vh) rotate(720deg)}}
 /* v3.64: con el cartel de la casilla abierto, los dados se apartan para no taparlo */
 #boardwrap.landing #dl{opacity:0!important;transition:opacity .3s}
 /* v3.64: el nombre del jugador va en su propia línea dentro de la cartilla (antes se cortaba a 1 letra con 3+ jugadores) */
@@ -3040,11 +3064,12 @@ function sndDiff(){
   const o=ui.snd,same=ui.sndRoom===code;
   ui.snd=cur;ui.sndN=n;ui.sndRoom=code;
   if(cur.ph==='end')monoXp();
+  if(cur.ph!=='end'){const x=document.getElementById('winfx');if(x)x.remove();}
   if(!o||!same)return;
   const later=fn=>setTimeout(fn,Math.max(0,ui.holdUntil-Date.now()));
   const nl=Math.max(0,cur.ln-o.ln),newLog=nl?(S.log||[]).slice(-Math.min(8,nl)):[];
   if(o.ph==='lobby'&&cur.ph==='play'){SND.start();return;}
-  if(o.ph!=='end'&&cur.ph==='end'){const w=S.winner;later(()=>w===me?SND.win():SND.lose());return;}
+  if(o.ph!=='end'&&cur.ph==='end'){const w=S.winner;later(()=>{w===me?SND.win():SND.lose();showWinFx();});return;}
   if(cur.ph==='lobby'){if(cur.np>o.np)SND.join();return;}
   let broke=false;
   for(const id in cur.bk)if(cur.bk[id]&&!o.bk[id]){broke=true;later(()=>SND.bankrupt());}
@@ -4374,6 +4399,23 @@ function debtHTML(mine){
   let h=`<div class="hd">⚠️ ${esc(p.name)} debe ${money(tot)} a ${esc(to)}</div><div class="mut">Efectivo: ${money(p.money)} · faltan ${money(Math.max(0,tot-p.money))}</div>`;
   if(mine)h+=`<div class="row"><button class="pri" ${p.money<tot?'disabled':''} onclick="D('payDebt')">Pagar ${money(tot)}</button><button onclick="openModal('props')">Vender / hipotecar</button></div><button class="bad" onclick="doBankrupt()">Declararme en quiebra</button>`;
   return h;
+}
+/* v3.64: celebración al terminar (trofeo, podio por patrimonio y confeti) */
+function showWinFx(){
+  try{
+    if(!S||S.phase!=='end'||document.getElementById('winfx'))return;
+    const w=P(S,S.winner),list=S.players.filter(p=>!p.left).slice().sort((a,b)=>(a.bankrupt?1:0)-(b.bankrupt?1:0)||netWorth(S,b)-netWorth(S,a));
+    const el=document.createElement('div');el.id='winfx';
+    el.innerHTML=`<div class="wfx-in"><div class="wfx-rays"></div><div class="wfx-tro">🏆</div>
+      <div class="wfx-who" style="${w?pkVars(w.col):''}">${w?av(w,54):''}<span class="wfx-tk">${w?w.tk:''}</span></div>
+      <h2>${w?(w.id===me?'¡Ganaste!':'¡Ganó '+esc(w.name)+'!'):'Fin de la partida'}</h2>
+      <div class="wfx-l">${list.map((p,i)=>`<div class="wfx-r${p.id===S.winner?' w':''}" style="${pkVars(p.col)}"><b>${i+1}</b><span class="tk">${p.tk}</span><span class="nm">${esc(p.name)}${p.id===me?' ·tú':''}${p.bankrupt?' 💀':''}</span><span class="nw">${money(netWorth(S,p))}</span></div>`).join('')}</div>
+      <button class="big pri" onclick="document.getElementById('winfx').remove()">Ver el tablero</button></div>`;
+    document.body.appendChild(el);try{avPaint&&avPaint(el)}catch(e){}
+    const cs=['#ffe066','#ff6b6b','#4dabf7','#69db7c','#ffffff','#f783ac'];
+    for(let i=0;i<(S.winner===me?120:60);i++){const c=document.createElement('i');c.className='wfx-c';c.style.left=Math.random()*100+'vw';c.style.background=cs[i%cs.length];c.style.animationDuration=(2.4+Math.random()*2)+'s';c.style.animationDelay=(Math.random()*.8)+'s';c.style.width=(6+Math.random()*7)+'px';el.appendChild(c);}
+    if(navigator.vibrate)try{navigator.vibrate(S.winner===me?[60,40,60,40,160]:[120])}catch(e){}
+  }catch(e){console.warn(e)}
 }
 function actionHTML(){
   const cp=curP(S),mp=P(S,me),mineT=cp.id===me,base='<div class="panel">';let h=base;
