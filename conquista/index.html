@@ -265,6 +265,20 @@ body.land .rank{margin-top:0;max-height:62vh;overflow-y:auto}
 .pod .pl{padding:10px}
 .pod .pl:nth-child(1){animation-delay:.1s}.pod .pl:nth-child(2){animation-delay:.2s}.pod .pl:nth-child(3){animation-delay:.3s}.pod .pl:nth-child(n+4){animation-delay:.4s}
 .pod .pos{font-family:var(--display);font-size:26px;width:28px;text-align:center;color:var(--brass)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:36px 0 14px}
+.pdm{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;animation:pdIn .7s cubic-bezier(.2,1.3,.4,1) both}
+.pdm.p1{animation-delay:.35s}.pdm.p3{animation-delay:.18s}
+.pdm .av{width:56px;height:56px;font-size:22px;box-shadow:0 0 0 3px var(--pc),0 6px 18px rgba(0,0,0,.5)}
+.pdm.p1 .av{width:70px;height:70px;font-size:28px;box-shadow:0 0 0 3px var(--brass),0 0 24px rgba(214,170,90,.45)}
+.pdm b{font-weight:800;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdm b small{color:var(--muted);font-weight:600}
+.pdm .psc{font-family:var(--display);color:var(--brass);font-size:20px;line-height:1}
+.pdm .pbl{width:100%;display:grid;place-items:center;font-family:var(--display);font-size:30px;color:#1a120a;height:86px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#e8c77d,#a77a33);box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),inset 0 2px 0 rgba(255,255,255,.35)}
+.pdm.p2 .pbl{height:62px;background:linear-gradient(180deg,#dfe3e6,#8f979c)}
+.pdm.p3 .pbl{height:44px;background:linear-gradient(180deg,#d89a62,#8a5528)}
+.crown{position:absolute;top:-30px;font-size:30px;color:var(--brass);text-shadow:0 2px 6px rgba(0,0,0,.6);animation:crown 2.4s ease-in-out infinite}
+@keyframes crown{50%{transform:translateY(-4px) rotate(-6deg)}}
+@keyframes pdIn{from{transform:translateY(50px);opacity:0}}
 .pod .sc{font-family:var(--cond);font-size:24px;color:var(--parch)}
 
 /* modal menú */
@@ -1938,6 +1952,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const arr = v => !v ? [] : Array.isArray(v) ? v.filter(x => x != null) : Object.keys(v).sort((a, b) => a - b).map(k => v[k]);
 const fmt = n => Number(n).toLocaleString('es-PE');
+const fmtA = n => { const x = Number(n); return Number.isInteger(x) && x >= 1000 && x <= 2100 ? String(x) : fmt(x) };   // los años van sin coma (1989, no 1,989)
 function hash(s) { s = String(s); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
 function rng(seed) { let a = hash(seed); return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
 function shuffle(a, r = Math.random) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a }
@@ -2407,7 +2422,7 @@ function padKey(k) {
   else if (k === 'ok') { if (!numBuf) return toast('Escribe un número'); RREF().child('g/ans/' + PID).set({ v: +numBuf, ms: Math.max(0, now() - g.q.t0), q: g.q.t0 }); sfx.pick(); return }
   else if (numBuf.length < 9) numBuf = (numBuf + k).replace(/^0+(?=\d)/, '');
   tone(500 + (+k || 0) * 30, .04, 'triangle', .05);
-  const d = $('numD'); if (d) d.firstChild.textContent = numBuf ? fmt(numBuf) : '—';
+  const d = $('numD'); if (d) d.firstChild.textContent = numBuf ? fmtA(numBuf) : '—';
 }
 document.addEventListener('keydown', e => {
   if (!$('game').classList.contains('on')) return;
@@ -2583,7 +2598,7 @@ function vsHtml(att, def, res) {
   // en el resultado, todos (también los que miran) ven qué respondió cada uno
   const said = p => { if (!res) return ''; const a = (res.a || {})[p]; if (!a) return `<span class="said no">Sin respuesta</span>`;
     if (res.k === 'm') { const d = qData(res), j = optOrder({ t0: res.t0, i: res.i }).indexOf(a.v); return `<span class="said ${a.v === 0 ? 'ok' : 'no'}">${a.v === 0 ? '✓' : '✗'} ${'ABCD'[j]} · ${esc(d[2 + a.v])}</span>` }
-    return `<span class="said">${fmt(a.v)} · ${(a.ms / 1000).toFixed(1)}s</span>` };
+    return `<span class="said">${fmtA(a.v)} · ${(a.ms / 1000).toFixed(1)}s</span>` };
   return `<div class="vs"><div class="vsd a ${st(att)}">${avHtml(att)}<span class="nm">${esc(N(att))}</span><span class="rl">Ataca</span>${said(att)}</div><div class="x">VS</div>
     <div class="vsd d ${st(def)}">${avHtml(def)}<span class="nm">${esc(N(def))}</span><span class="rl">Defiende</span>${said(def)}</div></div>`;
 }
@@ -2620,9 +2635,9 @@ function renderQ() {
       else if (mine) h += `<div class="sent">Respuesta enviada</div>`;
     } else {
       if (numFor !== q.t0) { numFor = q.t0; numBuf = '' }
-      if (me && !mine) h += `<div class="num"><div class="numD" id="numD"><span>${numBuf ? fmt(numBuf) : '—'}</span>${data[3] ? `<span class="u">${esc(data[3])}</span>` : ''}</div>
+      if (me && !mine) h += `<div class="num"><div class="numD" id="numD"><span>${numBuf ? fmtA(numBuf) : '—'}</span>${data[3] ? `<span class="u">${esc(data[3])}</span>` : ''}</div>
         <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button onclick="padKey('${n}')">${n}</button>`).join('')}<button onclick="padKey('del')">⌫</button><button onclick="padKey('0')">0</button><button class="go" onclick="padKey('ok')">✓</button></div></div>`;
-      else if (mine) h += `<div class="sent">Enviaste ${fmt(mine.v)} ${esc(data[3] || '')}</div>`;
+      else if (mine) h += `<div class="sent">Enviaste ${fmtA(mine.v)} ${esc(data[3] || '')}</div>`;
       else h += `<div class="watching">👁 Estás mirando · responden ${who.map(x => esc(N(x))).join(' y ')}</div>`;
     }
     h += `<div class="wait">${who.map(id => avHtml(id).replace('class="av"', `class="av ${ansIn.includes(id) ? 'in' : ''}"`)).join('')}</div>`;
@@ -2635,7 +2650,7 @@ function renderQ() {
         <div class="ans"><small>Respuesta</small><b id="cntUp" data-to="${d[2]}">0</b> ${esc(d[3] || '')}</div>${r.tb ? outHtml(r, g) : ''}</div><div class="qR"><div class="rank">`;
       arr(r.rank).forEach((p, j) => { const a = (r.a || {})[p];
         h += `<div class="rk" style="--pc:${PC(p)};animation-delay:${.35 + j * .08}s"><span class="p">${j + 1}</span>${avHtml(p)}<span class="nm">${esc(N(p))}</span>
-          ${cnt[p] ? `<span class="sqs" title="elige ${cnt[p]}">${sqHtml(cnt[p], PC(p), cnt[p])}</span>` : ''}<span class="v">${a ? fmt(a.v) : '—'}<small>${a ? (a.v === d[2] ? '¡exacto!' : '±' + fmt(Math.abs(a.v - d[2]))) + ' · ' + (a.ms / 1000).toFixed(1) + 's' : 'sin respuesta'}</small></span></div>` });
+          ${cnt[p] ? `<span class="sqs" title="elige ${cnt[p]}">${sqHtml(cnt[p], PC(p), cnt[p])}</span>` : ''}<span class="v">${a ? fmtA(a.v) : '—'}<small>${a ? (a.v === d[2] ? '¡exacto!' : '±' + fmt(Math.abs(a.v - d[2]))) + ' · ' + (a.ms / 1000).toFixed(1) + 's' : 'sin respuesta'}</small></span></div>` });
       h += `</div>`;
     } else {
       const d = qData(r), c = CAT[d[0]], o = optOrder({ t0: r.t0, i: r.i });
@@ -2653,7 +2668,7 @@ function renderQ() {
     const involved = r.k === 'm' ? (PID === g.bt.att || PID === g.bt.def) : (r.a && r.a[PID]);
     if (involved) (mineOk ? sfx.ok : sfx.bad)();
     if (r.out === 'att' && !r.tb || (r.tb && r.out === 'att')) setTimeout(() => sfx.conq(), 400);
-    const cu = $('cntUp'); if (cu) { const to = +cu.dataset.to, t0 = performance.now(); const st = () => { const p = Math.min(1, (performance.now() - t0) / 700); cu.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(st) }; requestAnimationFrame(st) }
+    const cu = $('cntUp'); if (cu) { const to = +cu.dataset.to, t0 = performance.now(); const st = () => { const p = Math.min(1, (performance.now() - t0) / 700); cu.textContent = fmtA(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(st) }; requestAnimationFrame(st) }
   }
 }
 /* barra y anillo de tiempo */
@@ -2679,8 +2694,10 @@ function renderEnd() {
   if (first) show('end');
   $('eTitle').textContent = w === PID ? '¡Conquistaste el mundo!' : `Ganó ${N(w)}`;
   $('eSub').textContent = alive(g).length <= 1 ? 'Fue el último imperio en pie.' : 'Más puntos al terminar las rondas.';
-  $('ePod').innerHTML = rank.map((p, i) => `<div class="pl" style="--pc:${PC(p)}"><span class="pos">${i + 1}</span>${avHtml(p)}<span class="nm">${esc(N(p))}${g.dead && g.dead[p] ? ' <span class="tg">eliminado</span>' : ''}</span><span class="sc">${fmt(score(g, p))}</span></div>`).join('');
-  paintAv($('ePod'));
+  const top = rank.slice(0, 3), po = [top[1], top[0], top[2]].filter(Boolean);
+  const podium = po.length >= 2 ? `<div class="podium">${po.map(p => { const i = rank.indexOf(p); return `<div class="pdm p${i + 1}" style="--pc:${PC(p)}">${i === 0 ? '<span class="crown">♛</span>' : ''}${avHtml(p)}<b>${esc(N(p))}${p === PID ? ' <small>(tú)</small>' : ''}</b><span class="psc">${fmt(score(g, p))}</span><div class="pbl">${['I', 'II', 'III'][i]}</div></div>` }).join('')}</div>` : '';
+  const eh = podium + rank.map((p, i) => `<div class="pl" style="--pc:${PC(p)}"><span class="pos">${i + 1}</span>${avHtml(p)}<span class="nm">${esc(N(p))}${g.dead && g.dead[p] ? ' <span class="tg">eliminado</span>' : ''}</span><span class="sc">${fmt(score(g, p))}</span></div>`).join('');
+  if ($('ePod').dataset.h !== eh) { $('ePod').dataset.h = eh; $('ePod').innerHTML = eh; paintAv($('ePod')) }
   $('btnAgain').classList.toggle('hide', !isHost());
   $('eWait').textContent = isHost() ? '' : `Esperando a que ${N(R.host)} pida revancha…`;
   const key = ROOM + '_' + R.startedAt;
