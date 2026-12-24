@@ -692,6 +692,7 @@ details.adv h4{margin:14px 16px 6px;font-size:12px;letter-spacing:1px;text-trans
     <button class="ib" id="bLeave" title="Salir">←</button>
     <div class="ttl"><b id="rTitle">Sala</b><span id="rSub"></span></div>
     <button class="code" id="bCode">-----</button>
+    <button class="ib" id="bSnd" title="Sonido" onclick="toggleSnd()">🔊</button>
     <button class="ib hide" id="bCfg" title="Ajustes">⚙️</button>
   </div></div>
   <div class="main"><div class="wrap">
@@ -1204,7 +1205,7 @@ async function joinRoom(c){
 }
 async function enter(c){
   leave(true);
-  code = c; R = {meta:null, items:{}, votes:{}, players:{}, sync:null, covers:{}, play:{}}; viewId = ''; follow = true; openDet = {}; lastStage = ''; revShown = -1; seenMe = false; prevStatus = '';
+  code = c; R = {meta:null, items:{}, votes:{}, players:{}, sync:null, covers:{}, play:{}}; viewId = ''; follow = true; openDet = {}; lastStage = ''; revShown = -1; seenMe = false; prevStatus = ''; prevStarted = null;
   LS.set('room', c);
   try { history.replaceState(null, '', location.pathname + '?sala=' + c); } catch(e){}
   presRef = db.ref(rp('players/' + me.id));
@@ -1319,7 +1320,7 @@ const canVote = it => started() && !!it && !it.closed && (status() === 'voting' 
 const canAdd = () => isAdmin() || !!(R.meta && R.meta.anyoneAdd);
 
 // ============ AL CAMBIAR LA SALA ============
-let prevStatus = '', seenMe = false;
+let prevStatus = '', seenMe = false, prevStarted = null;
 function onRoom(k){
   if (!code) return;
   if (k === 'play') return;   // solo datos para la espera del temporizador (no hace falta redibujar)
@@ -1335,6 +1336,7 @@ function onRoom(k){
   if (k === 'players' && seenMe && R.players && !R.players[me.id] && presRef){ toast('El admin te sacó de la sala'); leave(); return; }
   addRecent(code, R.meta.title);
   if (k === 'meta' || k === 'items') touchIfChanged();
+  if (k === 'meta'){ const stt = started(); if (prevStarted === false && stt) sfx.start(); prevStarted = stt; }
   const st = status();
   if (st !== prevStatus){
     if (st === 'done' && prevStatus) { setTab('pRank'); giveXP(); }
@@ -1530,6 +1532,7 @@ function voteHTML(it, mine){
 function castVote(id, v){
   const it = R.items[id]; if (!canVote(it)) return;
   db.ref(rp('votes/' + id + '/' + me.id)).set(v).catch(fbErr);
+  try { const s = scale(); sfx.vote(isTier() ? tiers().length - v : Math.round(10 * (v - s.min) / (s.max - s.min))); } catch(e){}
   if (navigator.vibrate) try { navigator.vibrate(15); } catch(e){}
 }
 function bindVote(it){
@@ -2435,7 +2438,7 @@ function renderRank(){
     h += `<div class="card" style="text-align:center"><div style="font-size:34px">🏆</div><b style="font-size:20px">${esc(m.title)}</b>
       <div class="mut" style="font-size:13px">Resultado final · ${visible.length} rankeados · ${nPart()}</div>
       <div class="row" style="margin-top:12px;gap:8px">
-        <button class="btn sm grow" id="rImg">Descargar imagen</button>
+        <button class="btn sm grow" id="rImg" title="Descargar imagen del ranking">📷 Imagen</button>
         <button class="btn c sm grow" id="rCopy">WhatsApp</button>
         <button class="btn g sm grow" id="rExp">Guardar</button>
       </div>
@@ -2505,7 +2508,7 @@ function renderRank(){
   box.querySelectorAll('.rk').forEach(b => b.onclick = () => { if (!m.showWho) return; openDet[b.dataset.id] = !openDet[b.dataset.id]; renderRank(); hydrateAv(box); });
   if ($('rExp')) $('rExp').onclick = exportFile;
   if ($('rEndNew')) $('rEndNew').onclick = revealNew;
-  if ($('rImg')) $('rImg').onclick = () => { $('rImg').disabled = true; $('rImg').textContent = '⏳ Creando…'; rankImage().finally(() => { if ($('rImg')){ $('rImg').disabled = false; $('rImg').textContent = 'Descargar imagen'; } }); };
+  if ($('rImg')) $('rImg').onclick = () => { $('rImg').disabled = true; $('rImg').textContent = '⏳ Creando…'; rankImage().finally(() => { if ($('rImg')){ $('rImg').disabled = false; $('rImg').textContent = '📷 Imagen'; } }); };
   if ($('rCopy')) $('rCopy').onclick = () => copyText(waText()).then(ok => toast(ok ? 'Copiado, pégalo en WhatsApp' : 'No se pudo copiar'));
   if ($('rReopen')) $('rReopen').onclick = () => { if (confirm('¿Reabrir la votación? El ranking vuelve a ocultarse según el modo.')) db.ref(rp('meta')).update({status: 'voting', step: 0}).catch(fbErr); };
   if ($('rReplay')) $('rReplay').onclick = () => db.ref(rp('meta')).update({status: 'reveal', step: 0}).catch(fbErr);
@@ -2586,6 +2589,21 @@ function startReveal(){
   db.ref(rp()).update(u).catch(fbErr);
 }
 let revShown = -1;
+// ============ SONIDO (sintetizado; no interfiere con los videos) ============
+let SND = localStorage.getItem('rk_snd') !== '0', actx = null;
+function ac(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch(e){} return actx; }
+function tone(f, d, type, vol, delay){ if (!SND) return; const a = ac(); if (!a) return; try { const t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .1, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + .03); } catch(e){} }
+function noise(d, vol, delay, f){ if (!SND) return; const a = ac(); if (!a) return; try { const t = a.currentTime + (delay || 0), n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), ch = b.getChannelData(0); for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); const src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(); bp.type = 'bandpass'; bp.frequency.value = f || 1800; g.gain.value = vol || .2; src.buffer = b; src.connect(bp).connect(g).connect(a.destination); src.start(t); } catch(e){} }
+const sfx = {
+  vote: v => tone(420 + (v || 0) * 40, .08, 'triangle', .07),
+  start: () => { noise(.35, .18, 0, 900); [523, 659, 784].forEach((f, i) => tone(f, .22, 'triangle', .08, .12 + i * .09)); },
+  roll: () => { for (let i = 0; i < 18; i++) noise(.05, .14 + i * .012, i * .055, 260 + i * 8); },
+  reveal: () => { noise(.22, .12, 0, 2400); tone(880, .3, 'sine', .09, .08); tone(1320, .45, 'sine', .05, .14); },
+  first: () => { for (let i = 0; i < 22; i++) noise(.05, .12 + i * .012, i * .05, 240 + i * 10); [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .5, 'triangle', .1, 1.15 + i * .1)); tone(1568, 1.2, 'sine', .05, 1.65); },
+  tier: () => { tone(660, .12, 'triangle', .07); tone(990, .18, 'triangle', .06, .06); }
+};
+setTimeout(() => { try { $('bSnd').textContent = SND ? '🔊' : '🔇'; } catch(e){} }, 0);
+function toggleSnd(){ SND = !SND; localStorage.setItem('rk_snd', SND ? '1' : '0'); $('bSnd').textContent = SND ? '🔊' : '🔇'; if (SND) sfx.vote(5); }
 function renderReveal(){
   const box = $('revBox');
   if (status() !== 'reveal'){ box.innerHTML = ''; revShown = -1; return; }
@@ -2615,8 +2633,9 @@ function renderReveal(){
   h += '</div></div>';
   box.innerHTML = h;
   hydrateAv(box);
-  if (step === N && N) confetti();
-  else if (step > 0 && navigator.vibrate) try { navigator.vibrate(30); } catch(e){}
+  if (step === N && N) { confetti(); sfx.first(); }
+  else if (step > 0) { sfx.reveal(); if (navigator.vibrate) try { navigator.vibrate(30); } catch(e){} }
+  else sfx.roll();
   bindReveal(N, step);
 }
 // ---- revelación animada de la TIERLIST: cada ítem sale grande y vuela a su lugar ----
@@ -2631,6 +2650,7 @@ function revBoardHTML(shown, newId){
   }).join('') + '</div>';
 }
 function revealTier(box, all, N, step, admin){
+  if (revShown !== step) { if (step === N) sfx.first(); else sfx.tier(); }
   revShown = step;
   const x = all[N - step], pos = N - step + 1, T = tiers()[tierOf(x.st)];
   const shown = all.slice(N - step);                 // ya revelados, ordenados del mejor al peor
