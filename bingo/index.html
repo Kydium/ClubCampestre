@@ -605,12 +605,27 @@ function onRoom(s){
   const onl=Object.entries(R.players).filter(([id,p])=>id===PID||p.online).length,rr=db.ref('rooms/'+ROOM);
   if(onl<=1&&!roomOD){roomOD=true;rr.onDisconnect().remove()}
   else if(onl>1&&roomOD){roomOD=false;rr.onDisconnect().cancel().then(()=>db.ref(`rooms/${ROOM}/players/${PID}/online`).onDisconnect().set(false))}
+  hostWatch();
   if(R.status==='waiting')renderLobby();
   else if(R.status==='picking')renderPick();
   else if(R.status==='playing')renderGame();
   else if(R.status==='finished')renderEnd();
 }
-function reset(){if(ref)ref.off();ref=null;roomOD=false;clearInterval(hbT);R=null;ROOM='';sessionStorage.removeItem('ba_room');stopAuto();show('home')}
+/* si el anfitrión se desconecta más de 8 s, el primer jugador conectado toma el mando (para que la partida no se quede trabada) */
+let hostOffSince=0,hostT=null;
+function hostWatch(){
+  const h=R&&R.players&&R.players[R.host];
+  if(!R||isHost()||(h&&h.online!==false)){hostOffSince=0;return}
+  if(!hostOffSince)hostOffSince=Date.now();
+  clearTimeout(hostT);hostT=setTimeout(()=>{if(R)onRoomTick()},8200);
+  if(Date.now()-hostOffSince<8000)return;
+  const ids=Object.keys(R.players).filter(id=>id===PID||R.players[id].online).sort();
+  if(ids[0]!==PID)return;
+  const old=R.host;
+  db.ref(`rooms/${ROOM}/host`).transaction(h=>h===old?PID:undefined).then(r=>{if(r.committed)toast('El anfitrión se desconectó: ahora diriges tú la partida')}).catch(()=>{});
+}
+function onRoomTick(){lastKey='';const r=db.ref('rooms/'+ROOM);r.once('value').then(onRoom).catch(()=>{})}
+function reset(){clearTimeout(hostT);hostOffSince=0;if(ref)ref.off();ref=null;roomOD=false;clearInterval(hbT);R=null;ROOM='';sessionStorage.removeItem('ba_room');stopAuto();show('home')}
 async function leave(){const r=ROOM;stopAuto();if(r){await db.ref(`rooms/${r}/players/${PID}`).remove();
   const s=await db.ref(`rooms/${r}`).once('value');const v=s.val();
   if(v){const others=Object.keys(v.players||{});
