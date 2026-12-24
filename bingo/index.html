@@ -63,7 +63,7 @@ input:focus{border-color:var(--gold)}
 .row{display:flex;gap:10px}.row>*{flex:1}
 .kv{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:.92rem}
 .kv:last-child{border-bottom:none}
-.kv b{font-variant-numeric:tabular-nums}
+.kv b{font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:10px}
 .gold{color:var(--gold)}
 
 /* balls */
@@ -268,6 +268,29 @@ td.r,th.r{text-align:right}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:55;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+/* pista de la bola actual */
+.cell.hint{animation:hintc 1.1s ease-in-out infinite;box-shadow:0 0 0 2px var(--gold) inset}
+@keyframes hintc{50%{background:#ffe9a8!important;transform:scale(1.05)}}
+#btnBingo.pop{animation:bpop .5s cubic-bezier(.2,1.6,.4,1),pulse 1s .5s infinite}
+@keyframes bpop{40%{transform:scale(1.08)}}
+.bring{position:fixed;width:20px;height:20px;margin:-10px;border-radius:50%;border:4px solid;z-index:40;pointer-events:none;animation:bring .7s ease-out forwards}
+@keyframes bring{to{transform:scale(7);opacity:0;border-width:1px}}
+.bspark{position:fixed;width:7px;height:7px;margin:-3.5px;border-radius:50%;z-index:40;pointer-events:none;animation:bspark .65s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes bspark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+/* podio final */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding-top:8px}
+.pod{flex:1;max-width:160px;text-align:center;display:flex;flex-direction:column;align-items:center;animation:podIn .6s cubic-bezier(.2,1.4,.4,1) both}
+.pod.p1{animation-delay:.25s}
+.pav{position:relative;margin-bottom:6px}
+.av.big{width:64px;height:64px;font-size:1.6rem;box-shadow:0 0 0 3px var(--gold),0 6px 16px rgba(0,0,0,.35)}
+.pod.p2 .av.big{width:54px;height:54px;font-size:1.3rem;box-shadow:0 0 0 3px #c9c3b4,0 6px 16px rgba(0,0,0,.35)}
+.medal{position:absolute;right:-8px;bottom:-6px;font-size:1.5rem;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.pn{font-weight:800;font-size:1rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pa{font-family:var(--display);color:var(--gold);font-size:1.15rem;margin:2px 0 8px}
+.pbase{width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--gold),#b8861d);color:#2a0d10;font-family:var(--display);font-size:2rem;display:grid;place-items:center;height:96px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.pod.p2 .pbase{height:64px;background:linear-gradient(180deg,#e6e0d0,#a9a291)}
+.pod.me .pn::after{content:' (tú)';font-weight:500;color:var(--muted);font-size:.8rem}
+@keyframes podIn{from{transform:translateY(40px);opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 </style>
@@ -536,6 +559,9 @@ function thunk(){if(!$('optSound').checked)return;try{actx=actx||new AudioContex
 function horn(){if(!$('optSound').checked)return;try{actx=actx||new AudioContext();[392,494,587,784].forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+k*.12;o.type='sawtooth';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.08,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.7)})}catch{}}
 const DICHOS={1:'el primero',15:'la niña bonita',22:'los dos patitos',33:'la edad de Cristo',50:'medio siglo',75:'el último'};
 function say(n){if(!$('optVoice').checked||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(`Con la ${L(n)}... el ${n}${DICHOS[n]?', '+DICHOS[n]:''}`);u.lang='es-ES';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function ballBurst(b,l){const r=b.getBoundingClientRect(),col=getComputedStyle(document.documentElement).getPropertyValue({B:'--cB',I:'--cI',N:'--gold',G:'--cG',O:'--cO'}[l]).trim()||'#f2b632';
+  const ring=document.createElement('i');ring.className='bring';ring.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;border-color:${col}`;document.body.appendChild(ring);setTimeout(()=>ring.remove(),800);
+  for(let k=0;k<10;k++){const s=document.createElement('i');s.className='bspark';const a=k/10*Math.PI*2,d=46+Math.random()*24;s.style.cssText=`left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;background:${col};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),700)}}
 function confetti(){const cs=['#2f6fd6','#d6453b','#2f9b5a','#e8a92a','#f4ecd6'];for(let i=0;i<70;i++){const e=document.createElement('i');e.className='confetti';e.style.left=Math.random()*100+'vw';e.style.background=cs[i%5];e.style.animationDuration=2+Math.random()*2+'s';e.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5000)}}
 
 /* ===== state ===== */
@@ -729,7 +755,7 @@ function renderGame(){
   const cur=R.current||0;
   if(!$('mbs').children.length)$('mbs').innerHTML=Array.from({length:12},(_,k)=>`<i class="mb b${'BINGO'[k%5]}" style="--a:${k*30}deg;animation-delay:${-k*.2}s"></i>`).join('');
   if(cur&&cur!==lastNum){const b=$('bigBall'),live=lastNum!==0||called.length===1;lastNum=cur;
-    const reveal=()=>{$('cage').classList.remove('fast');b.className='ball b'+L(cur);b.innerHTML=`<span><small>${L(cur)}</small>${cur}</span>`;b.classList.remove('roll');void b.offsetWidth;b.classList.add('roll');if(live){beep();say(cur)}};
+    const reveal=()=>{$('cage').classList.remove('fast');b.className='ball b'+L(cur);b.innerHTML=`<span><small>${L(cur)}</small>${cur}</span>`;b.classList.remove('roll');void b.offsetWidth;b.classList.add('roll');if(live){beep();say(cur);ballBurst(b,L(cur))}};
     if(live){$('cage').classList.add('fast');b.classList.add('hidden');rattle();setTimeout(reveal,1100)}else reveal()}
   $('trail').innerHTML=called.slice(-6,-1).reverse().map(n=>`<div class="ball b${L(n)}"><span>${n}</span></div>`).join('');
   // cartones
@@ -739,8 +765,11 @@ function renderGame(){
   $('cards').innerHTML=cards.map((card,ci)=>{const ms=markedNums(ci,card),an=analyze(card,ms,R.settings.mode);best=Math.min(best,an.best);const winSet=new Set(an.win||[]);
     const falta=an.best===0?'¡BINGO!':`Faltan ${an.best}`;
     return `<div><div class="ctitle" style="color:var(--muted)"><span>Cartilla ${ci+1}</span><span>${falta}</span></div><div class="card${an.best===0?' hot':''}">${hdr}<div class="card-g">`+card.map((n,i)=>{const m=n===0||ms.has(n);const isNew=m&&JUST&&JUST.c===ci&&JUST.i===i;const col=['--cB','--cI','--cN','--cG','--cO'][i%5];
-      return `<button class="cell${m?' m':''}${isNew?' new':''}${n===0?' free':''}${winSet.has(i)?' win':''}" style="--daub:var(${col==='--cN'?'--cI':col});--r:${(card[i]*37)%360}deg" id="c${ci}_${i}" onclick="daub(${ci},${i})"><span>${n===0?'LIBRE':n}</span></button>`}).join('')+`</div><div class="cfoot"><span>BINGO AMIGOS</span><span class="serial">Nº ${String(card.reduce((a,x,k)=>(a*31+x*(k+7))%999983,7)).padStart(6,'0')}</span></div></div></div>`}).join('');
+      const hint=!m&&n===cur&&n!==0;
+      return `<button class="cell${m?' m':''}${isNew?' new':''}${n===0?' free':''}${winSet.has(i)?' win':''}${hint?' hint':''}" style="--daub:var(${col==='--cN'?'--cI':col});--r:${(card[i]*37)%360}deg" id="c${ci}_${i}" onclick="daub(${ci},${i})"><span>${n===0?'LIBRE':n}</span></button>`}).join('')+`</div><div class="cfoot"><span>BINGO AMIGOS</span><span class="serial">Nº ${String(card.reduce((a,x,k)=>(a*31+x*(k+7))%999983,7)).padStart(6,'0')}</span></div></div></div>`}).join('');
   JUST=null;
+  // aviso cuando te falta una sola bola (una vez por cambio)
+  if(best!==LAST_BEST){if(best===1&&LAST_BEST>1&&LAST_BEST!==99){nearFx()}if(best===0&&LAST_BEST>0&&LAST_BEST!==99){readyFx()}LAST_BEST=best}
   // estado
   const W=R.winners||{},iWon=(W.first&&W.first.pid===PID)||(W.second&&W.second.pid===PID);
   $('gStatus').innerHTML=iWon?'<span class="gold">Ya ganaste esta partida 🎉</span>':best===0?'<span class="gold">¡Completaste! Canta BINGO</span>':best===1?'Te falta 1 número':best===2?'Te faltan 2 números':(R.settings.mode==='full'?'Modalidad: cartón lleno':'Modalidad: una línea');
@@ -758,6 +787,9 @@ function renderGame(){
   [['first',1],['second',2]].forEach(([k,pl])=>{const w=W[k];if(!w||SHOWN.has(k))return;SHOWN.add(k);verify(w,pl,n)});
 }
 
+let LAST_BEST=99;
+function nearFx(){toast('¡Te falta una! 🔥');if(!$('optSound').checked)return;try{actx=actx||new AudioContext();[0,.16].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+d;o.type='triangle';o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(780,t+.12);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.26)})}catch{}}
+function readyFx(){const b=$('btnBingo');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(navigator.vibrate)navigator.vibrate([30,40,30]);if(!$('optSound').checked)return;try{actx=actx||new AudioContext();[660,880,1320].forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+k*.09;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.42)})}catch{}}
 /* ===== verificación del bingo (todos la ven) ===== */
 const SHOWN=new Set();let SHOWN_KEY='';
 function verify(w,pl,n){
@@ -822,7 +854,9 @@ function renderEnd(){
   const a1=W.first?pot*s.p1/100:0,a2=W.second?pot*s.p2/100:0,house=pot-a1-a2;
   $('eSub').textContent=`${arr(R.called).length} bolas · ${entries.length} jugadores · ${n} cartillas`;
   const wav=w=>w?avHtml(w,'av sm'):'';
-  $('ePodium').innerHTML=`<div class="kv"><span class="wn">🥇 ${wav(W.first)}${W.first?esc(W.first.name):'Sin ganador'}</span><b class="gold">${money(s.cur,a1)}</b></div><div class="kv"><span class="wn">🥈 ${wav(W.second)}${W.second?esc(W.second.name):'Sin ganador'}</span><b>${money(s.cur,a2)}</b></div>`;paintAvatars($('ePodium'),28);
+  const pod=(w,pl,amt)=>`<div class="pod p${pl}${w&&w.pid===PID?' me':''}"><div class="pav">${w?avHtml(w,'av big'):'<div class="av big">–</div>'}<span class="medal">${pl===1?'🥇':'🥈'}</span></div><div class="pn">${w?esc(w.name):'Sin ganador'}</div><div class="pa">${money(s.cur,amt)}</div><div class="pbase">${pl}</div></div>`;
+  $('ePodium').innerHTML=`<div class="podium">${pod(W.second,2,a2)}${pod(W.first,1,a1)}</div>`;paintAvatars($('ePodium'),64);
+  if(END_FX!==ROOM+R.startedAt){END_FX=ROOM+R.startedAt;if(W.first){confetti();horn()}}
   $('ePot').innerHTML=`<div class="kv"><span>Pozo total</span><b>${money(s.cur,pot)}</b></div><div class="kv"><span>Organizador${!W.second||!W.first?' (incluye premios sin ganador)':''}</span><b>${money(s.cur,house)}</b></div>`;
   $('btnAgain').style.display=isHost()?'':'none';
   // ⭐ Experiencia: 25 por jugar, +75 si ganas el 1.er lugar, +40 el 2.º
@@ -834,13 +868,14 @@ function renderEnd(){
     }
   }catch(e){}
 }
+let END_FX='';
 async function again(){await db.ref('rooms/'+ROOM).update({status:'waiting',called:null,current:0,winners:null})}
 
 async function share(){const txt=`Únete a mi Bingo 🎱 Código: ${ROOM}\n${location.href.split('?')[0]}?sala=${ROOM}`;
   if(navigator.share){try{await navigator.share({text:txt})}catch{}}else{await navigator.clipboard.writeText(txt);toast('Invitación copiada')}}
 
-/* limpieza de respaldo: borra salas sin nadie conectado hace más de 2 min */
-async function sweepRooms(){try{const lim=Date.now()-2*60000;
+/* limpieza de respaldo: borra salas sin nadie conectado hace más de 10 min */
+async function sweepRooms(){try{const lim=Date.now()-10*60000;
   const q=await db.ref('rooms').orderByChild('lastActive').endAt(lim).limitToFirst(25).once('value');
   const up={};q.forEach(c=>{up[c.key]=null});if(Object.keys(up).length)await db.ref('rooms').update(up)}catch(e){console.warn(e)}}
 /* ===== init ===== */
