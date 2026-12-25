@@ -71,7 +71,7 @@ input:disabled{opacity:.5}
 .muted{color:var(--t3);font-size:12px}
 .hint{font-size:12px;color:var(--t2);text-align:center;margin-top:12px;line-height:1.5}
 .vlist{font-size:12px;color:var(--t3);margin-top:8px;line-height:1.7;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pc{position:relative;background:var(--s1);border:1.5px solid var(--b);border-radius:13px;padding:11px 5px 8px;text-align:center;user-select:none;-webkit-user-select:none;transition:transform .1s,border-color .15s,background .15s}
 .pc.tap{cursor:pointer}
 .pc.tap:active{transform:scale(.93)}
@@ -86,11 +86,25 @@ input:disabled{opacity:.5}
 .nm{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc.dead .nm{text-decoration:line-through;color:var(--red)}
 .sb{font-size:10.5px;color:var(--t3);margin-top:2px;min-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc.dead .sb{color:var(--red)}
+.pc.dead .sb{color:var(--red);white-space:normal;line-height:1.25}
 .bdg{position:absolute;top:-9px;left:calc(50% - 12px);min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:var(--red);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
 .tag{position:absolute;top:4px;right:6px;font-size:14px}
 [data-avu]{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
 .chav{display:inline-flex;vertical-align:-4px;margin-right:5px}.lbav{display:inline-flex;margin-right:8px}
+/* personajes ilustrados */
+.pc .av.chrw{width:84px;max-width:100%;height:82px;border-radius:0;margin:-6px auto 3px;position:relative;display:block;background:none;overflow:visible}
+.chrw .chr{width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block;-webkit-mask:linear-gradient(#000 86%,transparent 100%);mask:linear-gradient(#000 86%,transparent 100%);pointer-events:none}
+.pc.sel .chr,.pc.selg .chr,.pc.selb .chr{animation:chBob .6s ease-in-out infinite alternate}
+@media (hover:hover){.pc.tap:hover .chr{animation:chBob .6s ease-in-out infinite alternate}}
+@keyframes chBob{to{transform:translateY(-3px)}}
+.pc.dead .av.chrw{background:none!important;filter:none}
+.pc.dead .chr.gh{filter:grayscale(1) brightness(1.5) contrast(.85);opacity:.62;-webkit-mask:linear-gradient(#000 45%,transparent 96%);mask:linear-gradient(#000 45%,transparent 96%);animation:chFloat 2.6s ease-in-out infinite alternate}
+@keyframes chFloat{from{transform:translateY(1px)}to{transform:translateY(-6px)}}
+.pc.off .chr{filter:grayscale(.8)}
+.chrw .phb{position:absolute;right:0;bottom:2px;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px var(--s1)!important}
+.av.sm.chrw{width:46px;height:44px;border-radius:0;background:none;display:block;flex-shrink:0}
+.rimg{width:150px;height:147px;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+@media (prefers-reduced-motion:reduce){.chr{animation:none!important}}
 .av.sm{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;flex-shrink:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:66px;padding:8px 6px;border-radius:12px;border:1px solid;cursor:pointer;user-select:none;transition:transform .1s}
@@ -1496,6 +1510,13 @@ function tickTimer(){
   const rem=m.phaseEnd-now();el.textContent=fmt(rem);el.classList.toggle('low',rem<10000);
   const sec=Math.ceil(rem/1000);if(sec<=5&&sec>0&&sec!==lastTickS&&(m.status==='night'||m.status==='day'||m.status==='hunter')){lastTickS=sec;WSND.tick();}
 }
+/* ===================== PERSONAJES ILUSTRADOS =====================
+   roles/<rol>.webp: el personaje de cada rol · roles/p0…p15.webp: aldeanos con distinta ropa y pelo para quien
+   todavía no reveló su rol (van por número de asiento, así no se repiten en la mesa). */
+const RIMG=r=>'roles/'+r+'.webp';
+function chrImg(id,role,dead){const k=role&&R[role]?role:'p'+(((NUM[id]||1)-1)%16);return `<img class="chr${dead?' gh':''}" src="${RIMG(k)}" alt="" draggable="false">`;}
+function roleImg(r){return `<img class="rimg" src="${RIMG(r)}" alt="">`;}
+{const pre=()=>Object.keys(R).concat(Array.from({length:16},(_,i)=>'p'+i)).forEach(k=>{const i=new Image();i.src=RIMG(k);});setTimeout(pre,2500);}   /* se descargan de fondo para que no aparezcan de golpe */
 function pcard(p,o){
   o=o||{};const dead=!isAlive(p);const cls=['pc'];
   const tap=o.tap&&(!dead||o.tap==='revive');
@@ -1508,7 +1529,7 @@ function pcard(p,o){
   else if(!sub&&p.id===ME)sub='(tú)';
   else if(!sub&&!isOn(p))sub='desconectado';
   const n=NUM[p.id];const title=o.title||(dead&&rd?p.name+' era '+rd.n:'');
-  return `<div class="${cls.join(' ')}" data-pid="${p.id}"${tap?` data-act="${o.tap}" data-id="${p.id}"`:''}${title?` title="${esc(title)}"`:''}>${o.badge?`<div class="bdg" data-bid="${p.id}">${o.badge}</div>`:''}${n?`<div class="pnum">${n}</div>`:''}${tg?(tr&&R[tr]?`<div class="tag tr" data-act="role" data-id="${tr}" title="${esc(R[tr].n)}">${tg}</div>`:`<div class="tag">${tg}</div>`):''}<div class="av" style="background:${dead?'#3A1418':avc(p.name)}"${dead||o.icon?'':avAttr(p.id,p.name,46)}>${av}</div><div class="nm">${esc(p.name)}</div><div class="sb">${esc(sub)}</div>${o.vbox?`<div class="vbox">${o.vbox}</div>`:''}${o.jail&&!dead?`<div class="cellbars${o.jailIn?' slam':''}"${o.jailIn?` style="animation-delay:${o.jailIn}s"`:''}><span>🔒</span></div>`:''}</div>`;
+  return `<div class="${cls.join(' ')}" data-pid="${p.id}"${tap?` data-act="${o.tap}" data-id="${p.id}"`:''}${title?` title="${esc(title)}"`:''}>${o.badge?`<div class="bdg" data-bid="${p.id}">${o.badge}</div>`:''}${n?`<div class="pnum">${n}</div>`:''}${tg?(tr&&R[tr]?`<div class="tag tr" data-act="role" data-id="${tr}" title="${esc(R[tr].n)}">${tg}</div>`:`<div class="tag">${tg}</div>`):''}<div class="av chrw">${chrImg(p.id,dead||p.id===ME?p.role:(o.tagRole||''),dead)}${!dead&&isAcct(p.id)?`<span class="phb"${avAttr(p.id,p.name,22)}></span>`:''}</div><div class="nm">${esc(p.name)}</div><div class="sb">${esc(sub)}</div>${o.vbox?`<div class="vbox">${o.vbox}</div>`:''}${o.jail&&!dead?`<div class="cellbars${o.jailIn?' slam':''}"${o.jailIn?` style="animation-delay:${o.jailIn}s"`:''}><span>🔒</span></div>`:''}</div>`;
 }
 
 function renderChat(kind){
@@ -1528,7 +1549,7 @@ function renderChat(kind){
 function renderLobby(){
   $('l-code').textContent=CODE;
   const pl=PL();const h=hostId();
-  $H('l-players').html=pl.map(p=>`<div class="prow${isOn(p)?'':' off'}"><span class="lnum">${NUM[p.id]||''}</span><div class="av sm" style="background:${avc(p.name)}"${avAttr(p.id,p.name,32)}>${ini(p.name)}</div><span style="flex:1">${esc(p.name)}${p.id===ME?' <small>(tú)</small>':''}</span>${isBot(p.id)?`<small>bot</small>${amHost()?`<button class="btn b-gh" style="width:auto;padding:5px 11px;margin:0" data-act="kickbot" data-id="${p.id}" aria-label="Quitar bot">✕</button>`:''}`:srBadge(p.sr)}${!isBot(p.id)&&p.ver!==VERSION?'<small style="color:var(--red)">⚠️ '+(p.ver?'v'+esc(p.ver):'versión antigua')+'</small>':''}${p.id===h?'<span class="crown">👑</span>':''}${isOn(p)?'':'<small>desconectado</small>'}</div>`).join('');
+  $H('l-players').html=pl.map(p=>`<div class="prow${isOn(p)?'':' off'}"><span class="lnum">${NUM[p.id]||''}</span><div class="av sm chrw">${chrImg(p.id)}</div><span style="flex:1">${esc(p.name)}${p.id===ME?' <small>(tú)</small>':''}</span>${isBot(p.id)?`<small>bot</small>${amHost()?`<button class="btn b-gh" style="width:auto;padding:5px 11px;margin:0" data-act="kickbot" data-id="${p.id}" aria-label="Quitar bot">✕</button>`:''}`:srBadge(p.sr)}${!isBot(p.id)&&p.ver!==VERSION?'<small style="color:var(--red)">⚠️ '+(p.ver?'v'+esc(p.ver):'versión antigua')+'</small>':''}${p.id===h?'<span class="crown">👑</span>':''}${isOn(p)?'':'<small>desconectado</small>'}</div>`).join('');
   const n=pl.filter(isOn).length;const mode=cfgMode();
   if(amHost()&&mode==='auto'&&n>=MIN_PLAYERS&&n<=MAX_PLAYERS){const ap=S.meta.autoPick;const key=n+'|'+(S.meta.gid||'')+'|'+(S.meta.lastComp||'');if((!ap||ap.n!==n)&&PICKREQ!==key){PICKREQ=key;db.ref(P('meta/autoPick')).set({n,cfg:pickAuto(n,S.meta.lastComp||'')});}}
   const cfg=effCfg(n);
@@ -1575,7 +1596,7 @@ function renderGame(){
     glbl='👥 Jugadores';
     top='🎭 Se repartieron los roles. Mira tu carta en secreto y confirma.';
     if(rd){let extra='';if(isW(r)){const pack=pl.filter(p=>isW(p.role)&&p.id!==ME);extra='<p style="margin-top:12px;font-weight:800;color:#FF9A9A">🐺 '+(pack.length?'Tu manada: '+pack.map(p=>R[p.role].i+' '+esc(p.name)).join(', '):'Eres el único lobo')+'</p>';}
-      roleHTML=`<div class="rolecard" style="background:${rd.bg};border-color:${rd.br}"><div class="big">${rd.i}</div><h2 style="color:${rd.c}">${rd.n}</h2><p>${rd.d}</p>${extra}</div>`;}
+      roleHTML=`<div class="rolecard" style="background:${rd.bg};border-color:${rd.br}"><div class="big">${roleImg(r)}</div><h2 style="color:${rd.c}">${rd.n}</h2><p>${rd.d}</p>${extra}</div>`;}
     const me=meP();const ready=pl.filter(p=>p.ack).length;
     pl.forEach(p=>{sub[p.id]=p.ack?'✓ listo':'...';});
     panel=(me&&!me.ack?'<button class="btn b-pri" data-act="ack">Entendido, estoy listo ✓</button>':'<p class="note">✓ Listo. Esperando a los demás...</p>')+`<p class="note">${ready}/${pl.length} listos · la noche empieza sola</p>`;
@@ -1800,7 +1821,7 @@ function renderOver(){
   $('o-me').style.background=won?'rgba(60,196,124,.15)':'rgba(224,72,72,.1)';$('o-me').style.color=won?'var(--green)':'var(--red)';
   const md=srDelta(me,w);const cur=Math.round(MYSR.sr);const r=rankOf(cur);
   renderSRCard();
-  $H('o-list').html=PL().map(p=>{const d=R[p.role]||{i:'?',n:'?',bg:'#222',c:'#fff',br:'#444'};const win=isWinner(p,w);return `<div class="prow${win?' win':''}"><div class="av sm" style="background:${avc(p.name)}"${avAttr(p.id,p.name,32)}>${ini(p.name)}</div><span style="flex:1" class="${isAlive(p)?'':'strike'}">${esc(p.name)}${p.id===ME?' <small>(tú)</small>':''}</span><span class="rbadge" style="background:${d.bg};color:${d.c};border-color:${d.br}">${d.i} ${d.n}</span>${(()=>{const x=srDelta(p,w);return '<span class="dsr '+(x>0?'up':x<0?'dn':'')+'">'+(x>0?'+':'')+x+'</span>';})()}</div>`;}).join('');
+  $H('o-list').html=PL().map(p=>{const d=R[p.role]||{i:'?',n:'?',bg:'#222',c:'#fff',br:'#444'};const win=isWinner(p,w);return `<div class="prow${win?' win':''}"><div class="av sm chrw">${chrImg(p.id,p.role)}</div><span style="flex:1" class="${isAlive(p)?'':'strike'}">${esc(p.name)}${p.id===ME?' <small>(tú)</small>':''}</span><span class="rbadge" style="background:${d.bg};color:${d.c};border-color:${d.br}">${d.i} ${d.n}</span>${(()=>{const x=srDelta(p,w);return '<span class="dsr '+(x>0?'up':x<0?'dn':'')+'">'+(x>0?'+':'')+x+'</span>';})()}</div>`;}).join('');
   const host=amHost();$('o-again').style.display=host?'':'none';$('o-wait').style.display=host?'none':'';
 }
 
@@ -2125,7 +2146,7 @@ function share(){
   else if(navigator.clipboard){navigator.clipboard.writeText(txt+(url?' '+url:'')).then(()=>toast('Copiado al portapapeles'),()=>toast('Código: '+CODE));}
   else toast('Código: '+CODE);
 }
-function openRole(r){const d=R[r];if(!d)return;$('m-i').textContent=d.i;$('m-n').textContent=d.n;$('m-n').style.color=d.c;$('m-d').textContent=d.d;$('mbox').style.background=d.bg;$('mbox').style.borderColor=d.br;$('modal').classList.add('on');}
+function openRole(r){const d=R[r];if(!d)return;$('m-i').innerHTML=roleImg(r);$('m-n').textContent=d.n;$('m-n').style.color=d.c;$('m-d').textContent=d.d;$('mbox').style.background=d.bg;$('mbox').style.borderColor=d.br;$('modal').classList.add('on');}
 function showRanks(){
   $('m-i').textContent='🏆';$('m-n').textContent='Rangos';$('m-n').style.color='#E0B43A';
   $('m-d').innerHTML=RANKS.map(x=>'<span style="color:'+x[3]+';font-weight:800">'+x[2]+' '+x[1]+'</span> — desde '+x[0]+' SR').join('<br>')
