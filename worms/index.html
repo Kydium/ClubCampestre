@@ -1036,7 +1036,7 @@ body:not(.desktop) #armWrap .r1x{position:absolute;right:0;bottom:calc(100% + 32
 <script>
 'use strict';
 /* ================= CONFIG / FIREBASE (mismo proyecto que Monopoly y Wolvevilles) ================= */
-const VER='20.81.2';try{document.getElementById('verTag').textContent='v'+VER}catch(e){}
+const VER='20.82.0';try{document.getElementById('verTag').textContent='v'+VER}catch(e){}
 const FBCFG={apiKey:"AIzaSyBfrs6B-j22O67pnUb5DYq5CevrIg0dtEs",authDomain:"project-349e4491-0828-4f64-bb5.firebaseapp.com",databaseURL:"https://project-349e4491-0828-4f64-bb5-default-rtdb.firebaseio.com",projectId:"project-349e4491-0828-4f64-bb5",storageBucket:"project-349e4491-0828-4f64-bb5.firebasestorage.app",messagingSenderId:"180444249462",appId:"1:180444249462:web:bdf189d171d908a0274e57"};
 let db=null;
 try{if(typeof firebase==='undefined')throw new Error('No cargó el SDK de Firebase. Revisa tu internet y recarga.');firebase.initializeApp(FBCFG);db=firebase.database()}catch(e){window.__fbErr=e.message}
@@ -3225,7 +3225,31 @@ const MATS={ocaso:'estratos',pradera:'tierra',campina:'tierra',oriente:'tierra',
 const BORDES={estratos:'pasto',tierra:'pasto',selva:'pasto',roja:'seco',arena:'arena',hielo:'nieve',lava:'ceniza',azufre:'azufre',alien:'pasto'};
 function temaKey(){for(const k in THEMES)if(THEMES[k]===TH)return k;return 'pradera'}
 const _texC={};
+/* ================= TERRENO CON IMÁGENES =================
+   Algunos temas usan dibujos en vez de texturas por código: tierra, tira de
+   pasto, adornos y fondo en capas. Sólo cambian el dibujo: la máscara (lo que
+   choca) sigue saliendo de la semilla, así que todos juegan el mismo mapa
+   aunque a alguien no le carguen. Si faltan, se usa lo de siempre. */
+const TEMAIMG={pradera:{src:'terreno/pradera_',linea:0,cielo:['#45aefb','#d3f3fd'],
+ nubes:[[4,4,309,182],[317,4,288,149],[609,4,213,115],[4,190,323,141],[331,190,281,171],[616,190,236,132]],
+ /* estructuras: [x,y,ancho,alto,silueta]. La silueta (qué píxeles son sólidos) va escrita aquí, no se lee
+    de la imagen: así la máscara es idéntica para todos aunque a alguien no le cargue el dibujo */
+ estr:{"tower":[2,2,146,172,"TiBxInAicCNvI28jbyNvI28jbyNvI28jbyM7WThbNlw2XDZcNlw2XDYHBwUKBggGBSY2BwcFCgYIBgUmJAMPBwcFCgYIBgUmIwYNBwcFCgYIBgUmIwcMBwcFCgYIBgUmIwkKBwcFCgYIBgUmIwoJBwJeGAsIaBcLBWsXCwRsF3sXexd7F3sYehh6GHoYehh6GHoZeRl5GngaeBp4GngaeBp3G3cbdhx2HHYddR50H3Mfcx9zH3Mfcx9zH3MfeRl6F3wUfhN/E38TfxN/E4ABEoEBEYEBEYEBEYEBEYEBEoABFH4VfRV9FX0VfRV9FX0VfBZ7F3oYehh6GHoYeRl5F3sWfBZ9FX0VfRV9FX0TfxN/E4EBEYIBEIMBD4MBD4MBD4MBD4MBD4MBD4MBD4MBD4IBEIIBEH8TfxN/E38TfxN/E38UfhZ8GHoYehh6GHoYehh6GHwWfRV+E38SgAERgQERgQERgQERgQERgQERgQERgQERgQERgQERgQERgQERgQERgQERgQEQggEQggEQggEQggEQggEQggEQggEQggEQggEQhwEIiwEFjgEEjgEDkAECkQEBtAsBkAEB"],"water":[150,2,100,153,"LwVdCVkNVRFRFE4YShxHH0MjPyY8KjktNTAyNC83KzooPiRCIUQeSBpMF04WTxRQFFAUUBRQFFAUUBVPFU8YSB1HHUcdRx1HHUcdRx1HHUcdRx1HHUcdRx1HHUcdRx1HHUcdRx1HHUcdRx1HHUcdRx1HGk0VURJTEVMRUxFTEVMRUxFTEVMRUxFTElEUEwwSDBIbDQ0RDQwgDQwRDgwgRCBEIEQgRCBEIEUeRh5GHhYcFB4UHxMeFR0UHhcZFh4YFxgcGhUZHBwRGxwNAQ8PDgIMHA0DDg0OAwwcDQQPCQ8EDBwMBw4HDgYNGwwIDwMPBw0aDQoOAQ4JDRoNCxsKDRoNDRgLDRoNDhUODBoNEBIPDBoMEg8RDRkMEg8RDRgNEREQDRgNDxUODRgNDhcNDRgNDBsMDBgNCw4BDgsMGA0KDgMOCg0XDAkOBw4IDRYNCA4JDgcNFg0GDg0NBg0WDQUODw4EDRYNBA4RDgMNFg0CDhUOAgwWDQEOFxwVGxkbFBodGRQZHxgUFyMWFFAUUBRRE1ESUhJSElISUhJSElISUxBUEA06DRANOg0QDToNEA07DBAMPA0PDDwNDg08DQ4NPA0ODTwNDg08DQ4NPQwKEzkSBRY1FgIXNRYCFzUXARc1FwEXNS81LzUvNS81LzUvNRcBFjcVAQ=="],"cont2":[252,2,140,148,"AQtmCw9+Dn4Ofg5+Dn4Ofg5+Dn4Ofg59EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfA9+Dn4Ofg5+Dn4Ofg5+Dn4Ofg4NAgtXDQILAgsCfg5+Dn4Ofg5+Dn4Ofg5+Dn4OfRB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwPfg5+Dn4Ofg5+Dn4Ofg5+Dn4ODWQNDwtmCwE="],"hangar":[394,2,164,113,"ShGMAR+BASd5L3I1bDtnP2JEXkhaTFZQU1NPVk1ZSVxHX0RhQWQ/Zj1oO2o5bTZvNHEyczB0L3YteCt6KXwofSZ+JYABJIEBIoIBIYQBIIUBHoYBHYgBHIgBG4oBGooBGYwBGIwBF44BFo4BFY8BFZABFJABE5EBE5IBEpIBEZMBEZQBEJQBD5UBD5UBD5UBD5YBDZcBDZcBDZgBB6IBAachAqEBBKABBKABBKABBKABBKABBKABBKABA6IBAfgRARJ9EwE="],"board":[560,2,124,108,"FgQhBSEFKggeBx8IJwkdCR0JJwocCR0KJgobCh0KJQsbCxsLJA0YDhkNIg8XDxcPIRAVEBcQHxEVERURHxITEhUSHRMTExMTHRMSFBMTHRQRFBMTHRQRFBMTHRMTEhQTHw8XDxcPJQcfBx8HKQcfBx8HKQcfBx8HCgkDpzQBeRILRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB0PQhAbEEERGRFAEhkRQBIaEEERGw5CEA0="],"house":[2,176,122,96,"SxNmFWUVZRVlFWUVZRVlFWYTaBFpETJRKVInUyZVJVUkVyNXIlkhWSBbHl0cXxphGWEYYxdjFmUVZRRnEmkRaRBqDm4MbwpwCnEIcghzBnQGdQR2A3gB3AUBeAN1C2kRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkSaBJoCQ=="],"plane":[126,176,162,87,"DAKfAQWcAQacAQeaAQiaAQiaAQmZAQmZAQmZAQmYAQqYAQqYAQuXAQuXAQuXAQuXAQuXAQuXAQuXAQuXAQuXAQuXAQs2B1oLMw5XCgQKIxRTCgISHBhQCgEZFB00CRAqDSAwDQ4wBSQsEA1bKRIMXCcTDF0lFAxeIxYLXyEXCGMgFwZmHhgFaBwZBGoaGgNsGRoCcRQbAnQQHAJ3DB0CegkdAn4DHwOfAQSeAQSeAQWdAQebAQiaAQpjAjMLYgIzC2EDMwphBDMKXAoxC1wOLQtdDiwLXgwtC18JMQhgCDIIXwkzB18JMwcKAlsBMwcKBIwBCAoHiAEJCgiEAQwKCH0TCgl5FgoKeRUKDHgUChFzFAocVAYPEwobTRANEwobRRkMEwobOiQMEwkdNyYLFAkdNycKFAkdOCcIFQkeNygFFwkgNUQIJwkEIkQINiBECDkdRQc8GUYGQBVHBkcLTAKWAQ=="],"tank":[290,176,136,84,"SxB1FHMWcRhwGHAYbxpkLFovVzIjAy80IA0mNh4RIjceEiA4HhkRBQI6HCQFQxxsHGwcbBxsHG0bbRttHGwcbB1rJAgKUj9KQUdCRUVDR0E6XCpfKGEmYyBpHGwZbxhxFXMUdBJ3EHgPeQ57DH0Lfgp/CX8Kfgp+CX8IgAEHgAEHggEFhAEEhAEDhgEChgEChwEBhwEBhwEChgEEhAEEhAEFgQEHgAEIgAEIgAEIfwp+Cn0Mew55EHcTdBVyFnEYcBltHGseaCNjEg=="],"cajas":[428,176,110,84,"HzI7NDk2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Nh1qA2wBNgJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAI2ATQENAE="],"truck":[540,176,138,81,"PwsKBwoGCwxFR0JJQUpASkBLP0s/SywMB0wgGgRMHxwDTB8dAkwfHQJMHx4BTCAdAUwgHQFMHx4BTB8eAUwfHgFNHh4BTR4eAU0dHwFNHR8BTR0fAU0dHwFNHCABTRQoAU0KMgFNCDQBTgY1AU4FNgFOBTYBTgU2AU4FNgFOBTYBTQaEAQaEAQWFAQWFAQWFAQWFAQWFAQWFAQWFAQWFAQWFAQWFAQWEAQaDAQeCAQaEAQWIAQHFBwGBAQmAAQt/DnsXcRk4GCEZNxkgGiEBFBsgGSAxIBofMSAaHjIfHB0zHR0dMx0dHTMdHRw1HB4aNxogGDgZIhY6FiYTPRQmEj8SKQ9CDi8HSgYa"],"cont":[2,274,126,75,"AQtmCwHrCQJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwB+whkDQELZgsB"],"ruin":[130,274,140,61,"FgqAAQ5HDCsRQw4pE0EPKRRAECgUQBscFUAcFBxAHRIdNyYSHTYnEh41JxIjLygSJAIJIygSMCIoEjEhKBIxISgSMh4qEjIcKxMyHCsUMRstEjIbLRIyGy0SMhstEjIbMA49ETEGRRAyBEcPMgRHEDEERxAxBEcIOQRHBzoESAU7BEoDOwSIAQSIAQSIAQSIAQSHAQaHAQWHAQWHAQWHAQWHAQWHAQWHAQWHAQWIAQOKAQGLAQGEDAGKAQE="],"cajon":[272,274,78,61,"A0kESwJMAd4iAUwB"],"bags":[352,274,110,43,"FwUPBA8EDQonDwUOBQ4FESETARIBEgEUH1AdUhtUGlQZVRlWGFYXWRNcEV4QXw5hDWENYQ1hDWENYQ1gDmAMYwplCWYHZwdoBWkFaQVpBWkGZwdoBWoEawJsApIFAmsC"]},
+ c:{"arbol":[4,4,266,262],"pino":[274,4,164,269],"arbustoG":[442,4,261,175],"arbusto":[707,4,200,140],"flor":[911,4,100,104],"flores":[4,277,126,97],"mata":[134,277,164,109],"hongo":[302,277,109,104],"roca":[415,277,186,116],"piedras":[605,277,120,72],"cerca":[729,277,156,114],"tronco":[889,277,169,96]}}};
+for(const k in TEMAIMG){const t=TEMAIMG[k];t.n=0;for(const q of ['suelo','borde','adornos','estructuras','lejos','colinas','medias','nubesI','techo']){const i=new Image();i.onload=()=>{t[q]=i;t.n++};i.src=t.src+q.replace('nubesI','nubes')+(q==='techo'?'.png':'.webp')}}
+function temaImg(){const t=TEMAIMG[temaKey()];return t&&t.n===9?t:null}
+/* silueta de una estructura: tramos de vacío/lleno (varint en base64) → 0/1 por píxel */
+function silueta(q,esp){
+ if(!q.sil){const s=atob(q[4]),m=new Uint8Array(q[2]*q[3]);let p=0,v=0,i=0;
+  while(i<s.length){let n=0,k=0,b;do{b=s.charCodeAt(i++);n|=(b&127)<<k;k+=7}while(b&128);if(v)m.fill(1,p,p+n);p+=n;v^=1}
+  q.sil=m;const e=q.silE=new Uint8Array(m.length),w=q[2];for(let y=0;y<q[3];y++)for(let x=0;x<w;x++)e[y*w+x]=m[y*w+w-1-x]}
+ return esp?q.silE:q.sil}
 function texSuelo(T,mat,N){
+ const TI=T===TH&&temaImg();
+ if(TI){const k0='is'+temaKey()+N;if(_texC[k0])return _texC[k0];
+  const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';
+  for(let i=0;i<8;i++)g.drawImage(TI.suelo,(i&1)*N/2,(i>>1)*N/4,N/2,N/4);
+  c._lisa=1;_texC[k0]=c;return c}
  const key='s'+mat+N+T.d.join()+T.st.join();if(_texC[key])return _texC[key];
  const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});   /* se lee al pintar cada mapa */
  const k=1,A=(N/512)*(N/512),r=mulberry32(mat.length*977+N);
@@ -3298,6 +3322,12 @@ function texSuelo(T,mat,N){
  _texC[key]=c;return c;
 }
 function texBorde(T,mat,N,HS){
+ const TI=T===TH&&temaImg();
+ if(TI){const k0='ib'+temaKey()+N+HS;if(_texC[k0])return _texC[k0];
+  /* de la tira sólo se usa lo que cuelga; las puntas de arriba las pone briznas() */
+  const c=document.createElement('canvas');c.width=N;c.height=HS;const g=c.getContext('2d',{willReadFrequently:true}),b=TI.borde;g.imageSmoothingQuality='high';
+  for(let i=0;i<2;i++)g.drawImage(b,0,TI.linea,b.width,b.height-TI.linea,i*N/2,0,N/2,HS);
+  _texC[k0]=c;return c}
  const key='b'+mat+N+HS+T.g.join();if(_texC[key])return _texC[key];
  const c=document.createElement('canvas');c.width=N;c.height=HS;const g=c.getContext('2d',{willReadFrequently:true});
  const k=HS/64,A=N/512,r=mulberry32(mat.length*331+N);
@@ -3636,6 +3666,7 @@ function voronoiTile(){
  _voro={T,d};return _voro}
 function texRoca(texC,TS32){
  if(texC._roca)return texC._roca;
+ if(texC._lisa){texC._roca=new Uint32Array(TS32);return texC._roca}   /* dibujada: sin bloques encima */
  const VO=voronoiTile(),VT=VO.d,N=TS32.length,out=new Uint32Array(N),F=new Float32Array(256);
  for(let v=0;v<256;v++)F[v]=1+((.6+v*.7/255)-1)*LUZ.facetas;
  if(VO.T*VO.T!==N){out.set(TS32);texC._roca=out;return out}
@@ -3663,7 +3694,7 @@ function paintTerrain(){
  const TSR=texRoca(texC,TS32);
  /* la misma roca, como lienzo, para el terreno que se pone bajo las estructuras */
  if(!texC._rocaCv){const q=document.createElement('canvas');q.width=q.height=TN;const qg=q.getContext('2d'),im=qg.createImageData(TN,TN);new Uint32Array(im.data.buffer).set(TSR);qg.putImageData(im,0,0);texC._rocaCv=q}
- sueloCv=texC._rocaCv;
+ sueloCv=texC._rocaCv;PTB.suelo=TS32;
  /* variación suave de tono a gran escala (rejilla de 64 px) */
  const MW=Math.ceil(W/64)+2,MH=Math.ceil(H/64)+2,MG=new Float32Array(MW*MH);
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++)MG[j*MW+i]=.95+.1*vn2(i*.71+13.3,j*.71+5.1);
@@ -3711,6 +3742,7 @@ function paintTerrain(){
    const gh=GH[xc<W?xc:W-1],pn=DN[i]*1.3333,dd=pn>gh?pn-gh:0,hd=DG[i]*2.1333+30,m=dd<hd?dd:hd;
    MC[i]=mt;KG[i]=(1-.55*(m>=320?1:m/320))*mt}}
  /* distancias al aire: arriba (contador por columna), izquierda (por fila); derecha y abajo se miran de cerca */
+ const conImg=!!texC._lisa,EMP=new Uint8Array(W);
  const up=new Uint16Array(W),cerr=MAPA.cerrado,cueva=MAPA.cueva;
  /* primera fila con tierra de cada columna (se va sabiendo al bajar): lo que el cielo ve */
  const colTop=new Int32Array(W).fill(H);
@@ -3728,6 +3760,7 @@ function paintTerrain(){
    if(colTop[x]===H)colTop[x]=y;
    /* hondura desde la superficie (en el techo de las cavernas empieza "hondo": sin pasto) */
    const dep=y===0?400:(mask[i-W]?(up[x]<60000?up[x]+1:60000):0);up[x]=dep;
+   if(conImg&&dep===0)EMP[x]=empinado(x,y)?1:0;
    const dLx=dL;if(dL<255)dL++;
    const ci=dgo+GXC[x];
    let dR=9,dD=9;
@@ -3736,7 +3769,7 @@ function paintTerrain(){
     for(let k=1;k<10;k++){if(y+k>=H)break;if(!mask[i+k*W]){dD=k-1;break}}}
    let dm=dep<dD?dep:dD;if(dLx<dm)dm=dLx;if(dR<dm)dm=dR;
    const gh=GH[x];let r=0,g=0,b=0,pasto=false;
-   if(dep<gh){
+   if(dep<gh&&!EMP[x]){
     const vb=(dep*KB[x])|0,v=TB32[(vb<BH?vb:BH-1)*TN+TXI[x]];
     if((v>>>24)>140){r=v&255;g=(v>>8)&255;b=(v>>16)&255;pasto=true;
      if(dep<2){r+=(255-r)*.16;g+=(255-g)*.16;b+=(255-b)*.12}   /* brillo del filo de arriba */
@@ -3745,7 +3778,7 @@ function paintTerrain(){
     const v=TS32[tsr+TXI[x]],gr=NZ[ty+(x&255)]*.4;
     let k=KG[ci];
     /* sombra justo debajo del pasto */
-    if(dep<84){const df=DF[x];if(dep>=df&&dep<df+8)k*=.62+.38*(dep-df)/8}
+    if(dep<84&&!EMP[x]){const df=DF[x];if(dep>=df&&dep<df+8)k*=.62+.38*(dep-df)/8}
     /* bloques de roca facetados: aparecen poco a poco por debajo de la capa de tierra */
     if(dep>gh+40){const c=TSR[tsr+TXI[x]];r=((c&255)+gr)*k;g=(((c>>8)&255)+gr)*k;b=(((c>>16)&255)+gr)*k}
     else if(dep>gh+6){const c=TSR[tsr+TXI[x]],fz=(dep-gh-6)/34,f0=1-fz;
@@ -3790,9 +3823,45 @@ function luzDia(min,ya){
 let luzMeta=null,luzRelY=-1,luzRelloj=0;
 function luzVec(){const a=LUZD.ang*Math.PI/180,lx=-Math.cos(a)*.7,ly=-Math.sin(a)*.7,lz=LUZD.lz,n=Math.hypot(lx,ly,lz);LUZD.Lx=lx/n;LUZD.Ly=ly/n;LUZD.Lz=lz/n}
 /* re-ilumina una caja [x0,x1)×[y0,y1) a partir del albedo guardado */
+/* ================= CARAS DE ATRÁS (2.5D) =================
+   En los temas dibujados el terreno es un bloque: el frente es lo que choca y,
+   detrás, corridos hacia arriba y a la derecha, van el techo (el pasto que se
+   pisa, visto un poco desde arriba) y el costado (tierra en sombra). Es otro
+   lienzo, detrás del terreno y sin física. Los cráteres también lo tienen, pero
+   con tierra en vez de pasto. Se rehace sólo la caja que cambia. */
+const C25={D:26,dx:.62,dy:.72};let cara=null,caraC=null,caraK=null,techo32=null;
+function cara25(x0,y0,x1,y1){
+ const TI=temaImg();if(!TI||!mask||!PTB.alb||!PTB.suelo){cara=null;return}
+ if(!cara||cara.width!==W||cara.height!==H){cara=document.createElement('canvas');cara.width=W;cara.height=H;caraC=cara.getContext('2d');x0=y0=0;x1=W;y1=H}
+ if(!techo32){const c=document.createElement('canvas');c.width=512;c.height=32;const g=c.getContext('2d');g.drawImage(TI.techo,0,0);techo32=new Uint32Array(g.getImageData(0,0,512,32).data.buffer)}
+ const {D,dx,dy}=C25,MX=Math.ceil(D*dx)+2,MY=Math.ceil(D*dy)+2;
+ x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(W,x1|0);y1=Math.min(H,y1|0);const w=x1-x0,h=y1-y0;if(w<=0||h<=0)return;
+ const img=caraC.createImageData(w,h),o32=new Uint32Array(img.data.buffer),A=PTB.alb,E=PTB.estr,S=PTB.suelo;
+ /* filo del frente que da arriba o a la derecha */
+ const px=[],tp=[];
+ for(let y=Math.max(1,y0-2);y<Math.min(H,y1+MY);y++)for(let x=Math.max(1,x0-MX);x<Math.min(W-1,x1+1);x++){const i=y*W+x;
+  if(!mask[i]||E[i]||!A[i])continue;const ar=!mask[i-W],de=!mask[i+1];if(!ar&&!de)continue;
+  if(x>4&&x<W-5&&y>4&&y<H-5&&((!mask[i-4]&&!mask[i+4])||(!mask[i-4*W]&&!mask[i+4*W])))continue;   /* esquirlas de 1-4 px: sin caras */
+  /* costado sólo si cae de verdad a la derecha; los escalones de una pendiente suave son techo */
+  const emp=empinado(x,y),pared=de&&(y+7>=H||!mask[i+1+W*7]);let t=2;
+  if(!(pared&&(emp||!ar))){let n=i,q=0;while(q<7&&n>=W&&mask[n-W]){n-=W;q++}   /* sube hasta el filo de arriba */
+   const a=A[n],nat=n<W*3||!A[n-W];t=(nat&&!emp&&((a>>8)&255)>(a&255))?0:1}
+  px.push(i);tp.push(t)}
+ const F=.55+.45*LUZD.fuerza,fr=F*LUZD.tint[0],fg=F*LUZD.tint[1],fb=F*LUZD.tint[2];
+ const pon=(X,Y,c,f)=>{if(X<x0||X>=x1||Y<y0||Y>=y1)return;const r=(c&255)*f*fr,g=((c>>8)&255)*f*fg,b=((c>>16)&255)*f*fb;
+  o32[(Y-y0)*w+X-x0]=0xff000000|((b>255?255:b|0)<<16)|((g>255?255:g|0)<<8)|(r>255?255:r|0)};
+ /* de atrás hacia delante: lo más cercano al frente tapa */
+ for(let k=D;k>=1;k--){const ox=Math.round(k*dx),oy=Math.round(k*dy),u=k/D;
+  for(let j=0;j<px.length;j++){const i=px[j],x=i%W,y=(i/W)|0,X=x+ox,Y=y-oy;if(X>=W||Y<0)continue;let c,f;
+   if(k>=D-1){c=0xff141a10;f=1}
+   else if(tp[j]===0){c=techo32[((31*(1-u))|0)*512+(X&511)];f=1.02-.2*u}
+   else if(tp[j]===1){c=S[((y+k*2)&1023)*1024+(X&1023)];f=1.12-.3*u}
+   else{const a=A[i];c=((a>>8)&255)>(a&255)*1.1?a:S[(y&1023)*1024+((x+k*2)&1023)];f=.5-.16*u}
+   pon(X,Y,c,f);if(ox)pon(X-1,Y,c,f)}}
+ caraC.putImageData(img,x0,y0)}
 function luz25Pinta(x0,y0,x1,y1){
  if(!PTB.alb||!mask)return;
- const R=L25.R,THK=L25.THK,M=R+2;
+ const conI=!!temaImg(),R=L25.R,THK=conI?0:L25.THK,M=R+2;   /* con bloque 3D no hay pared por debajo: se mira desde arriba */
  x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(W,x1|0);y1=Math.min(H,y1|0);if(x1<=x0||y1<=y0)return;
  /* caja ampliada para que la distancia y las normales sean correctas en el borde */
  const ax0=Math.max(0,x0-M),ay0=Math.max(0,y0-M),ax1=Math.min(W,x1+M),ay1=Math.min(H,y1+M+THK),bw=ax1-ax0,bh=ay1-ay0;
@@ -3834,7 +3903,8 @@ function luz25Pinta(x0,y0,x1,y1){
    const dif=Math.max(0,nx*Lx+ny*Ly+nz*Lz),sp0=Math.max(0,nx*Hx+ny*Hy+nz*Hz),sp2=sp0*sp0,sp4=sp2*sp2,sp8=sp4*sp4,spec=sp8*sp8*sp8*sp4;
    const lap=(l1+r1+u1+d1)*.5+(l2+r2+u2+d2)*.5-4*h0;let ao=1+lap*.04;if(ao<.6)ao=.6;else if(ao>1.06)ao=1.06;
    const L=(AMB+dif*DIF)*ao*(1.1-D[bi]*IE*.1)+spec*SP;
-   const c=ALB[i];const r=(c&255)*L*tr,g=((c>>8)&255)*L*tg,b=((c>>16)&255)*L*tb;
+   const c=ALB[i];if(conI&&D[bi]<=5&&(y<1||mask[i-W])){d32[oi]=0xff0a1018;NX[i]=nx*127;NY[i]=ny*127;LL[i]=0;continue}   /* contorno */
+   const r=(c&255)*L*tr,g=((c>>8)&255)*L*tg,b=((c>>16)&255)*L*tb;
    NX[i]=nx*127;NY[i]=ny*127;LL[i]=L||1e-4;
    d32[oi]=0xff000000|((b>255?255:b|0)<<16)|((g>255?255:g|0)<<8)|(r>255?255:r|0)}}
  tctx.putImageData(img,x0,y0)}
@@ -3854,6 +3924,7 @@ function luzRelTick(){
    const L=(AMB+dif*DIF)+spec*SP/255,Lo=LL[i],k=L/Lo,j=(q+x)*4;
    let r=d[j]*k*tr,g=d[j+1]*k*tg,b=d[j+2]*k*tb;
    d[j]=r>255?255:r;d[j+1]=g>255?255:g;d[j+2]=b>255?255:b;LL[i]=L||1e-4}}
+ if(cara)cara25(0,y0,W,y1);
  tctx.putImageData(img,0,y0);luzRelY=y1;if(luzRelY>=H){luzRelY=-1;luzTintV=LUZD.tint.slice()}}
 let luzTintV=[1,1,1];
 /* cambio de turno: nueva luz y re-iluminado progresivo (sólo si cambia) */
@@ -3878,16 +3949,18 @@ let paredTex=null,sueloCv=null,PLAN_E=null;   /* sueloCv: roca del terreno para 
    cogiendo el color de un poco más adentro de la fachada para que no copie
    el contorno negro. */
 const PROF={D:12,dx:.8,dy:.55};
-function extruir(g,w,h){
- const D=PROF.D,dx=PROF.dx,dy=PROF.dy,ox=Math.ceil(D*dx)+2,oy=Math.ceil(D*dy)+2,W2=w+ox,H2=h+oy;
+function extruir(g,w,h,P=PROF){
+ const D=P.D,dx=P.dx,dy=P.dy,ox=Math.ceil(D*dx)+2,oy=Math.ceil(D*dy)+2,W2=w+ox,H2=h+oy;
  const src=g.getImageData(0,0,w,h).data;
  const A=(x,y)=>(x>=0&&y>=0&&x<w&&y<h)?src[(y*w+x)*4+3]:0;
  const out=new Uint8ClampedArray(W2*H2*4);
  for(let Y=0;Y<H2;Y++)for(let X=0;X<W2;X++){
   const fx=X,fy=Y-oy;
   if(A(fx,fy)>150)continue;   /* aquí va la fachada */
+  if(P.y0&&fy<P.y0-D*dy)continue;
   for(let k=1;k<=D;k++){
    const sx=Math.round(fx-k*dx),sy=Math.round(fy+k*dy);
+   if(P.y0&&sy<P.y0)continue;   /* piezas finas de arriba (lámparas): sin costado */
    if(A(sx,sy)>150){
     const lado=A(sx+1,sy)<=150,techo=!lado&&A(sx,sy-1)<=150;
     /* color de un poco más adentro (salta el contorno) */
@@ -3918,6 +3991,7 @@ function paintStructures(seed,fase){estrPos=[];
  const marcaStamp=st=>{const {x0,y0,w,h,d}=st;for(let yy=0;yy<h;yy++){const my=y0+yy;if(my<0||my>=H)continue;const o=my*W;for(let xx=0;xx<w;xx++){const mx=x0+xx;if(mx<0||mx>=W)continue;if(d[(yy*w+xx)*4+3]>150)mask[o+mx]=1}}};
  const pintaStamp=st=>{const {x0,y0,w,h,c,g}=st;
   marcaEstr(st);
+  if(st.im){try{const ex=extruir(g,w,h,{D:18,dx:C25.dx,dy:C25.dy,y0:st.sinT||0});tctx.drawImage(ex.c,x0,y0-ex.oy)}catch(e){}tctx.drawImage(c,x0,y0);return}
   if(st.zo){tctx.drawImage(c,x0,y0);return}   /* el montículo de tierra va tal cual, sin costado */
   /* Profundidad: el edificio se ve un poco de lado (desde arriba a la
      derecha): detrás de la fachada sale su costado (más oscuro) y su techo
@@ -4777,22 +4851,34 @@ function paintStructures(seed,fase){estrPos=[];
   return L};
  /* estructuras genéricas pintadas a mano (con daño de ataque al azar) */
  const spr=(id,w)=>(x,y)=>{const im=propRec(id,rng()<.25?0:(rng()<.55?1:2)),h=w*im.height/im.width;stamp(x-w/2,y-h,w,h,g=>{g.imageSmoothingQuality='high';g.drawImage(im,x-w/2,y-h+1,w,h)});return w};
+ /* estructuras dibujadas (temas con imágenes) */
+ const TD=TEMAIMG[temaKey()],TDI=temaImg(),IMGE={};
+ if(TD)for(const id in TD.estr){const q=TD.estr[id],w=q[2],h=q[3];
+  IMGE[id]=(x,y)=>{const esp=id!=='board'&&rng()<.5,sil=silueta(q,esp),x0=Math.round(x-w/2),y0=Math.round(y)-h+(id==='plane'?6:2);
+   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true}),im=g.createImageData(w,h),d=im.data;
+   for(let i=0;i<sil.length;i++)if(sil[i]){d[i*4]=112;d[i*4+1]=104;d[i*4+2]=92;d[i*4+3]=255}
+   g.putImageData(im,0,0);
+   const somb=document.createElement('canvas');somb.width=w;somb.height=h;{const s=somb.getContext('2d');s.drawImage(c,0,0);s.globalCompositeOperation='source-in';s.fillStyle='#0e0b07';s.fillRect(0,0,w,h)}
+   if(TDI){g.clearRect(0,0,w,h);g.save();if(esp){g.translate(w,0);g.scale(-1,1)}g.drawImage(TDI.estructuras,q[0],q[1],w,h,0,0,w,h);g.restore()}
+   const st={x0,y0,w,h,c,g,d,somb,im:1,sinT:id==='board'?Math.round(h*.2):0,p:pidAct,zo:false};marcaStamp(st);if(pend)pend.push(st);else pintaStamp(st);return w/ESCE}}
  const GEN={plataforma:spr('plataforma',120),viga:spr('viga',140),muro:spr('muro',104),cajon:spr('cajon',50),barril:spr('barril',40),torreladrillo:spr('torreladrillo',66),choza:spr('choza',110),vigia:spr('vigia',86),bunker2:spr('bunker2',132),bloque:spr('bloque',70),puentemadera:spr('puentemadera',130)};
  const LIB={...GEN,house,tower,hangar,tank,plane,heli,water,chimney,cont,truck,bunker,bags,radar,ruin,tent,board,pod,
   piramide,templo,estela,rasca,antena,saloon,mision,molino,mezquita,minarete,arco,adobe,pagoda,torii,farol,casachina,granero,bus,colegio,silo,iglesia,tumbas,
   heno,faro,molino2,tractor,coche,cajas,cerca,atalaya,granja,edifRoto};
+ Object.assign(LIB,IMGE);
  const SIZE={house:[76,86],tower:[92,188],hangar:[124,72],tank:[100,58],plane:[136,78],heli:[112,60],water:[68,118],chimney:[50,172],cont:[104,78],truck:[98,58],bunker:[92,54],bags:[82,46],radar:[72,102],ruin:[104,90],tent:[80,58],board:[86,92],pod:[92,62],plataforma:[120,60],viga:[140,40],muro:[104,72],cajon:[50,52],barril:[40,46],torreladrillo:[66,130],choza:[110,96],vigia:[86,150],bunker2:[132,60],bloque:[70,56],puentemadera:[130,60],
   piramide:[150,134],templo:[112,100],estela:[46,98],rasca:[96,236],antena:[62,186],saloon:[112,96],mision:[112,128],molino:[70,136],mezquita:[132,148],minarete:[46,180],arco:[104,84],adobe:[84,62],
   pagoda:[104,166],torii:[104,94],farol:[36,62],casachina:[104,82],granero:[112,104],bus:[124,58],colegio:[142,108],silo:[46,144],iglesia:[104,176],tumbas:[86,46],
   heno:[62,50],faro:[64,178],molino2:[104,158],tractor:[90,58],coche:[96,44],cajas:[66,60],cerca:[84,14],atalaya:[60,148],granja:[232,148],edifRoto:[100,136]};
  for(const k in SIZE)SIZE[k]=[SIZE[k][0]*ESCE,SIZE[k][1]*ESCE];
+ for(const k in IMGE)SIZE[k]=[TD.estr[k][2],TD.estr[k][3]];
  const EXTRA={pradera:['choza','vigia','cajon','muro','heno','molino2','cajas','faro','tractor','granja','cerca'],selva:['choza','vigia','puentemadera','cajon','cajas','atalaya'],
   ciudad:['bloque','viga','torreladrillo','muro','coche','cajas','faro'],frontera:['vigia','cajon','barril','choza','heno','coche','tractor','cajas'],
   patria:['muro','bloque','cajon','bunker2','cajas','coche','atalaya'],oriente:['choza','puentemadera','muro','cajas','heno','faro'],
   campina:['choza','torreladrillo','cajon','barril','heno','molino2','tractor','cerca','granja'],azufre:['muro','torreladrillo','bunker2','coche','atalaya'],
   desierto:['bunker2','cajon','barril','coche','cajas','atalaya'],nieve:['choza','vigia','cajon','faro','cajas','coche','atalaya'],infierno:['bunker2','torreladrillo','bloque','coche','atalaya'],
   alien:['viga','bloque','barril','cajas']}[temaKey()]||['cajon','muro','cajas'];
- const list=[...(T.str&&T.str.length?T.str:['house','tank','cont','ruin']),...EXTRA,'edifRoto'].filter(k=>LIB[k]);
+ const list=TD?Object.keys(IMGE):[...(T.str&&T.str.length?T.str:['house','tank','cont','ruin']),...EXTRA,'edifRoto'].filter(k=>LIB[k]);
  const placed=[];
  /* superficies de una columna (no sólo la de más arriba: también repisas, cuevas y bajo voladizos)
     con al menos 'alto' px libres encima */
@@ -4868,7 +4954,7 @@ function paintStructures(seed,fase){estrPos=[];
  m0=mask.slice();plan=[];const MH=mapaHuecos();
  /* caja que ocupa: lo que pinta stamp() (4 px de margen) más el zócalo de debajo */
  const caja=p=>{const x0=Math.max(0,Math.floor(p.cx-p.hw-5)),x1=Math.min(W-1,Math.ceil(p.cx+p.hw+5)),y0=Math.max(0,Math.floor(p.gy-p.h-5)),y1=Math.min(H-1,Math.ceil(p.gy+p.step+5));for(let y=y0;y<=y1;y++)mask.fill(1,y*W+x0,y*W+x1+1)};
- const altoDe=k=>{let h=SIZE[k][1];if(GEN[k]){const im=propRec(k,0);h=Math.max(h,SIZE[k][0]*im.height/im.width)}return h};
+ const altoDe=k=>{let h=SIZE[k][1];if(GEN[k]&&!IMGE[k]){const im=propRec(k,0);h=Math.max(h,SIZE[k][0]*im.height/im.width)}return h};
  /* 1º, los puentes de madera de los sitios que dejó el generador (cañones y archipiélagos):
     se buscan los dos bordes de verdad (el terreno ya está ondulado) */
  for(const s of(MAPA.sitiosPuente||[])){
@@ -4977,7 +5063,7 @@ function paintStructures(seed,fase){estrPos=[];
    dentro; el resto no ve ni al personaje ni lo que haya allí.
    Si una explosión rompe la fachada, ese trozo deja de tapar (C.fac). */
 let CASAS=[];
-const CASA_OK=new Set(['house','hangar','bunker','bunker2','choza','saloon','mision','templo','casachina','granero','colegio','iglesia','adobe','mezquita','granja','bloque','cont','piramide','tower','torreladrillo','pagoda','molino','molino2','faro','ruin','muro','vigia','atalaya']);
+const CASA_OK=new Set(['house','hangar','bunker','bunker2','choza','saloon','mision','templo','casachina','granero','colegio','iglesia','adobe','mezquita','granja','bloque','cont','piramide','tower','torreladrillo','pagoda','molino','molino2','faro','ruin','muro','vigia','atalaya','cont2']);
 const TUBO_TEMAS=['ciudad','patria','azufre','infierno'];
 function nuevaSala(tipo,bx0,by0,bx1,by1){
  const w=bx1-bx0+1,h=by1-by0+1;
@@ -5169,6 +5255,28 @@ function aplanaPara(plan){
    farolas, árboles…) se apaga un poco, como si estuviera más atrás; la hierba
    y las matas van delante, a todo color. */
 let decoItems=[],decoT=0,decoI=0;
+/* las puntas del pasto que asoman por encima del suelo: la parte de arriba de la
+   tira, columna a columna siguiendo la pendiente, en tramos que se borran si se
+   quedan sin suelo */
+function briznas(TI,enSala){
+ const b=TI.borde,TW=512,kx=b.width/TW,hs=TI.linea+6,h=Math.round(hs*.5),E=PTB.estr,tramos=[];
+ /* tramos seguidos de suelo (en una columna puede haber varios pisos) */
+ let ab=[];
+ for(let x=1;x<W-1;x++){const sig=[];let air=0;
+  for(let y=0;y<H-2;y++){if(!mask[y*W+x]){air++;continue}
+   if(air>=10&&!(E&&E[y*W+x])&&!empinado(x,y)&&!enSala(x,y-4)){
+    let t=ab.find(q=>Math.abs(q[q.length-1][1]-y)<=6);if(t)ab.splice(ab.indexOf(t),1);else tramos.push(t=[]);
+    t.push([x,y,air]);sig.push(t)}
+   air=0}
+  ab=sig}
+ for(const t of tramos){const n=t.length;if(n<8)continue;
+  for(let i=0;i<n;i++){const [x,y,air]=t[i],d=Math.min(i,n-1-i),hh=Math.round(Math.min(h*(d<12?.25+.75*Math.sqrt(d/12):1),air));   /* se afina en las puntas */
+   tctx.drawImage(b,(x%TW)*kx,0,kx,hs,x,y-hh+3,1,hh)}
+  for(let i=0;i<n;i+=14){const s=t.slice(i,i+14),ys=s.map(q=>q[1]),y0=Math.min(...ys),y1=Math.max(...ys);
+   decoItems.push({x0:s[0][0],y0:y0-h,w:s.length,h:y1-y0+h,a:null,sp:s.filter((q,k)=>k%6===1||s.length<2).map(q=>[q[0],q[1]]),cuelga:false,vivo:true})}}
+}
+/* pared casi vertical: de un lado sube y del otro cae (ahí no crece pasto) */
+function empinado(x,y){if(y<9||y>H-10)return false;const a=x>4?x-4:0,b=x<W-5?x+4:W-1,s=(y-8)*W,i=(y+8)*W;const a2=x>9?x-9:0,b2=x<W-10?x+9:W-1;return !!((mask[s+a2]&&mask[s+b2])||(mask[s+a]&&!mask[i+b])||(mask[s+b]&&!mask[i+a]))}
 function paintDecor(seed){
  const rng=mulberry32((seed^0x5bd1e995)|0),T=TH;decoItems=[];
  const SCW=200,SCH=128,SC=document.createElement('canvas');SC.width=SCW;SC.height=SCH;
@@ -5191,7 +5299,7 @@ function paintDecor(seed){
   if(mxx<0)return ww;
   const tw=mxx-mnx+1,th=mxy-mny+1,a=new Uint8Array(tw*th),sub=new ImageData(tw,th),sd=sub.data;
   for(let yy=0;yy<th;yy++){const o=((yy+mny)*w+mnx)*4;sd.set(dd.subarray(o,o+tw*4),yy*tw*4);for(let xx=0;xx<tw;xx++)a[yy*tw+xx]=sd[(yy*tw+xx)*4+3]>6?1:0}
-  if(capa===0)apagar(sd);
+  if(capa===0&&!TI)apagar(sd);
   /* apoyos: puntos del suelo que lo aguantan (o del techo, si cuelga) */
   const sp=[];
   if(cuelga)sp.push([Math.round(x),Math.round(y)]);
@@ -5247,13 +5355,23 @@ function paintDecor(seed){
  const CAJA={bush:[-28,-26,28,3],tuft:[-12,-17,12,3],rock:[-16,-15,16,3],rubble:[-30,-11,30,3],wall:[-32,-36,84,3],fence:[-7,-23,84,4],stakes:[-19,-25,19,3],booth:[-10,-35,10,3],lamp:[-7,-45,7,3],pillar:[-10,-63,10,3],
   tree:[-30,-72,30,3],pine:[-15,-60,15,3],cactus:[-13,-43,13,3],dead:[-17,-52,17,3],tentacle:[-24,-68,24,4],palm:[-42,-100,42,3],bamboo:[-24,-68,24,3],flor:[-17,-27,17,3],maleza:[-40,-22,34,3],pasto:[-14,-13,14,3],trigo:[-14,-30,14,3],piedras:[-12,-8,12,3]};
  const F=(k,x,y)=>item(0,CAJA[k],x,y,FN[k]);
+ const TI=temaImg();cara25(0,0,W,H);
+ if(TI){
+  const SP=(id,h0,h1,cuan,fondo=6)=>{const q=TI.c[id],r=q[2]/q[3];
+   return {caja:[-h1*r/2-2,-h1-2-fondo,h1*r/2+2+fondo,5],fn:(x,y)=>{const h=h0+rng()*(h1-h0),w=h*r;c.save();c.imageSmoothingQuality='high';c.translate(x+fondo*.86,y+3-fondo);if(rng()<.5&&!cuan)c.scale(-1,1);c.drawImage(TI.adornos,q[0],q[1],q[2],q[3],-w/2,-h,w,h);c.restore();return w*.9}}};
+  const D={tree:SP('arbol',80,108,0,12),pine:SP('pino',80,108,0,12),bush:SP('arbusto',20,28),rock:SP('roca',18,30),rubble:SP('piedras',10,15),wall:SP('tronco',22,30),tuft:SP('mata',15,22),pasto:SP('mata',9,14),
+   trigo:SP('flores',18,23),piedras:SP('piedras',7,11),flor:SP('flor',18,24),maleza:SP('arbustoG',24,36),stakes:SP('hongo',15,24),lamp:SP('pino',70,100),booth:SP('arbustoG',30,42),pillar:SP('arbol',70,100)};
+  for(const k in D){FN[k]=D[k].fn;CAJA[k]=D[k].caja}
+  const q=TI.c.cerca;   /* la cerca se repite a lo largo */
+  FN.fence=(x,y)=>{const h=24,w=h*q[2]/q[3];for(let k=0;k<2;k++)c.drawImage(TI.adornos,q[0],q[1],q[2],q[3],x-4+k*w*.86,y-h+3,w,h);return w*1.86};CAJA.fence=[-7,-25,66,5];
+ }
  /* lo de delante (hierba, matas, flores, piedritas, trigo, lianas) se dibuja al final directamente en el
     terreno, sin leer píxeles (es lo que más hay): se guarda su caja para borrarlo si se queda sin suelo */
  const cola=[];
- const V=(k,x,y)=>{cola.push([CAJA[k],x,y,FN[k],false]);return {pasto:22,tuft:6,bush:14,flor:14,maleza:28,trigo:18,piedras:12}[k]||10};
+ const V=(k,x,y)=>{if(TI)return F(k,x,y);cola.push([CAJA[k],x,y,FN[k],false]);return {pasto:22,tuft:6,bush:14,flor:14,maleza:28,trigo:18,piedras:12}[k]||10};
  const VC=(caja,x,y,fn)=>cola.push([caja,x,y,fn,true]);
  /* lianas y musgo colgando de los voladizos */
- if(!T.seco&&T.deco!=='pine'&&T.deco!=='dead'&&T.deco!=='tentacle'){
+ if(!TI&&!T.seco&&T.deco!=='pine'&&T.deco!=='dead'&&T.deco!=='tentacle'){
   for(let x=6;x<W-6;x+=Math.floor(5+rng()*9)){
    for(let y=8;y<H-80;y++){const i=y*W+x;if(mask[i]&&!mask[i+W]&&!mask[i+2*W]&&!mask[i+12*W]){
      if(rng()<.22){const L=8+rng()*38,sw=(rng()-.5)*6;
@@ -5268,7 +5386,7 @@ function paintDecor(seed){
    c.fillStyle=col[1];c.beginPath();c.ellipse(x+Math.cos(a)*R2*.6,y-R2-2.6+Math.sin(a)*R2*.5,R2*.28,R2*.2,a,0,6.283);c.fill()}
   circ(x,y-R2-2,R2*.38,'#f6d040','#5a3410');for(let k=0;k<4;k++)circ(x+(rng()-.5)*R2*.4,y-R2-2+(rng()-.5)*R2*.4,.8,'#7a4a10');return R2*2+6};
  const maleza=(x,y)=>{const n=4+Math.floor(rng()*4);for(let k=0;k<n;k++){const r=6+rng()*8,bx=x+(k-n/2)*7,by=y-r*.5;circ(bx,by,r,rgb(T.g[2]),'rgba(20,40,10,.7)');circ(bx-1,by-1.5,r*.8,rgb(T.g[1]));circ(bx-r*.3,by-r*.4,r*.4,rgb(T.g[0]))}return n*7};
- FN.flor=flor;FN.maleza=maleza;
+ if(!TI){FN.flor=flor;FN.maleza=maleza}
  const enEdif=(x,y)=>estrPos.some(q=>Math.abs(x-q.x)<q.w/2+10&&Math.abs(y-q.y)<q.h+20);
  if(!T.seco&&T.deco!=='dead'){
   for(let x=20;x<W-20;x+=Math.floor(14+rng()*30)){let air=0;
@@ -5299,7 +5417,7 @@ function paintDecor(seed){
    const r=rng(),tall=free>=70;let w=0;
    if(r<.18)w=T.seco?F('rubble',x,y):V('bush',x,y);
    else if(r<.34)w=T.seco?F('rock',x,y):V('tuft',x,y);
-   else if(r<.46)w=tall?F(T.deco in FN?T.deco:'tree',x,y):(T.seco?0:V('tuft',x,y));
+   else if(r<.46)w=tall?F(TI?(rng()<.6?'tree':'pine'):T.deco in FN?T.deco:'tree',x,y):(T.seco?0:V('tuft',x,y));
    else if(r<.53)w=F('rock',x,y);
    else if(r<.59)w=F('rubble',x,y);
    else if(r<.68){const yl2=topNear(x+30,y),yr2=topNear(x-30,y);w=(yl2!==null&&yr2!==null&&Math.abs(yl2-yr2)<8)?F('wall',x,y):(T.seco?0:V('tuft',x,y))}
@@ -5308,6 +5426,7 @@ function paintDecor(seed){
    else if(r<.835&&tall&&(T.deco==='tree'||T.deco==='lamp'))w=F('booth',x,y);
    else if(r<.865&&tall)w=F('lamp',x,y);
    else if(r<.9&&tall)w=F('pillar',x,y);
+   else if(TI&&r<.94)w=F('stakes',x,y);
    else if(r<.94&&tall){const L2={pradera:['seta','letrero','bandera','farola','bandera'],campina:['letrero','bandera','seta','fogata','bandera'],selva:['seta','fogata','letrero'],ciudad:['farola','letrero','bandera'],
      frontera:['letrero','fogata','bandera'],patria:['bandera','fogata'],oriente:['farola','seta','bandera'],azufre:['lapida','lapida','fogata'],desierto:['letrero','fogata','bandera'],
      nieve:['letrero','bandera','fogata'],infierno:['lapida','fogata'],alien:['seta','farola']}[temaKey()]||['letrero'];
@@ -5335,6 +5454,7 @@ function paintDecor(seed){
  for(const p of pend[0]){sg.putImageData(p.img,0,0);tctx.drawImage(SC,0,0,p.img.width,p.img.height,p.X,p.Y,p.img.width,p.img.height)}
  c=tctx;tctx.save();
  const enSala=(x,y)=>CASAS.some(C=>x>=C.bx0-6&&x<=C.bx1+6&&y>=C.by0-2&&y<=C.by1+6);
+ if(TI&&TI.linea)briznas(TI,enSala);
  for(const [caja,x,y,fn,cuelga] of cola){
   if(enSala(x,y))continue;
   try{fn(x,y)}catch(e){}
@@ -5363,6 +5483,9 @@ function decoQuita(it){
  const {x0,y0,w,h,a}=it,cv2=document.createElement('canvas');cv2.width=w;cv2.height=h;const g=cv2.getContext('2d'),im=g.createImageData(w,h),d=im.data;
  /* se borra sólo lo que pintó el adorno y sólo donde ahora hay aire */
  for(let yy=0;yy<h;yy++){const my=y0+yy;if(my<0||my>=H)continue;for(let xx=0;xx<w;xx++){const mx=x0+xx;if(mx<0||mx>=W)continue;if((!a||a[yy*w+xx])&&!mask[my*W+mx])d[(yy*w+xx)*4+3]=255}}
+ /* lo que es de otro adorno que sigue en pie no se toca */
+ for(const o of decoItems){if(!o.vivo||!o.a||o.x0>=x0+w||o.x0+o.w<=x0||o.y0>=y0+h||o.y0+o.h<=y0)continue;
+  for(let y=Math.max(y0,o.y0);y<Math.min(y0+h,o.y0+o.h);y++)for(let x=Math.max(x0,o.x0);x<Math.min(x0+w,o.x0+o.w);x++)if(o.a[(y-o.y0)*o.w+x-o.x0])d[((y-y0)*w+x-x0)*4+3]=0}
  g.putImageData(im,0,0);
  tctx.save();tctx.globalCompositeOperation='destination-out';tctx.drawImage(cv2,x0,y0);tctx.restore();
  /* unas briznas que salen volando */
@@ -5440,7 +5563,8 @@ function carve(cx,cy,r,fx){
  tctx.restore();
  /* el canto nuevo se ilumina como el resto del terreno (relieve, luz, pared lateral) */
  {const m=L25.R+4;let bx0=1e9,bx1=-1e9;for(const p of pts){if(p[0]<bx0)bx0=p[0];if(p[0]>bx1)bx1=p[0]}
-  luz25Pinta(Math.floor(bx0)-m,y0-m,Math.ceil(bx1)+m+1,y1+m+L25.THK+1)}
+  luz25Pinta(Math.floor(bx0)-m,y0-m,Math.ceil(bx1)+m+1,y1+m+L25.THK+1);
+  if(cara)cara25(Math.floor(bx0)-8,y0-28,Math.ceil(bx1)+26,y1+8)}
  tctx.save();
  tctx.globalCompositeOperation='source-atop';
  /* tizne general, pegado al borde y hacia afuera */
@@ -5481,15 +5605,16 @@ function carve(cx,cy,r,fx){
     pinta y queda justo ese grosor por fuera. */
  tctx.lineJoin='round';tctx.lineCap='round';
  const LW=Math.max(4,Math.min(6.5,r*.16));
- tctx.strokeStyle='rgba(28,26,24,.92)';tctx.lineWidth=LW+2.6;pathOf(tctx,pts);tctx.stroke();
- tctx.strokeStyle='rgba(104,101,96,.95)';tctx.lineWidth=LW;pathOf(tctx,pts);tctx.stroke();
- tctx.strokeStyle='rgba(148,145,138,.42)';tctx.lineWidth=Math.max(.9,LW*.26);pathOf(tctx,pts);tctx.stroke();
+ const TIc=temaImg();   /* en los temas dibujados el filo es tierra removida, con contorno oscuro como los dibujos */
+ tctx.strokeStyle=TIc?'rgba(22,11,5,.95)':'rgba(28,26,24,.92)';tctx.lineWidth=LW+2.6;pathOf(tctx,pts);tctx.stroke();
+ tctx.strokeStyle=TIc?'rgba(98,56,28,.95)':'rgba(104,101,96,.95)';tctx.lineWidth=LW;pathOf(tctx,pts);tctx.stroke();
+ tctx.strokeStyle=TIc?'rgba(190,122,70,.5)':'rgba(148,145,138,.42)';tctx.lineWidth=Math.max(.9,LW*.26);pathOf(tctx,pts);tctx.stroke();
  /* la ceniza no es pareja: la mordemos con manchas del tono de la costra */
  const nl=Math.min(70,Math.round(r*1.5)+10);
  for(let i=0;i<nl;i++){
   const th=rr()*6.283,d=r*(1+rr()*.055),
         bx=cx+Math.cos(th)*d,by=cy+Math.sin(th)*d,br=.9+rr()*(r*.075);
-  tctx.fillStyle=rr()<.5?'rgba(22,20,18,'+(.3+rr()*.45).toFixed(2)+')':'rgba(150,148,142,'+(.2+rr()*.4).toFixed(2)+')';
+  tctx.fillStyle=rr()<.5?'rgba(22,20,18,'+(.3+rr()*.45).toFixed(2)+')':(TIc?'rgba(150,92,50,':'rgba(150,148,142,')+(.2+rr()*.4).toFixed(2)+')';
   tctx.beginPath();tctx.arc(bx,by,br,0,6.2832);tctx.fill();
  }
  /* grietas: salen del filo hacia afuera, quebradas y con alguna rama */
@@ -8274,10 +8399,24 @@ function drawBackdrop(cw,ch,s,t){
  const k=ch+TH.sky[0];
  if(!skyG||skyK!==k){skyG=ctx.createLinearGradient(0,0,0,ch);skyG.addColorStop(0,TH.sky[0]);skyG.addColorStop(1,TH.sky[1]);skyK=k}
  ctx.fillStyle=skyG;ctx.fillRect(0,0,cw,ch);
- if(!bgCloud.length)return;
+ const TI=temaImg();
+ if(!bgCloud.length&&!TI)return;
  const hy=Math.min(ch+4,ch*.45+(world.waterY-250-cam.y)*s*.55);
  /* nubes en capas (de lejos a cerca) */
- for(let L=0;L<4;L++){
+ if(TI){
+  /* cada copia va en espejo con la de al lado: así nunca se ve la unión */
+  const capa=(im,par,alto,abajo,der)=>{const w=alto*im.width/im.height,d=-(cam.x*s*par)+der;let n=Math.floor(-d/w);for(let ox=d+n*w;ox<cw;ox+=w,n++){ctx.save();if(n&1){ctx.translate(ox+w,0);ctx.scale(-1,1)}else ctx.translate(ox,0);ctx.drawImage(im,-.5,abajo-alto,w+1,alto);ctx.restore()}};
+  /* de lejos a cerca: cada capa se mueve más que la de detrás, en horizontal y en vertical */
+  const off=(world.waterY-250-cam.y)*s,yb=k=>ch*.5+off*k,hA=Math.max(ch*.34,150),pie=(c,y)=>{if(y<ch){ctx.fillStyle=c;ctx.fillRect(0,y-2,cw,ch-y+2)}};
+  const g0=ctx.createLinearGradient(0,0,0,ch*.8);g0.addColorStop(0,TI.cielo[0]);g0.addColorStop(1,TI.cielo[1]);ctx.fillStyle=g0;ctx.fillRect(0,0,cw,ch);
+  const nube=(i,par,esc,alt,vel,al)=>{const q=TI.nubes[i%6],w=q[2]*esc*hA/330,h=w*q[3]/q[2],per=cw+w*2+hA,x=(((i*.618%1)*per-cam.x*s*par+t*vel)%per+per)%per-w;ctx.globalAlpha=al;ctx.drawImage(TI.nubesI,q[0],q[1],q[2],q[3],x,yb(par*1.6)-ch*alt,w,h)};
+  for(let i=0;i<5;i++)nube(i+7,.03,.5,.66-(i*.37%1)*.26,2.5,.7);
+  capa(TI.lejos,.07,hA*.9,yb(.2)+hA*.1,0);pie('#6cabdc',yb(.2)+hA*.1);
+  ctx.globalAlpha=1;for(let i=0;i<4;i++)nube(i,.05,1,.78-(i*.43%1)*.34,6,.96);
+  ctx.globalAlpha=1;
+  capa(TI.colinas,.13,hA*.85,yb(.36)+hA*.12,0);pie('#8fd07a',yb(.36)+hA*.12);
+  capa(TI.medias,.22,hA*.95,yb(.5)+hA*.2,0);pie('#6cc561',yb(.5)+hA*.2);
+ }else for(let L=0;L<4;L++){
   const par=.05+L*.045,sp=bgCloud[L],sc=(1.25+L*.32)*Math.max(.7,s*.9),tw=1024*sc;
   const py=hy-(210+(3-L)*55)*sc*.8+(cam.y*s*par*.5)-60;
   let ox=((-(cam.x*s*par*1.6)+t*(5+L*3)*sc)%tw+tw)%tw;
@@ -8287,7 +8426,7 @@ function drawBackdrop(cw,ch,s,t){
  ctx.globalAlpha=1;
  try{rayosLuz(cw,ch,s,t)}catch(e){}
  /* velo oscuro de tormenta arriba */
- const vg=ctx.createLinearGradient(0,0,0,ch*.45);vg.addColorStop(0,'rgba(10,16,26,.34)');vg.addColorStop(1,'rgba(10,16,26,0)');ctx.fillStyle=vg;ctx.fillRect(0,0,cw,ch*.45);
+ if(!TI){const vg=ctx.createLinearGradient(0,0,0,ch*.45);vg.addColorStop(0,'rgba(10,16,26,.34)');vg.addColorStop(1,'rgba(10,16,26,0)');ctx.fillStyle=vg;ctx.fillRect(0,0,cw,ch*.45)}
  /* mar lejano + horizonte */
  if(hy<ch){
   /* sin islas ni montañas lejanas: detrás del terreno sólo queda una capa, la silueta del mapa */
@@ -9292,7 +9431,78 @@ function poseDe(w,A){
  if(A.apunta)return 'apunta';
  return 'quieto';
 }
+/* ================= PERSONAJES POR PIEZAS =================
+   Animales dibujados con imágenes sueltas (cabezas, cuerpo, brazo, pierna y
+   cola) en un solo archivo por especie. Si el archivo no carga, se usa el
+   dibujo por código de siempre. Coordenadas: [x, y, ancho, alto] en el archivo. */
+const PIEZAS={};   /* aún sin publicar: están en la rama personajes-ia */
+for(const k in PIEZAS){const p=PIEZAS[k],i=new Image();i.onload=()=>{p.img=i;p.ok=1};i.src=p.src}
+/* color de pelaje elegido (o veneno): se tiñe una vez y se guarda */
+function piezasDe(sp,w){
+ const p=PIEZAS[sp],c=(w.ps||0)>0&&!w.dead&&w.hp>0?VENENO:furOf(w);if(!/^#[0-9a-f]{6}$/i.test(c||''))return p.img;
+ p.tin=p.tin||{};if(p.tin[c])return p.tin[c];
+ const cv2=document.createElement('canvas');cv2.width=p.img.width;cv2.height=p.img.height;const g=cv2.getContext('2d',{willReadFrequently:true});g.drawImage(p.img,0,0);
+ try{const D=g.getImageData(0,0,cv2.width,cv2.height),d=D.data,q=[1,3,5].map(i=>parseInt(c.substr(i,2),16));
+  for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;const r=d[i],G1=d[i+1],b=d[i+2],mx=Math.max(r,G1,b),mn=Math.min(r,G1,b);if(mx<60||mx-mn<mx*.42||r<=G1||G1-b<18)continue;   /* lengua, boca y puntas de las orejas no se tiñen */
+   const l=(r*.5+G1*.4+b*.1)/(p.l0||178);for(let k=0;k<3;k++)d[i+k]=Math.min(255,l<=1?q[k]*l:q[k]+(255-q[k])*(l-1))}
+  g.putImageData(D,0,0)}catch(e){return p.img}
+ return p.tin[c]=cv2}
+function drawPiezas(w,t,active,A,sp){
+ const p=PIEZAS[sp],im=piezasDe(sp,w),C=p.c,g=ctx,pose=poseDe(w,A),{hitk,die,est,ph,idn}=A,E=p.e||.127;
+ const duerme=pose==='duerme',resp=Math.sin(ph)*.35*(duerme?2:1),cic=w.mv?Math.sin(t*15+idn):0;
+ /* pieza: la coloca con su punto de giro (px, py: fracción de la pieza) en (x, y) */
+ const pz=(k,x,y,px,py,rot,s,flip)=>{const c=C[k],q=E*(s||1);g.save();g.translate(x,y);if(rot)g.rotate(rot);g.scale(flip?-q:q,q);g.drawImage(im,c[0],c[1],c[2],c[3],-c[2]*px,-c[3]*py,c[2],c[3]);g.restore()};
+ g.save();g.scale(1,est*(duerme?.95:1));g.imageSmoothingQuality='high';
+ const aire=pose==='salta';
+ let brazos=null;
+ if(p.suelto){
+  const m=Math.sin(t*1.7+idn)*.09,h=p.hom,k=p.cad,apunta=pose==='apunta',ry=-resp*.35;
+  if(C.cola)pz('cola',p.col[0],p.col[1]+ry,.5,.93,(p.cr||0)+(w.mv?Math.sin(t*9+idn)*.2:m)-(aire?.3:0));
+  /* brazo y pierna: giro 0 = colgando recto; positivo = hacia atrás */
+  const bz=(x,y,rot)=>pz('brazo',x,y+ry,.5,.17,rot);
+  if(!apunta&&pose!=='celebra')bz(h[2],h[3],aire?-1.7:-.2-cic*.55);
+  const pierna=(x,y,f,ab)=>pz('pierna',x,y+(aire?-.7:-Math.max(0,f)*1.2),.38,.2,aire?ab:-f*.5);
+  pierna(k[2],k[3],-cic,-.45);pierna(k[0],k[1],cic,.6);
+  const c=C.cuerpo;pz('cuerpo',p.tor[0],p.tor[1]+ry*.4,.5,1,0);
+  vestir(g,{x:p.tor[0],y:p.tor[1]-c[3]*E*.46,rx:c[2]*E*.46,ry:c[3]*E*.46,rot:0,OL:'#111'},w);
+  if(pose==='celebra'){const z=Math.sin(t*12)*.18;brazos=()=>{bz(h[0]-.9,h[1]+.3,2.45+z);bz(h[2]+1.3,h[3]+.3,-2.45-z)}}
+  else if(!apunta){const r0=duerme?-.45:aire?1.7:.14+cic*.55;if(aire)brazos=()=>bz(h[0],h[1],r0);else bz(h[0],h[1],r0)}
+ }else{
+ /* cola, detrás: se menea desde la base */
+ pz('cola',-4.6,-4.2-resp*.3,.3,.93,(w.mv?Math.sin(t*9+idn)*.2:Math.sin(t*1.7+idn)*.09)-(aire?.35:0),.86,1);
+ /* piernas: por detrás del cuerpo, giran desde la cadera */
+ const c=C.cuerpo,cw=c[2]*E,ch=c[3]*E,cx=.2,cy=-1.5,hip=-6.4;
+ const pierna=(x,f)=>pz('pierna',x,hip+(aire?-.6:-Math.max(0,f)*1.1),.5,.2,aire?(x<0?.55:-.35):-f*.42,.51);
+ pierna(3,-cic);pierna(-2.3,cic);
+ /* cuerpo: la imagen trae brazos y pies pegados; los pies se recortan siempre
+    y los brazos sólo cuando la pose usa brazos sueltos */
+ const libre=pose==='celebra'||aire||pose==='apunta';
+ g.save();g.translate(cx-cw/2,cy-ch-resp*.2);g.scale(E,E*(1+resp*.012));
+ const ox=.535*c[2],oy=.52*c[3],rx=.375*c[2],ry=.40*c[3];
+ g.save();g.beginPath();g.ellipse(ox,oy,rx,ry,0,0,6.283);
+ if(!libre){g.rect(-2,-2,c[2]+4,c[3]*.52);g.rect(-2,0,c[2]*.42,c[3]*.72)}
+ g.clip();g.drawImage(im,c[0],c[1],c[2],c[3],0,0,c[2],c[3]);g.restore();
+ g.strokeStyle='#0a0705';g.lineWidth=4.8;g.beginPath();if(libre)g.ellipse(ox,oy,rx,ry,0,0,6.283);else g.ellipse(ox,oy,rx,ry,0,-.05,2.55);g.stroke();
+ g.restore();
+ vestir(g,{x:cx+.5,y:cy-ch*.48,rx:rx*E-.3,ry:ry*E-.3,rot:0,OL:'#111'},w);
+ }
+ /* cabeza según lo que le pasa */
+ const parp=(Math.floor(t*10+idn*13)%52===0);
+ const cara=pose==='muerto'?'muerta':(hitk>.05||pose==='mareo')?'dolor':pose==='celebra'?'feliz':(duerme||parp)?'dormida':'normal';
+ const hx=(p.cab?p.cab[0]:1.1)+resp*.2+cic*.4,hy=(p.cab?p.cab[1]-1.2:-13.2)-resp*.5+(duerme?1:0),mira=active?clamp((w.aim||0)/70,-1,1)*-.16:0;
+ if(!p.suelto&&pose==='celebra'){const s=Math.sin(t*12)*.18;brazos=()=>{pz('brazo',-4.6,-10.6,.62,.2,1.75+s,.62,1);pz('brazo',5.4,-10.6,.62,.2,-1.75-s,.62)}}
+ g.save();g.translate(hx,hy);g.rotate(mira+cic*.05+hitk*.25+die*.3);
+ pz(cara,.2,1.2,.5,1,0,1);
+ g.restore();
+ if(aire&&!p.suelto){pz('brazo',-4.2,-10.4,.62,.2,1.3,.55,1);pz('brazo',4.6,-10.4,.62,.2,-1.3,.55)}
+ if(brazos)brazos();
+ if(pose==='mareo'){for(let i=0;i<3;i++){const a=t*4+i*2.094;g.save();g.translate(hx+Math.cos(a)*7,-31+Math.sin(a)*1.8);g.fillStyle='#ffd23c';g.strokeStyle='#111';g.lineWidth=.5;g.beginPath();for(let k=0;k<10;k++){const r=k%2?.7:1.6,b=-1.57+k*.628;g.lineTo(Math.cos(b)*r,Math.sin(b)*r)}g.closePath();g.fill();g.stroke();g.restore()}}
+ if(duerme){g.fillStyle='#222';g.font='bold 4px Arial';for(let i=0;i<3;i++){const q=(t*.5+i/3)%1;g.globalAlpha=1-q;g.fillText('z',hx+6+q*6,-28-q*9)}g.globalAlpha=1}
+ if(w.ps>0){g.save();g.globalAlpha=.75;for(let i=0;i<3;i++){const a2=t*2.2+i*2.1,yy=-32-((t*14+i*7)%18);g.fillStyle=i%2?'#9cf06a':'#6fd44a';g.beginPath();g.arc(Math.sin(a2)*5-3,yy,1.9-i*.35,0,6.283);g.fill()}g.restore()}
+ g.restore();
+}
 function drawBicho(w,t,active,A,sp){
+ if(PIEZAS[sp]&&PIEZAS[sp].ok&&!drawBicho.viejo){drawPiezas(w,t,active,A,sp);return}
  const B=BICHOS[sp]||BICHOS.zorro;
  const P=pelaje(w,B.P,['CRE','NAR']);
  const g=ctx,OL=P.OL,F1=P.F1,F2=P.F2,F3=P.F3,CRE=P.CRE,NAR=P.NAR;
@@ -9429,6 +9639,7 @@ function hojaPoses(sp,S){
 }
 
 function drawConejo(w,t,active,A){
+ if(PIEZAS.rabbit&&PIEZAS.rabbit.ok&&!drawBicho.viejo){drawPiezas(w,t,active,A,'rabbit');return}
  const P=pelaje(w,{OL:'#6b4a2a',F1:'#e9c89c',F2:'#d6ae7e',F3:'#b98c5c',CRE:'#f7e8cf',NAR:'#7d4f3e'},['CRE','NAR']);
  const g=ctx,OL=P.OL;
  const F1=P.F1,F2=P.F2,F3=P.F3,CRE=P.CRE,ROS='#e8a39a',NAR=P.NAR;
@@ -9517,6 +9728,7 @@ function drawConejo(w,t,active,A){
    Pico plano y ancho, cola de remo tras el cuerpo, manitas con garras y
    patas palmeadas. Mismo esqueleto de animación que el conejo. */
 function drawOrni(w,t,active,A){
+ if(PIEZAS.orni&&PIEZAS.orni.ok&&!drawBicho.viejo){drawPiezas(w,t,active,A,'orni');return}
  const P=pelaje(w,{OL:'#3b2a16',F1:'#b9862f',F2:'#9a6b25',F3:'#7a521b',PAN:'#d2a24f'},['PAN']);
  const g=ctx,OL=P.OL;
  const F1=P.F1,F2=P.F2,F3=P.F3,PAN=P.PAN,PIC='#5c4f45',PIC2='#7b6c5e',GAR='#6f6258';
@@ -9600,6 +9812,7 @@ function drawOrni(w,t,active,A){
    Pelaje caqui con manchas marrones, hocico negro, orejas de punta, collar
    rojo con chapa y cola larga curvada. */
 function drawPerro(w,t,active,A){
+ if(PIEZAS.perro&&PIEZAS.perro.ok&&!drawBicho.viejo){drawPiezas(w,t,active,A,'perro');return}
  const P=pelaje(w,{OL:'#463714',F1:'#dfcd86',F2:'#cbb86e',F3:'#9a8a42',MAN:'#7d6c2c'},[]);
  const g=ctx,OL=P.OL;
  const F1=P.F1,F2=P.F2,F3=P.F3,MAN=P.MAN,HOC='#2a2420',ROS='#e39a9a',ROJ='#cf2d2b',ORO='#f2c33e';
@@ -9771,16 +9984,16 @@ function drawWorm(w,t,active,wp){
  ctx.lineJoin='round';ctx.lineCap='round';
  if(SP.propio){
   const A={hitk,landk,crouch,die,est,hpr,idn,ph,col,active};
-  if(SP.propio==='bicho'){
+  if(SP.propio==='bicho'||PIEZAS[charOf(w.t)]){
    A.apunta=!!(active&&wp&&!w.rope);
    const T=st&&st.teams&&st.teams[w.t];
    A.cel=!!(st&&st.over&&T&&((st.winSide!==undefined&&st.winSide>=0)?T.sd===st.winSide:(meta&&meta.win===w.t)));
    A.duerme=!!(T&&T.u&&typeof players!=='undefined'&&players[T.u]&&players[T.u].on===false);
-   drawBicho(w,t,active,A,charOf(w.t));
+   {const sp=charOf(w.t),F={rabbit:drawConejo,perro:drawPerro,orni:drawOrni}[sp];if(F)F(w,t,active,A);else drawBicho(w,t,active,A,sp)}
   }else if(SP.propio==='perro')drawPerro(w,t,active,A);else if(SP.propio==='orni')drawOrni(w,t,active,A);else drawConejo(w,t,active,A);
   if(w.jet||w.thr)mochilaJet(w,t,1);
-  const hs=SP.sombrero||[-15.4,1.2];
-  {const hh=w.t>=0?hatOf(w.t):-1;if(hh>=0){ctx.save();ctx.translate(hs[1],hs[0]);ctx.scale(.86,.86);drawHat(hh,col);ctx.restore()}}
+  const pzs=PIEZAS[charOf(w.t)],hs=(pzs&&pzs.ok&&pzs.som)||SP.sombrero||[-15.4,1.2];
+  {const hh=w.t>=0?hatOf(w.t):-1;if(hh>=0){ctx.save();ctx.translate(hs[1],hs[0]);if(hs[3])ctx.rotate(hs[3]);const he=hs[2]||.86;ctx.scale(he,he);drawHat(hh,col);ctx.restore()}}
   if((active&&wp&&!w.rope)||w.golpe>0){ctx.save();ctx.translate(0,1.5);ctx.scale(1.18,1.18);drawHeld(wp||'bt',w.aim||0,f,w);ctx.restore()}
   ctx.restore();return;
  }
@@ -10409,6 +10622,7 @@ function draw(t,dt){
  for(const C of CASAS)if(C.bx1>=vx0&&C.bx0<=vx1&&C.by1>=vy0&&C.by0<=vy1)ctx.drawImage(salaFondo(C),C.bx0,C.by0);
  for(const p of parts)if(p.k===6&&p.z<0)dibTerron(p);   /* tierra que cae por detrás del terreno */
  ctx.globalAlpha=1;
+ if(cara&&vx1>vx0&&vy1>vy0)ctx.drawImage(cara,vx0,vy0,vx1-vx0,vy1-vy0,vx0,vy0,vx1-vx0,vy1-vy0);
  if(vx1>vx0&&vy1>vy0)ctx.drawImage(terr,vx0,vy0,vx1-vx0,vy1-vy0,vx0,vy0,vx1-vx0,vy1-vy0);
  for(const C of salasVis)if(C.bx1>=vx0&&C.bx0<=vx1&&C.by1>=vy0&&C.by0<=vy1)ctx.drawImage(salaVista(C),C.bx0,C.by0);
  for(const m of world.mines){if(m.oc&&m.oc-1!==mySlot&&!m.trig&&!(st&&st.over))continue;if(oculto(m.x,m.y-3))continue;ctx.save();ctx.translate(m.x,m.y);if(m.oc)ctx.globalAlpha=.55;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,0,8,2,0,0,6.283);ctx.fill();ctx.fillStyle='#4a4f56';ctx.strokeStyle='#14181c';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-8,0);ctx.quadraticCurveTo(-8,-8,0,-8);ctx.quadraticCurveTo(8,-8,8,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#34383e';for(const sx of[-6,0,6]){ctx.fillRect(sx-1.2,-10.4,2.4,3);}ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.ellipse(-3,-5.2,2.6,1.2,-.4,0,6.283);ctx.fill();ctx.fillStyle=(Math.floor(t*(m.trig?12:2))%2)?'#ff3030':'#6a1a1a';ctx.beginPath();ctx.arc(0,-4.4,1.9,0,6.283);ctx.fill();ctx.restore()}
