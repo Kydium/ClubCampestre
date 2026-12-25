@@ -565,7 +565,8 @@ window.__ldIv=setInterval(function(){var e=document.getElementById('ld-msg');if(
 
 <section id="s-lobby" class="scr">
   <div class="card center"><div class="lbl">Código de la sala</div><div id="l-code" class="code">----</div><button class="btn b-gh sm" data-act="share">📤 Compartir código</button></div>
-  <div class="card"><div class="lbl">Jugadores</div><div id="l-players"></div></div>
+  <div class="card"><div class="lbl">Jugadores</div><div id="l-players"></div>
+    <div id="l-bots" style="display:none;gap:8px;margin-top:10px"><button class="btn b-gh" data-act="addbot" style="flex:1">🤖 Agregar bot</button><button class="btn b-gh" id="l-fill" data-act="fillbots" style="flex:1">Llenar hasta 8</button></div></div>
   <div class="card"><div class="rowb"><div class="lbl">Roles en la partida</div><span class="muted">Toca un rol para ver qué hace</span></div><div id="l-roles"></div><div id="l-bal"></div></div>
   <div id="l-cfg" class="card" style="display:none"><div class="lbl">Roles (host)</div><div id="l-mode" class="modebar"></div><div id="l-cfg-rows"></div></div>
   <p id="l-note" class="note"></p>
@@ -632,8 +633,9 @@ window.__ldIv=setInterval(function(){var e=document.getElementById('ld-msg');if(
 'use strict';
 // ===================== CONFIG =====================
 const FB_CFG={apiKey:"AIzaSyBfrs6B-j22O67pnUb5DYq5CevrIg0dtEs",authDomain:"project-349e4491-0828-4f64-bb5.firebaseapp.com",databaseURL:"https://project-349e4491-0828-4f64-bb5-default-rtdb.firebaseio.com",projectId:"project-349e4491-0828-4f64-bb5",storageBucket:"project-349e4491-0828-4f64-bb5.firebasestorage.app",messagingSenderId:"180444249462",appId:"1:180444249462:web:bdf189d171d908a0274e57"};
-const VERSION='4.11.0';
+const VERSION='4.12.0';
 const CHANGELOG=[
+  ['4.12.0','🤖 Bots: el anfitrión puede agregarlos en la sala. Juegan todos los roles, hablan en el debate y votan. Si hay más bots que personas, el rating no cambia.'],
   ['4.11.0','🔊 Sonidos: llega la noche, amanece, veredicto, cada muerte tiene su sonido, cuenta regresiva y fanfarria al ganar. Se apagan desde el menú.'],
   ['4.10.5','🖼️ La foto de perfil ahora se ve completa y centrada en la sala y en las cartas de la partida.'],
   ['4.10.4','🖼️ Tu foto de perfil del Club Campestre ahora aparece en la sala, en las cartas de la partida, en los chats, en el resultado final y en el ranking. Se cambia desde el menú.'],
@@ -727,8 +729,11 @@ function rankOf(sr){let r=RANKS[0];for(const x of RANKS)if(sr>=x[0])r=x;return r
 function nextRank(sr){return RANKS.find(x=>x[0]>sr)||null;}
 function srBadge(sr){sr=Math.round(sr==null?SR_START:sr);const r=rankOf(sr);return '<span class="srb" style="color:'+r[3]+';border-color:'+r[3]+'">'+r[2]+' '+sr+'</span>';}
 // Ganar: +20 · rol solitario (Bufón/Pirómano): +40 · sobrevivir hasta el final: +5 · Perder: -12
+/* con más bots que personas la partida es de práctica: el rating no se mueve */
+function rated(){const pl=PL().filter(p=>p.role),h=pl.filter(p=>!isBot(p.id)).length;return h*2>=pl.length;}
 function srDelta(p,winner){
   if(!p||!p.role||!winner||winner==='none')return 0;
+  if(!rated())return 0;
   if(isWinner(p,winner)){let d=(R[p.role]&&R[p.role].t==='solo')?40:20;if(p.alive!==false)d+=5;return d;}
   return -12;
 }
@@ -861,11 +866,13 @@ function renderConn(){$('conn').textContent=online?'🟢 Conectado':'🔴 Sin co
 // ===================== PLAYER HELPERS =====================
 function PL(){if(!S||!S.players)return[];return Object.entries(S.players).filter(([,p])=>p&&p.name).map(([id,p])=>Object.assign({id},p)).sort((a,b)=>(a.joinedAt||0)-(b.joinedAt||0)||(a.id<b.id?-1:1));}
 const isOn=p=>!!p&&p.online!==false;
+const isBot=id=>/^bot[a-z0-9]{6}$/.test(String(id||''));
+const humansOn=pl=>pl.filter(p=>!isBot(p.id)&&isOn(p));
 const isAlive=p=>!!p&&p.alive!==false;
 function meP(){const p=S&&S.players?S.players[ME]:null;return p?Object.assign({id:ME},p):null;}
 function myRole(){const m=meP();return m?m.role:null;}
 function amAlive(){return isAlive(meP());}
-function hostId(){if(!S)return null;const pl=PL();const h=S.meta.hostId;const hp=pl.find(p=>p.id===h);if(hp&&isOn(hp))return h;const on=pl.filter(isOn);return on.length?on[0].id:h;}
+function hostId(){if(!S)return null;const pl=PL();const h=S.meta.hostId;const hp=pl.find(p=>p.id===h);if(hp&&!isBot(h)&&isOn(hp))return h;const on=humansOn(pl);return on.length?on[0].id:h;}
 function amHost(){return !!S&&hostId()===ME;}
 function jailerOf(id){const j=(S&&S.jailed)||{};for(const k in j){if(j[k]===id&&isAlive(S.players[k])&&S.players[k].role==='jailer')return k;}return null;}
 function myPrisoner(){const t=S&&S.jailed&&S.jailed[ME];return t&&isAlive(S.players[t])?t:null;}
@@ -987,10 +994,10 @@ function listenRooms(){
     s.forEach(ch=>{
       const r=ch.val();if(!r||!r.meta)return;const m=r.meta;
       if(!m.lastSeen||m.lastSeen<cut)return;
-      const pl=Object.entries(r.players||{}).filter(([,p])=>p&&p.name);const on=pl.filter(([,p])=>p.online!==false);
-      if(!on.length)return;
+      const pl=Object.entries(r.players||{}).filter(([,p])=>p&&p.name);const on=pl.filter(([,p])=>p.online!==false);const hu=on.filter(([id])=>!isBot(id));
+      if(!hu.length)return;
       const hp=r.players&&r.players[m.hostId];
-      rows.push({code:ch.key,status:m.status,host:(hp&&hp.name)||on[0][1].name,hostId:hp?m.hostId:on[0][0],n:on.length,mine:!!(r.players&&r.players[ME]&&r.players[ME].name),last:m.lastSeen});
+      rows.push({code:ch.key,status:m.status,host:(hp&&hp.name)||hu[0][1].name,hostId:hp?m.hostId:hu[0][0],n:on.length,mine:!!(r.players&&r.players[ME]&&r.players[ME].name),last:m.lastSeen});
     });
     ROOMLIST=rows;renderRooms();
   },()=>{ROOMLIST=[];renderRooms();});
@@ -1125,7 +1132,7 @@ async function runAdvance(ref,from,step){
   else if(from==='ignite')resolveIgnite(D,upd);
   else upd['meta/status']='lobby';
   await ref.update(upd);
-  if(upd['meta/status']==='gameover'&&D.meta.gid){
+  if(upd['meta/status']==='gameover'&&D.meta.gid&&!Object.keys(D.players||{}).some(isBot)){
     try{const roles={};let n=0;Object.values(D.players||{}).forEach(p=>{if(p&&p.name&&p.role){roles[p.role]=(roles[p.role]||0)+1;n++;}});
       await db.ref('wvstats/'+D.meta.gid).set({ts:TS(),n,roles,winner:upd['meta/winner']||'none',rounds:D.meta.round||1,mode:D.meta.cfgMode||'auto',ver:VERSION});}catch(e){}
   }
@@ -1521,13 +1528,14 @@ function renderChat(kind){
 function renderLobby(){
   $('l-code').textContent=CODE;
   const pl=PL();const h=hostId();
-  $H('l-players').html=pl.map(p=>`<div class="prow${isOn(p)?'':' off'}"><span class="lnum">${NUM[p.id]||''}</span><div class="av sm" style="background:${avc(p.name)}"${avAttr(p.id,p.name,32)}>${ini(p.name)}</div><span style="flex:1">${esc(p.name)}${p.id===ME?' <small>(tú)</small>':''}</span>${srBadge(p.sr)}${p.ver!==VERSION?'<small style="color:var(--red)">⚠️ '+(p.ver?'v'+esc(p.ver):'versión antigua')+'</small>':''}${p.id===h?'<span class="crown">👑</span>':''}${isOn(p)?'':'<small>desconectado</small>'}</div>`).join('');
+  $H('l-players').html=pl.map(p=>`<div class="prow${isOn(p)?'':' off'}"><span class="lnum">${NUM[p.id]||''}</span><div class="av sm" style="background:${avc(p.name)}"${avAttr(p.id,p.name,32)}>${ini(p.name)}</div><span style="flex:1">${esc(p.name)}${p.id===ME?' <small>(tú)</small>':''}</span>${isBot(p.id)?`<small>bot</small>${amHost()?`<button class="btn b-gh" style="width:auto;padding:5px 11px;margin:0" data-act="kickbot" data-id="${p.id}" aria-label="Quitar bot">✕</button>`:''}`:srBadge(p.sr)}${!isBot(p.id)&&p.ver!==VERSION?'<small style="color:var(--red)">⚠️ '+(p.ver?'v'+esc(p.ver):'versión antigua')+'</small>':''}${p.id===h?'<span class="crown">👑</span>':''}${isOn(p)?'':'<small>desconectado</small>'}</div>`).join('');
   const n=pl.filter(isOn).length;const mode=cfgMode();
   if(amHost()&&mode==='auto'&&n>=MIN_PLAYERS&&n<=MAX_PLAYERS){const ap=S.meta.autoPick;const key=n+'|'+(S.meta.gid||'')+'|'+(S.meta.lastComp||'');if((!ap||ap.n!==n)&&PICKREQ!==key){PICKREQ=key;db.ref(P('meta/autoPick')).set({n,cfg:pickAuto(n,S.meta.lastComp||'')});}}
   const cfg=effCfg(n);
   $('l-roles').innerHTML=roleChips(cfgCounts(cfg,Math.max(n,1)));
   $('l-bal').innerHTML=n>=MIN_PLAYERS?balanceHTML(cfg,n)+(mode==='auto'?'<p class="muted" style="text-align:center;margin-top:6px">⚖️ Roles automáticos para '+n+' jugadores</p>':''):'';
   const host=amHost();
+  $('l-bots').style.display=host&&pl.length<MAX_PLAYERS?'flex':'none';$('l-fill').style.display=pl.length<8?'':'none';
   $('l-cfg').style.display=host?'':'none';
   if(host)$('l-mode').innerHTML='<button class="btn '+(mode==='auto'?'b-pri':'b-gh')+'" data-act="cfgmode" data-id="auto">⚖️ Automático</button><button class="btn '+(mode==='custom'?'b-pri':'b-gh')+'" data-act="cfgmode" data-id="custom">🛠️ Personalizado</button>';
   if(host&&mode==='auto')$('l-cfg-rows').innerHTML='<p class="muted" style="text-align:center">Los roles se eligen solos y siempre balanceados.</p>';
@@ -1538,8 +1546,8 @@ function renderLobby(){
   const v=validateCfg(cfg,n);
   $('l-start').style.display=host?'':'none';
   $('l-start').disabled=!(n>=MIN_PLAYERS&&v.ok);
-  $('l-note').textContent=n<MIN_PLAYERS?'Faltan '+(MIN_PLAYERS-n)+' jugador(es) para empezar (mínimo '+MIN_PLAYERS+')':!v.ok?v.msg:host?'¡Todo listo! Inicia cuando quieras.':'Esperando a que el host inicie...';
-  if(pl.some(p=>isOn(p)&&p.ver!==VERSION))$('l-note').textContent='⚠️ Hay jugadores con otra versión. Pídanles recargar la página (versión actual: v'+VERSION+').';
+  $('l-note').textContent=n<MIN_PLAYERS?'Faltan '+(MIN_PLAYERS-n)+' jugador(es) para empezar: invita a alguien'+(host?' o agrega bots':'')+' (mínimo '+MIN_PLAYERS+')':!v.ok?v.msg:host?'¡Todo listo! Inicia cuando quieras.':'Esperando a que el host inicie...';
+  if(pl.some(p=>isOn(p)&&!isBot(p.id)&&p.ver!==VERSION))$('l-note').textContent='⚠️ Hay jugadores con otra versión. Pídanles recargar la página (versión actual: v'+VERSION+').';
 }
 const seerRole=x=>(x&&R[x.role])||(x&&x.wolf?R.wolf:{i:'✓',n:'No es lobo',c:'#3CC47C'});
 function renderGame(){
@@ -1746,6 +1754,7 @@ function srSetUI(v){const r=rankOf(v),nx=nextRank(v);const f=$('sr-fill');if(!f)
   $('sr-next').textContent=nx?'· faltan '+(nx[0]-v)+' para '+nx[2]+' '+nx[1]:'· rango máximo';}
 function renderSRCard(){
   const el=$('o-sr');if(!el||!S)return;const gid=S.meta.gid;
+  if(!rated()){if(el._srgid!==gid+'b'){el._srgid=gid+'b';el.innerHTML='<div class="lbl">Rating</div><p class="muted" style="text-align:center">🤖 Partida de práctica: había más bots que personas, así que tu rating sigue en <b>'+Math.round(MYSR.sr)+'</b>.</p>';}return;}
   if(SRANIM&&SRANIM.gid===gid){if(el._srgid!==gid){el._srgid=gid;const a=SRANIM;el.innerHTML=srCardHTML(a.from,a.to-a.from);srSetUI(a.from);setTimeout(()=>playSRAnim(a),1700);}return;}
   if(el._srgid===gid)return;
   const md=srDelta(meP(),S.meta.winner);const cur=Math.round(MYSR.sr);el.innerHTML=srCardHTML(cur,md);srSetUI(cur);
@@ -1769,7 +1778,9 @@ function applySR(){
   if(!S||S.meta.status!=='gameover')return;const gid=S.meta.gid;const me=meP();
   if(!gid||!me||!me.role||srDone[gid])return;srDone[gid]=true;
   const d=srDelta(me,S.meta.winner);const code=CODE;let prev=null;
-  if(window.ClubXP)ClubXP.add(25+(d>0?75:0),'wolvesville',{key:gid});
+  const nh=PL().filter(p=>p.role&&!isBot(p.id)).length;
+  if(window.ClubXP)ClubXP.add(Math.round((25+(isWinner(me,S.meta.winner)?75:0))*(nh<2?.4:1)),'wolvesville',{key:gid});
+  if(!rated())return;
   db.ref('wvsr/'+ME).transaction(cur=>{
     cur=cur||{sr:SR_START,games:0,wins:0};
     if(cur.last===gid)return;prev=(cur.sr==null?SR_START:cur.sr);
@@ -1831,7 +1842,7 @@ async function join(){
         }
       }else{
         const n=Object.values(d.players||{}).filter(p=>p&&p.name).length;
-        if(n>=MAX_PLAYERS)throw new Error('La sala está llena');
+        if(n>=MAX_PLAYERS){const bt=Object.keys(d.players||{}).filter(isBot).pop();if(!bt)throw new Error('La sala está llena');await db.ref('wv/'+code+'/players/'+bt).remove();}
         await db.ref('wv/'+code+'/players/'+ME).set({name,joinedAt:TS(),online:true,alive:true,sr:Math.round(MYSR.sr),ver:VERSION});
       }
     }else if(d.players&&d.players[ME]){await db.ref('wv/'+code+'/players/'+ME).update({online:true,sr:Math.round(MYSR.sr),ver:VERSION});}else{await db.ref('wv/'+code+'/spectators/'+ME+'/online').set(true);}
@@ -1842,7 +1853,7 @@ async function join(){
 async function leave(){
   if(!CODE||!S){leaveLocal();return;}
   if(SPEC){const code=CODE;try{await db.ref('wv/'+code+'/spectators/'+ME+'/online').onDisconnect().cancel();}catch(e){}leaveLocal();try{await db.ref('wv/'+code+'/spectators/'+ME).remove();}catch(e){}return;}
-  const code=CODE,st=S.meta.status;const others=PL().filter(p=>p.id!==ME&&isOn(p));
+  const code=CODE,st=S.meta.status;const others=humansOn(PL()).filter(p=>p.id!==ME);
   try{await db.ref('wv/'+code+'/players/'+ME+'/online').onDisconnect().cancel();}catch(e){}
   leaveLocal();
   try{
@@ -1940,14 +1951,17 @@ function ignite(){
   if(!dAlive.length)return toast('No hay nadie empapado');
   if(!UI.armUntil||Date.now()>UI.armUntil){UI.armUntil=Date.now()+4000;render();setTimeout(()=>{if(S)render();},4100);return;}
   UI.armUntil=0;
+  igniteAs(ME);
+}
+function igniteAs(me){
   if(advancing)return;advancing=true;
-  const step=m.step||0,t=now(),ref=roomRef,me=ME;
+  const step=S.meta.step||0,t=now(),ref=roomRef;
   ref.child('meta').transaction(x=>{
     if(!x)return x;
     if(x.status!=='day'||(x.step||0)!==step||x.ignitedKey===((x.gid||'')+'|'+x.round))return;
     x.dayEnd=x.phaseEnd;x.busyFrom='ignite';x.igniteBy=me;x.status='busy';x.step=step+1;x.phaseEnd=t+12000;return x;
   },(err,ok,snap)=>{
-    if(err||!ok||!snap||!snap.val()){advancing=false;if(!err)toast('No se pudo incendiar justo ahora, intenta otra vez');return;}
+    if(err||!ok||!snap||!snap.val()){advancing=false;if(!err&&me===ME)toast('No se pudo incendiar justo ahora, intenta otra vez');return;}
     runAdvance(ref,'ignite',snap.val().step).catch(e=>console.error(e)).then(()=>{advancing=false;});
   },false);
 }
@@ -1958,6 +1972,135 @@ function skip(){if(!S||!roomRef||S.meta.status!=='day'||!amAlive())return;const 
 function vote(id){if(!S||!roomRef||S.meta.status!=='day'||!amAlive()||id===ME)return;if(!isAlive(S.players[id]))return;const cur=S.votes&&S.votes[ME];const u={};u['votes/'+ME]=cur===id?null:id;roomRef.update(u);}
 function shoot(id){const h=S&&S.meta.hunter;if(!h||S.meta.status!=='hunter'||h.id!==ME||h.shot)return;if(id===ME||!isAlive(S.players[id]))return;db.ref(P('meta/hunter/shot')).set(id);}
 function noshoot(){const h=S&&S.meta.hunter;if(!h||S.meta.status!=='hunter'||h.id!==ME||h.shot)return;db.ref(P('meta/hunter/shot')).set('none');}
+// ===================== 🤖 BOTS =====================
+// Los mueve el anfitrión (si se va, el siguiente). Cada bot decide solo con lo que su personaje puede saber:
+// su rol, sus investigaciones, los roles ya revelados, los votos y lo que se dijo en el debate.
+const BOTN=['Rufino','Matilde','Eusebio','Clotilde','Anselmo','Petra','Fermín','Herminia','Cirilo','Tomasa','Evaristo','Jacinta','Basilio','Leonor','Gaspar','Ramona'];
+function addBots(k){
+  if(!amHost()||S.meta.status!=='lobby')return;
+  const pl=PL(),used=new Set(pl.map(p=>p.name)),free=shuffle(BOTN.filter(n=>!used.has(n)));const u={};
+  k=Math.min(k,MAX_PLAYERS-pl.length,free.length);if(k<1)return;const t=now();
+  for(let i=0;i<k;i++)u['players/bot'+(Math.random().toString(36).slice(2)+'aaaaaa').slice(0,6)]={name:free[i],joinedAt:t+i,online:true,alive:true,bot:true};
+  roomRef.update(u);
+}
+function kickBot(id){if(amHost()&&S.meta.status==='lobby'&&isBot(id))db.ref(P('players/'+id)).remove();}
+const hf=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return (h>>>0)/4294967296;};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+/* acusaciones del debate: las de los bots vienen marcadas; las de las personas se leen del texto */
+function claims(){
+  const g=S.meta.gid||'',pl=PL(),out=[];
+  MSGS.day.forEach(m=>{
+    if(m.g!==g||!m.id)return;
+    if(m.a&&m.a.t){out.push({by:m.id,t:m.a.t,k:m.a.k,r:m.r});return;}
+    if(isBot(m.id))return;
+    const x=' '+norm(m.t).replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ')+' ';
+    const good=/ (inocente|es bueno|es buena|no es lobo|no es el lobo|es aldean|confio)/.test(x),bad=/ (lobo|loba|sospech\w*|vot\w*|mat\w*|culpable|asesin\w*|mient\w*|miente|piromano|ahorc\w*|fue) /.test(x),seer=/ (vidente|investigu\w*|vi que|lo vi|la vi) /.test(x);
+    if(!good&&!bad)return;
+    pl.forEach(p=>{if(p.id!==m.id&&norm(p.name).length>1&&x.includes(' '+norm(p.name).replace(/[^a-z0-9ñ ]/g,' ').trim()+' '))out.push({by:m.id,t:p.id,k:good?'good':seer?'seer':'sus',r:m.r});});
+  });
+  return out;
+}
+/* cuánto sospecha el bot b de t (más alto = más sospechoso) */
+function suspicion(b,t,cl){
+  const me=S.players[b],r=S.meta.round||1,g=S.meta.gid||'',L=S.lovers;
+  if(L&&((L.a===b&&L.b===t)||(L.b===b&&L.a===t)))return -60;
+  let s=hf(g+b+t)*1.2+hf(g+b+t+r)*1.3;
+  Object.values((S.seer&&S.seer[b])||{}).forEach(x=>{if(!x||x.id!==t)return;if(x.wolf||x.aura==='evil')s+=isW(me.role)?0:25;else if(x.aura==='neutral'||(x.role&&R[x.role]&&R[x.role].t==='solo'&&x.role!=='bufon'))s+=8;else s-=20;});
+  if(isW(me.role)&&isW(S.players[t].role))s-=30;
+  const proof=by=>{let v=0;cl.forEach(c=>{const p=S.players[c.t];if(c.by===by&&c.k==='seer'&&p&&!isAlive(p)&&p.role)v+=isW(p.role)?1:-1;});return v;};
+  cl.forEach(c=>{
+    if(c.by===b)return;const pf=proof(c.by);
+    if(c.t===t){if(c.k==='seer')s+=pf<0?0:(3.5+3*Math.min(1,pf))*(hf(g+b+c.by)<.8?1:.3);else if(c.k==='sus'&&c.r===r)s+=.7;else if(c.k==='good')s-=.9;}
+  });
+  const own=proof(t);if(own<0)s+=6;else if(own>0)s-=8;
+  if(S.meta.shadowKey!==(g+'|'+r))s+=Object.entries(S.votes||{}).filter(([v,x])=>x===t&&v!==b&&isAlive(S.players[v])).length*.8;
+  return s;
+}
+const BOTT={};let botKey='';
+const LINES={sus:['Yo sospecho de {n}.','{n} está muy callado, ¿no?','No me fío de {n}.','Mi voto va para {n}.','{n}, ¿dónde estabas anoche?','Algo raro hay con {n}.','Votemos por {n}.'],
+  seer:['Soy vidente: {n} es {r}. ¡Voten!','Lo vi en mi bola de cristal: {n} es {r}.'],aura:['Leo auras y la de {n} es oscura.','La energía de {n} es mala, créanme.'],
+  bufon:['Jaja, ¿y si fui yo? 🤡','Vótenme, no me importa.','Yo no digo nada… sospechoso, ¿no?'],idle:['Buenos días… los que quedamos.','No tengo pistas todavía.','Pensemos bien antes de votar.','¿Alguien vio algo anoche?'],
+  jail:['¡Soy inocente, lo juro!','No soy el lobo, déjame salir.','Te equivocas conmigo.']};
+function botSay(kind,id,t,extra){return db.ref('wvchat/'+CODE+'/'+kind).push(Object.assign({id,n:S.players[id].name,t,r:S.meta.round||0,g:S.meta.gid||'',ts:TS()},extra||{}));}
+function botTick(){
+  if(!S||!CODE||!roomRef||!online||advancing||!amHost())return;
+  const m=S.meta,st=m.status;if(!['reveal','night','day','hunter'].includes(st))return;
+  const bots=PL().filter(p=>isBot(p.id));if(!bots.length)return;
+  const r=m.round||1,g=m.gid||'',key=g+'|'+st+'|'+r+'|'+(m.phaseStart||0);
+  if(botKey!==key){botKey=key;for(const k in BOTT)delete BOTT[k];}
+  const t=now(),start=m.phaseStart||t,el=t-start,u={},na=S.na||{};
+  const due=(id,a,b)=>{const k=id+a+b;if(BOTT[k]==null)BOTT[k]=a+hf(key+id+a)*(b-a);return el>=BOTT[k];};
+  const alive=PL().filter(isAlive),aliveH=alive.some(p=>!isBot(p.id)&&isOn(p));
+  if(st==='reveal'){bots.forEach(p=>{if(!p.ack&&due(p.id,800,3500))u['players/'+p.id+'/ack']=true;});}
+  else if(st==='hunter'){
+    const h=m.hunter;if(h&&isBot(h.id)&&!h.shot&&due(h.id,3000,6000)){const cl=claims();const o=alive.filter(p=>p.id!==h.id).sort((a,b)=>suspicion(h.id,b.id,cl)-suspicion(h.id,a.id,cl));u['meta/hunter/shot']=o.length?o[0].id:'none';}
+  }
+  else if(st==='night'){
+    const cl=claims(),wolvesAlive=alive.filter(p=>isW(p.role)),prey=alive.filter(p=>!isW(p.role));
+    bots.forEach(p=>{
+      const id=p.id,ro=p.role;if(!isAlive(p))return;
+      if(jailerOf(id)){if(!isBot(jailerOf(id))&&due(id,5000,9000)&&!BOTT['j'+id]){BOTT['j'+id]=1;db.ref('wvchat/'+CODE+'/jail').push({j:jailerOf(id),s:'p',n:p.name,t:rand(LINES.jail),r:m.round||0,g,ts:TS()});}return;}
+      if(!due(id,3500,14000))return;
+      const oth=alive.filter(x=>x.id!==id),seen=new Set(Object.values((S.seer&&S.seer[id])||{}).map(x=>x&&x.id));
+      const fresh=oth.filter(x=>!seen.has(x.id)),bySus=oth.slice().sort((a,b)=>suspicion(id,b.id,cl)-suspicion(id,a.id,cl));
+      if(isW(ro)&&!(na.wolf&&na.wolf[id])&&prey.length){
+        // la manada va junta: sigue a la persona loba si ya eligió; si no, todos calculan la misma presa
+        const hw=wolvesAlive.filter(x=>!isBot(x.id)&&isOn(x)&&!jailerOf(x.id)),hc=hw.map(x=>na.wolf&&na.wolf[x.id]).find(x=>x&&isAlive(S.players[x]));
+        if(hw.length&&!hc&&el<22000)return;
+        const L=S.lovers||{},mate=x=>(L.a===id&&L.b===x)||(L.b===id&&L.a===x);
+        const w=x=>hf(g+'w'+r+x.id)+cl.filter(c=>c.by===x.id&&c.k==='seer'&&!isW((S.players[c.by]||{}).role)).length*.7-(mate(x.id)?9:0);
+        const o=prey.slice().sort((a,b)=>w(b)-w(a)),first=hc||o[0].id;
+        u['na/wolf/'+id]=first;const o2=o.find(x=>x.id!==first);if(m.rage&&o2)u['na/wolf2/'+id]=o2.id;
+        if(!BOTT.wsay&&wolvesAlive.length>1){BOTT.wsay=1;botSay('wolf',id,'Voy por '+S.players[first].name+'. 🐾');}
+      }
+      if(ro==='wolfseer'&&!(na.wseer&&na.wseer[id])){const c=fresh.filter(x=>!isW(x.role)),x=c.length?rand(c):rand(oth);u['na/wseer/'+id]=x.id;u['seer/'+id+'/'+r]={id:x.id,name:x.name,wolf:isW(x.role),role:x.role||null};}
+      if(ro==='seer'&&!(na.seer&&na.seer[id])&&oth.length){const x=rand(fresh.length?fresh:oth);u['na/seer/'+id]=x.id;u['seer/'+id+'/'+r]={id:x.id,name:x.name,wolf:isW(x.role),role:x.role||null};}
+      if(ro==='aura'&&!(na.aura&&na.aura[id])&&oth.length){const x=rand(fresh.length?fresh:oth),tm=(R[x.role]||{}).t;u['na/aura/'+id]=x.id;u['seer/'+id+'/'+r]={id:x.id,name:x.name,aura:tm==='wolves'?'evil':tm==='solo'?'neutral':'good'};}
+      const claimer=oth.find(x=>cl.some(c=>c.by===x.id&&c.k==='seer')&&suspicion(id,x.id,cl)<4);
+      if(ro==='doctor'&&!(na.doctor&&na.doctor[id]))u['na/doctor/'+id]=claimer&&rndInt(10)<7?claimer.id:rand(alive).id;
+      if(ro==='bodyguard'&&!(na.guard&&na.guard[id])&&oth.length)u['na/guard/'+id]=claimer&&rndInt(10)<7?claimer.id:rand(oth).id;
+      if(ro==='killer'&&!(na.kill&&na.kill[id])&&oth.length)u['na/kill/'+id]=(rndInt(2)?rand(oth):bySus[bySus.length-1]).id;
+      if(ro==='jailer'){const x=S.jailed&&S.jailed[id];if(x&&isAlive(S.players[x])&&!(na.jail&&na.jail[id]))u['na/jail/'+id]=!jailUsed(id)&&suspicion(id,x,cl)>5.5?'shoot':'spare';}
+      if(ro==='witch'&&!(na.witch&&na.witch[id]&&na.witch[id].done)){const w=(S.witchUsed&&S.witchUsed[id])||{},a={done:true};if(!w.heal&&rndInt(100)<30)a.heal=claimer?claimer.id:rand(alive).id;if(!w.kill&&r>1&&bySus.length&&suspicion(id,bySus[0].id,cl)>4.5)a.kill=bySus[0].id;u['na/witch/'+id]=a;}
+      if(ro==='medium'&&!(S.reviveUsed&&S.reviveUsed[id])&&!(na.revive&&na.revive[id]&&na.revive[id].done)){const dd=PL().filter(x=>!isAlive(x)&&R[x.role]&&R[x.role].t==='villagers');const best=dd.find(x=>x.role==='seer')||(dd.length>1||r>2?dd[0]:null);u['na/revive/'+id]=best?{t:best.id,done:true}:{done:true};}
+      if(ro==='cupid'&&r===1&&!S.lovers&&Object.keys((na.cupid&&na.cupid[id])||{}).length<2&&oth.length>1){const s=shuffle(oth);u['na/cupid/'+id]={[s[0].id]:true,[s[1].id]:true};}
+      if(ro==='piro'&&!(na.piro&&na.piro[id])&&oth.length){const dry=shuffle(oth.filter(x=>!(S.doused&&S.doused[x.id]))),pick=dry.concat(shuffle(oth.filter(x=>dry.indexOf(x)<0))).slice(0,2);const tt={};pick.forEach(x=>{tt[x.id]=true;});u['na/piro/'+id]={a:'douse',t:tt};}
+    });
+  }
+  else if(st==='day'){
+    const cl=claims(),said=id=>MSGS.day.some(x=>x.g===g&&x.r===(m.round||0)&&x.id===id);
+    const top=id=>{const o=alive.filter(x=>x.id!==id).map(x=>[suspicion(id,x.id,cl),x]).sort((a,b)=>b[0]-a[0]);return o[0]&&o[0][1];};
+    const k=aliveH?1:.28;      // si ya no quedan personas vivas, los bots no hacen esperar
+    const skips=alive.filter(p=>!isBot(p.id)&&isOn(p)),allSkip=skips.length>0&&skips.every(p=>S.skip&&S.skip[p.id]);
+    for(const p of bots){
+      const id=p.id,ro=p.role;if(!isAlive(p)||BOTT['x'+id])continue;
+      if(ro==='piro'&&due(id,5000,16000)&&m.ignitedKey!==g+'|'+m.round){
+        const d=Object.keys(S.doused||{}).filter(x=>x!==id&&isAlive(S.players[x])).length;
+        if(d>=Math.min(alive.length-1,Math.max(2,Math.ceil((alive.length-1)*.5)))&&!BOTT.fire){BOTT.fire=1;igniteAs(id);return;}
+      }
+      if(ro==='shadow'&&r>1&&!(S.shadowUsed&&S.shadowUsed[id])&&hf(key+'s')<.35&&due(id,4000,8000)){u['meta/shadowKey']=g+'|'+(m.round||1);u['shadowUsed/'+id]=true;}
+      if(ro==='jailer'&&!(S.jailNext&&S.jailNext[id])&&due(id,16000*k,30000*k)){const x=top(id);if(x)u['jailNext/'+id]=x.id;}
+      // hablar
+      if(!BOTT['c'+id]&&!said(id)&&due(id,3000*k,20000*k)){
+        BOTT['c'+id]=1;
+        const inv=Object.values((S.seer&&S.seer[id])||{}).filter(x=>x&&S.players[x.id]&&isAlive(S.players[x.id]));
+        const w=!isW(ro)&&inv.find(x=>x.wolf||x.aura==='evil'),q=hf(key+'q'+id);
+        if(w)botSay('day',id,rand(w.aura?LINES.aura:LINES.seer).replace('{n}',w.name).replace('{r}',w.aura?'malvado':(R[w.role]||{n:'lobo'}).n),{a:{t:w.id,k:'seer'}});
+        else if(ro==='bufon'&&q<.6)botSay('day',id,rand(LINES.bufon),{a:{t:id,k:'sus'}});
+        else if(isW(ro)&&r>1&&q<.12&&!cl.some(c=>c.by===id)){const v=rand(alive.filter(x=>!isW(x.role)));if(v)botSay('day',id,LINES.seer[0].replace('{n}',v.name).replace('{r}','Lobo'),{a:{t:v.id,k:'seer'}});}
+        else if(q<.55){const x=top(id);if(x)botSay('day',id,rand(LINES.sus).replace('{n}',x.name),{a:{t:x.id,k:'sus'}});}
+        else if(q<.68)botSay('day',id,rand(LINES.idle));
+      }
+      if(allSkip&&!(S.skip&&S.skip[id]))u['skip/'+id]=true;
+      // votar (y corregir una vez si apareció una pista fuerte)
+      const cur=S.votes&&S.votes[id];
+      if(due(id,14000*k,38000*k)&&(!cur||!isAlive(S.players[cur]))){const x=top(id);if(x)u['votes/'+id]=x.id;}
+      else if(cur&&!BOTT['v'+id]&&due(id,40000*k,55000*k)){BOTT['v'+id]=1;const x=top(id);if(x&&x.id!==cur&&suspicion(id,x.id,cl)>suspicion(id,cur,cl)+1.5)u['votes/'+id]=x.id;}
+    }
+  }
+  if(Object.keys(u).length)roomRef.update(u).catch(()=>{});
+}
+setInterval(()=>{try{botTick();}catch(e){console.error(e);}},700);
 function sendChat(kind){
   if(!S||!CODE)return;const inp=$({day:'d-in',wolf:'w-in',jail:'j-in',dead:'m-in'}[kind]);const t=inp.value.trim().slice(0,160);if(!t)return;
   if(kind==='dead'){if(S.meta.status!=='night')return;const med=amAlive()&&myRole()==='medium';if(!med&&(amAlive()||SPEC))return;inp.value='';
@@ -1996,7 +2139,7 @@ function showVersion(){
 }
 function closeRole(){$('modal').classList.remove('on');}
 
-const A={m_snd,menu,menuclose,reroll,m_stats:()=>{menuclose();stats();},m_rank:()=>{menuclose();rank();},m_ranks:()=>{menuclose();showRanks();},m_ver:()=>{menuclose();show('news');window.scrollTo(0,0);},m_help:()=>{menuclose();const o={};ROLE_ORDER.concat(['villager']).forEach(r=>{o[r]=1;});$('help-roles').innerHTML=roleChips(o);show('help');window.scrollTo(0,0);},stats,rooms,home,joinroom,wseer,aura,guard,witch,wdone,wmode,wsmode,kill:killp,cupid,shadow,cfgmode,myrole:()=>openRole(myRole()),reload:()=>location.reload(),gmode,skip,ver:showVersion,jailpick,jshoot,jspare,sendJail:()=>sendChat('jail'),sendDead:()=>sendChat('dead'),revive,rdone,ranks:showRanks,create,join,leave,rejoin,dismiss,cfg,start,again,ack,wolf,seer,doc,douse,pmode,ignite,vote,shoot,noshoot,share,role:openRole,closeRole,noop(){},sendDay:()=>sendChat('day'),sendWolf:()=>sendChat('wolf')};
+const A={addbot:()=>addBots(1),fillbots:()=>addBots(8-PL().length),kickbot:kickBot,m_snd,menu,menuclose,reroll,m_stats:()=>{menuclose();stats();},m_rank:()=>{menuclose();rank();},m_ranks:()=>{menuclose();showRanks();},m_ver:()=>{menuclose();show('news');window.scrollTo(0,0);},m_help:()=>{menuclose();const o={};ROLE_ORDER.concat(['villager']).forEach(r=>{o[r]=1;});$('help-roles').innerHTML=roleChips(o);show('help');window.scrollTo(0,0);},stats,rooms,home,joinroom,wseer,aura,guard,witch,wdone,wmode,wsmode,kill:killp,cupid,shadow,cfgmode,myrole:()=>openRole(myRole()),reload:()=>location.reload(),gmode,skip,ver:showVersion,jailpick,jshoot,jspare,sendJail:()=>sendChat('jail'),sendDead:()=>sendChat('dead'),revive,rdone,ranks:showRanks,create,join,leave,rejoin,dismiss,cfg,start,again,ack,wolf,seer,doc,douse,pmode,ignite,vote,shoot,noshoot,share,role:openRole,closeRole,noop(){},sendDay:()=>sendChat('day'),sendWolf:()=>sendChat('wolf')};
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const fn=A[el.dataset.act];if(!fn)return;e.preventDefault();if(TAPV.has(el.dataset.act)&&navigator.vibrate){try{navigator.vibrate(12);}catch(_){}}let fxk=null;try{if(S&&ACTFX[el.dataset.act])fxk=ACTFX[el.dataset.act](el.dataset.id);}catch(_){}try{fn(el.dataset.id,el);if(fxk)deathFx(el.dataset.id,fxk,0,false);}catch(err){console.error(err);toast('Error: '+err.message,true);}});
 $('h-name').value=NAME;
 // Nombre = el de la cuenta del Club Campestre (no se cambia aquí)

@@ -567,6 +567,7 @@ input.inp:focus{border-color:#ffc62e}
    </div>
    <div class="ptitle" id="lCount">Jugadores</div>
    <div id="lPlayers"></div>
+   <button class="btn ghost" id="bBot" style="margin-top:8px;display:none">🤖 Agregar bot</button>
  </div></div>
  <div class="foot"><div class="wrap">
    <button class="btn y" id="bStart">▶ Empezar partida</button>
@@ -687,13 +688,16 @@ function levelOf(total){
   return {l, xp:x, need:xpNeed(l)};
 }
 const XP_BASE = 25;
+const isBotId = id => /^gbot[a-z0-9]{6}$/.test(String(id || ''));
+const humansIn = ids => ids.filter(id => !isBotId(id));
 function xpGain(res, id){
   const place = arr(res && res.place), n = place.length, i = place.indexOf(id);
   if (i < 0 || n < 2) return 0;
   if (id !== res.win && res.hp && res.hp[id] == null) return 5;      // abandonó o lo sacaron
   // por cada jugador en la ronda: ganar da 50, perder da 15
   // 25 XP, entre tu puesto, por la cantidad de jugadores (redondeado hacia arriba)
-  return Math.ceil(XP_BASE / (i + 1) * n - 1e-9);
+  // jugando solo contra bots se gana el 40 %, para que no convenga acumular nivel sin rivales de verdad
+  return Math.ceil(XP_BASE / (i + 1) * n * (humansIn(place).length < 2 ? .4 : 1) - 1e-9);
 }
 const arr = x => Array.isArray(x) ? x.filter(v => v != null)
   : (x && typeof x === 'object' ? Object.keys(x).sort((a, b) => a - b).map(k => x[k]).filter(v => v != null) : []);
@@ -994,7 +998,7 @@ function timeoutAction(r, expect, now){
   r.afk = r.afk || {};
   const a = (r.afk[cur] || 0) + 1;
   logEv(r, {t:'timeout', p:cur});
-  if (a >= AFK_LIMIT){ r.afk[cur] = 0; removePlayer(r, cur, now, 'afk'); return true; }
+  if (a >= AFK_LIMIT && !isBotId(cur)){ r.afk[cur] = 0; removePlayer(r, cur, now, 'afk'); return true; }
   if (r.pending && r.pending.t === 'swap' && r.pending.p === cur){
     const others = order.filter(x => x !== cur);
     swapAction(r, cur, others[Math.floor(Math.random() * others.length)], now);
@@ -1069,7 +1073,12 @@ function joinAction(r, me, now){
   const p = r.players[me.id];
   if (p){ p.name = me.name; p.acc = !!me.acc; return true; }
   if (r.kicked && r.kicked[me.id] && now - r.kicked[me.id] < 600000) return 'kicked';
-  if (Object.keys(r.players).length >= MAX_PLAYERS) return 'full';
+  if (Object.keys(r.players).length >= MAX_PLAYERS){
+    // una persona siempre tiene prioridad: en la sala de espera ocupa el lugar de un bot
+    const b = r.status === 'playing' ? null : Object.keys(r.players).filter(isBotId).pop();
+    if (!b) return 'full';
+    delete r.players[b];
+  }
   r.players[me.id] = {name:me.name, t:now, acc:!!me.acc};
   return true;
 }
@@ -1077,10 +1086,60 @@ function quitAction(r, pid, now){
   if (!r || !r.players || !r.players[pid]) return false;
   if (r.status === 'playing' && arr(r.order).indexOf(pid) >= 0) removePlayer(r, pid, now, 'quit');
   delete r.players[pid];
-  const ids = Object.keys(r.players);
-  if (!ids.length) return DEL;
+  const ids = humansIn(Object.keys(r.players));
+  if (!ids.length) return DEL;             // solo quedan bots: la sala se borra
   if (r.host === pid || !r.players[r.host]) r.host = ids.sort((a, b) => (r.players[a].t || 0) - (r.players[b].t || 0))[0];
   return true;
+}
+function addBotAction(r, by, id, name, now){
+  if (!r || r.host !== by || r.status === 'playing' || !isBotId(id)) return false;
+  if (Object.keys(r.players || {}).length >= MAX_PLAYERS) return 'full';
+  r.players[id] = {name, t:now, acc:false, bot:true};
+  return true;
+}
+// ---------- BOTS: qué haría un jugador normal con la información de la mesa ----------
+function botColor(hand){
+  const n = {R:0, Y:0, G:0, B:0};
+  hand.forEach(c => { if (c[0] !== 'W') n[c[0]] += 1 + pts(c) / 100; });
+  return COLORS.slice().sort((a, b) => n[b] - n[a] || Math.random() - .5)[0];
+}
+function botPick(r, id){
+  const order = arr(r.order), hand = arr(r.hands && r.hands[id]), R = rulesOf(r);
+  const can = hand.filter(c => canPlay(r, id, c));
+  if (!can.length) return null;
+  const nextId = order[nextIdx(r, r.turn, 1)], danger = arr(r.hands && r.hands[nextId]).length <= 2;
+  const minOther = Math.min(...order.filter(x => x !== id).map(x => arr(r.hands && r.hands[x]).length));
+  const best = botColor(hand);
+  const val = c => {
+    const t = typeOf(c); let v = pts(c) / 10 + Math.random() * 2;
+    if (hand.length === 1) return 100;
+    if (c[0] === 'W') v = t === 'F' ? (danger ? 9 : -4) : (danger ? 2 : -3);     // los comodines se guardan
+    else {
+      if (c[0] === best) v += 1.5;
+      if (isNum(t)) v += 1.5; else v += danger ? 6 : 0;
+    }
+    if (R.sevenZero && t === '7') v += minOther < hand.length - 1 ? 7 : -8;       // cambia la mano solo si le conviene
+    if (R.sevenZero && t === '0'){ const from = order[nextIdx(r, r.turn, -1)]; v += arr(r.hands && r.hands[from]).length < hand.length - 1 ? 5 : -6; }
+    return v;
+  };
+  const card = can.map(c => [val(c), c]).sort((a, b) => b[0] - a[0])[0][1];
+  const rest = hand.slice(); rest.splice(rest.indexOf(card), 1);
+  return {card, color: card[0] === 'W' ? botColor(rest) : null};
+}
+// Una jugada completa del bot en su turno
+function botAction(r, id, now){
+  if (!r || r.status !== 'playing' || !isBotId(id)) return false;
+  const order = arr(r.order);
+  if (r.pending){
+    if (r.pending.p !== id) return false;
+    const o = order.filter(x => x !== id).sort((a, b) => arr(r.hands[a]).length - arr(r.hands[b]).length);
+    return swapAction(r, id, o[0], now);
+  }
+  if (order[r.turn] !== id) return false;
+  const p = botPick(r, id);
+  if (!p) return r.drew ? passAction(r, id, now) : drawAction(r, id, now);
+  if (canCall(r, id) && Math.random() < .86) unoAction(r, id, now);              // a veces se olvida de avisar
+  return playAction(r, id, p.card, p.color, now);
 }
 function kickAction(r, by, target, now){
   if (!r || r.host !== by || target === by || !r.players || !r.players[target]) return false;
@@ -1160,7 +1219,7 @@ const initial = n => esc((String(n || '?').trim().charAt(0) || '?').toUpperCase(
 // Foto de perfil compartida del Club Campestre (club-avatar.js). Solo cuentas; los invitados usan la inicial.
 const isAccId = id => !!id && !/^g[a-z0-9]{6,12}$/.test(id);
 function avAttr(uid, name){ return isAccId(uid) ? ` data-uid="${esc(uid)}" data-avn="${esc(name || '')}"` : ''; }
-function avHTML(name, cls, extra, uid){ return `<div class="av ${cls || ''}" style="--h:${hue(name)}"${avAttr(uid, name)}>${initial(name)}${extra || ''}</div>`; }
+function avHTML(name, cls, extra, uid){ return `<div class="av ${cls || ''}" style="--h:${hue(name)}"${avAttr(uid, name)}>${isBotId(uid) ? '🤖' : initial(name)}${extra || ''}</div>`; }
 let avReady = false, avQueued = false;
 function hydrateAv(){
   avQueued = false;
@@ -1331,6 +1390,7 @@ async function doLogin(){
 
 // ============ SALAS ============
 let roomRef = null, roomCb = null, presRef = null, presCb = null;
+const here = id => !!pres[id] || isBotId(id);      // los bots siempre están
 let code = null, room = null, pres = {}, firstSnap = true, leaving = false;
 let listSig = '', listAt = 0, hostGoneSince = 0;
 const roomPath = c => P_ROOMS + '/' + c;
@@ -1640,9 +1700,11 @@ function applyResult(r){
   const res = r.result;
   if (!res || !res.key || applied[res.key]) return;
   applied[res.key] = true;
-  arr(res.place).forEach(id => {
+  const solo = humansIn(arr(res.place)).length < 2;
+  humansIn(arr(res.place)).forEach(id => {
     const won = id === res.win, name = nm(r, id);
     if (id === me.id && me.acc && window.ClubXP) ClubXP.add(xpGain(res, id), 'puno', {key:res.key, popup:false});
+    if (solo) return;                          // contra puros bots no cuenta para la clasificación
     db.ref(P_STATS + '/' + id).transaction(s => {
       s = s || {};
       if (s.last === res.key) return;          // ya lo aplicó otro jugador
@@ -1661,7 +1723,7 @@ function resetGameView(){
   ['pile','seats','handIn','acts'].forEach(id => { const e = $(id); if (e){ e.innerHTML = ''; delete e.dataset.h; } });
 }
 const isMyTurn = () => !!room && room.status === 'playing' && arr(room.order)[room.turn] === me.id;
-function presOnline(){ const o = {}; Object.keys(pres || {}).forEach(id => { o[id] = true; }); o[me.id] = true; return o; }
+function presOnline(){ const o = {}; Object.keys(pres || {}).forEach(id => { o[id] = true; }); o[me.id] = true; Object.keys((room && room.players) || {}).forEach(id => { if (isBotId(id)) o[id] = true; }); return o; }
 function canHost(){ return !!room && (room.host === me.id || !pres[room.host]); }
 
 // ---------- sala de espera ----------
@@ -1688,9 +1750,9 @@ function renderLobby(){
   const ps = r.players || {}, ids = Object.keys(ps).sort((a, b) => (ps[a].t || 0) - (ps[b].t || 0));
   $('lCount').textContent = `Jugadores (${ids.length}/${MAX_PLAYERS})`;
   const lpHTML = ids.map(id => {
-    const p = ps[id], on = !!pres[id], sk = (r.streak || {})[id] || 0;
+    const p = ps[id], on = here(id), sk = (r.streak || {})[id] || 0;
     return `<div class="li ${id === me.id ? 'me' : ''}" data-pinfo="${id}">${avWrap(p.name, sk, '', id)}
-      <div class="lt"><b>${esc(p.name)}${id === me.id ? ' (tú)' : ''}</b><small>${sk >= 2 ? stkText(sk) : (on ? 'conectado' : 'desconectado')}</small></div>
+      <div class="lt"><b>${esc(p.name)}${id === me.id ? ' (tú)' : ''}</b><small>${sk >= 2 ? stkText(sk) : isBotId(id) ? 'bot' : (on ? 'conectado' : 'desconectado')}</small></div>
       ${id === r.host ? '<span class="chip play">👑</span>' : ''}<span class="dot ${on ? '' : 'off'}" title="${on ? 'conectado' : 'desconectado'}"></span>
       ${isHost && id !== me.id ? `<button class="x" data-kick="${id}" title="Sacar">✕</button>` : ''}</div>`;
   }).join('');
@@ -1701,11 +1763,12 @@ function renderLobby(){
   }
   if (view.lobbyKnown.size && ids.some(id => !view.lobbyKnown.has(id) && id !== me.id)) sfx('join');
   ids.forEach(id => view.lobbyKnown.add(id));
-  const online = ids.filter(id => pres[id] || id === me.id).length;
+  const online = ids.filter(id => here(id) || id === me.id).length;
+  $('bBot').style.display = isHost && ids.length < MAX_PLAYERS ? '' : 'none';
   const mayStart = canHost();
   $('bStart').style.display = mayStart ? '' : 'none';
   $('bStart').disabled = online < 2;
-  $('lWait').textContent = mayStart ? (online < 2 ? 'Esperando al menos un jugador más…' : `${online} jugadores conectados · ¡a jugar!`)
+  $('lWait').textContent = mayStart ? (online < 2 ? 'Falta al menos un jugador: invita a alguien o agrega un bot' : `${online} jugadores listos · ¡a jugar!`)
     : 'Esperando que el anfitrión empiece la partida…';
 }
 
@@ -1783,12 +1846,12 @@ function renderSeats(){
   if (!room || room.status === 'lobby') return;
   const r = room, order = arr(r.order), cur = order[r.turn], playing = r.status === 'playing', t = now();
   const ids = seatIds();
-  const sig = JSON.stringify([ids, cur, playing, ids.map(id => [arr(r.hands && r.hands[id]).length, !!pres[id], isVulnUI(r, id, t),
+  const sig = JSON.stringify([ids, cur, playing, ids.map(id => [arr(r.hands && r.hands[id]).length, here(id), isVulnUI(r, id, t),
     (r.streak || {})[id] || 0, nm(r, id)])]);
   if (view.seatSig === sig) return;
   view.seatSig = sig;
   $('seats').innerHTML = ids.map(id => {
-    const p = (r.players && r.players[id]) || {}, n = arr(r.hands && r.hands[id]).length, name = nm(r, id), off = !pres[id];
+    const p = (r.players && r.players[id]) || {}, n = arr(r.hands && r.hands[id]).length, name = nm(r, id), off = !here(id);
     const bump = view.counts[id] != null && view.counts[id] !== n;
     view.counts[id] = n;
     return `<div class="seat ${playing && id === cur ? 'turn' : ''} ${off ? 'off' : ''}" data-seat="${id}" data-pinfo="${id}">
@@ -2156,12 +2219,12 @@ async function openPlayer(id){
     if (inGame && r.status === 'playing') room1.push(tile(arr(r.hands && r.hands[id]).length, 'Cartas'));
     if (el && r.pen && r.pen[id] != null) room1.push(tile((r.elimOut || {})[id] ? '💀' : r.pen[id] + '/' + el, 'Tabla'));
     $('piBody').innerHTML = `<div class="ph">${avWrap(name, sk, '', id)}<div class="pn2">${esc(name)}${id === me.id ? ' (tú)' : ''}
-        <small>${id === r.host ? '👑 Anfitrión · ' : ''}${acc ? 'Cuenta' : 'Invitado'} · ${pres[id] || id === me.id ? 'conectado' : 'desconectado'}${sk >= 2 ? ' · ' + stkText(sk) : ''}</small></div></div>
+        <small>${id === r.host ? '👑 Anfitrión · ' : ''}${isBotId(id) ? 'Bot' : (acc ? 'Cuenta' : 'Invitado') + ' · ' + (pres[id] || id === me.id ? 'conectado' : 'desconectado')}${sk >= 2 ? ' · ' + stkText(sk) : ''}</small></div></div>
       <h4>Nivel</h4>
       ${acc ? (gxp == null ? '<div class="mut center">Cargando…</div>' : `<div class="plv"><span class="xlv">${L.l}</span><div class="xtrack"><div class="xfill" style="width:${Math.round(L.xp / L.need * 100)}%"></div><div class="xseg"></div></div><span class="xlv nx">${L.l + 1}</span></div>
-      <div class="pxp">${L.xp} / ${L.need} XP</div>`) : '<div class="mut center" style="font-size:14px">Juega como invitado: no tiene nivel</div>'}
-      <h4>Estadísticas</h4>
-      ${st == null ? '<div class="mut center">Cargando…</div>' : `<div class="stats">${tile(played, 'Partidas')}${tile(st.wins || 0, 'Victorias')}${tile(winRate(st.wins || 0, played) + '%', '% victorias')}${tile(st.bestStreak || 0, 'Mejor racha')}</div>`}
+      <div class="pxp">${L.xp} / ${L.need} XP</div>`) : `<div class="mut center" style="font-size:14px">${isBotId(id) ? 'Los bots no suben de nivel' : 'Juega como invitado: no tiene nivel'}</div>`}
+      ${isBotId(id) ? '' : `<h4>Estadísticas</h4>`}
+      ${isBotId(id) ? '' : st == null ? '<div class="mut center">Cargando…</div>' : `<div class="stats">${tile(played, 'Partidas')}${tile(st.wins || 0, 'Victorias')}${tile(winRate(st.wins || 0, played) + '%', '% victorias')}${tile(st.bestStreak || 0, 'Mejor racha')}</div>`}
       <h4>En esta sala</h4><div class="stats" style="grid-template-columns:repeat(${room1.length},1fr)">${room1.join('')}</div>`;
   };
   draw(null, null);
@@ -2489,6 +2552,52 @@ function tick(){
     }
   }
 }
+// ============ BOTS (los mueve un solo jugador: el anfitrión o, si no está, la persona conectada más antigua) ============
+const BOT_NAMES = ['Turbo', 'Comodín', 'Pícara', 'Reversa', 'Tía Uno', 'Chispa', 'Baraja', 'Don +4', 'Zigzag', 'Rayita', 'Trébol', 'Salta'];
+let botBusy = false, botPlan = null, botCatch = null;
+function addBot(){
+  if (!room || room.host !== me.id) return;
+  sfx('click');
+  const used = Object.values(room.players || {}).map(p => p.name), free = BOT_NAMES.filter(n => used.indexOf(n) < 0);
+  const name = free[Math.floor(Math.random() * free.length)] || 'Bot';
+  const id = 'gbot' + (Math.random().toString(36).slice(2) + 'aaaaaa').slice(0, 6);
+  act((x, t) => addBotAction(x, me.id, id, name, t));
+}
+function botDriver(){
+  const ps = (room && room.players) || {};
+  if (!isBotId(room.host) && (pres[room.host] || room.host === me.id)) return room.host;
+  return humansIn(Object.keys(ps)).filter(id => pres[id] || id === me.id).sort((a, b) => (ps[a].t || 0) - (ps[b].t || 0))[0];
+}
+function botTick(){
+  if (!room || !code || leaving || botBusy || room.status !== 'playing' || !arr(room.order).some(isBotId) || botDriver() !== me.id) return;
+  const r = room, order = arr(r.order), cur = r.pending ? r.pending.p : order[r.turn], t = Date.now();
+  const run = fn => { botBusy = true; act(fn).catch(() => {}).then(() => { botBusy = false; }); };
+  // alguien se quedó con una carta sin avisar: un bot puede atraparlo, pero deja tiempo para que se salve
+  const v = Object.keys(r.vuln || {}).find(id => isVuln(r, id, now()));
+  if (v){
+    const k = r.round + '|' + v + '|' + r.vuln[v];
+    if (!botCatch || botCatch.k !== k){
+      const who = order.filter(id => isBotId(id));
+      botCatch = {k, self:isBotId(v), by:isBotId(v) ? v : who[Math.floor(Math.random() * who.length)], at:t + (isBotId(v) ? 2600 : 2300) + Math.random() * 2600, go:Math.random() < (isBotId(v) ? .7 : .45)};
+    }
+    if (botCatch.go && t >= botCatch.at){ const by = botCatch.by; botCatch.go = false; return run((x, n) => isVuln(x, v, n) ? unoAction(x, by, n) : false); }
+  }
+  // cortar fuera de turno (modo Caos)
+  const key = r.round + '|' + r.turnAt + '|' + r.turn + '|' + (r.drew || '') + '|' + (r.pending ? 1 : 0) + '|' + arr(r.discard).length;
+  if (!botPlan || botPlan.k !== key){
+    const first = arr(r.log).length <= 1;
+    botPlan = {k:key, at:t + (first ? 2600 : r.drew ? 700 : 1000) + Math.random() * 900, jump:null, tries:0};
+    if (rulesOf(r).jumpIn && Math.random() < .5){
+      const j = order.find(id => isBotId(id) && arr(r.hands[id]).some(c => isJump(r, id, c)));
+      if (j) botPlan.jump = {id:j, c:arr(r.hands[j]).find(c => isJump(r, j, c)), at:t + 700 + Math.random() * 500};
+    }
+  }
+  if (botPlan.jump && t >= botPlan.jump.at){ const j = botPlan.jump; botPlan.jump = null; return run((x, n) => isJump(x, j.id, j.c) ? playAction(x, j.id, j.c, null, n) : false); }
+  if (!isBotId(cur) || t < botPlan.at) return;
+  const at = r.turnAt;
+  botPlan.at = t + 1500 * ++botPlan.tries;        // si la jugada no entra, se reintenta más tarde
+  run((x, n) => x.turnAt === at ? botAction(x, cur, n) : false);
+}
 function slowTick(){
   if (!room || !code) return;
   doPing();
@@ -2737,6 +2846,8 @@ async function boot(){
   startAuth();
   setTimeout(cleanupOld, 3000);
   setInterval(tick, 200);
+  setInterval(botTick, 250);
+  $('bBot').onclick = addBot;
   setInterval(slowTick, 4000);
   const prev = LS.get('ult_room');
   if (q){

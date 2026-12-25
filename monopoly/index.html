@@ -1776,7 +1776,7 @@ window.BOOT=(function(){
 <button id="emoB" type="button" aria-label="Reacciones y chat">😊<span class="bd" id="emoBd"></span></button>
 <script>
 'use strict';
-const VERSION='3.64.0';
+const VERSION='3.65.0';
 /* Firebase (mismo proyecto que Wolvevilles). Los datos van en el nodo "monopoly/" */
 const FBCFG={apiKey:"AIzaSyBfrs6B-j22O67pnUb5DYq5CevrIg0dtEs",authDomain:"project-349e4491-0828-4f64-bb5.firebaseapp.com",databaseURL:"https://project-349e4491-0828-4f64-bb5-default-rtdb.firebaseio.com",projectId:"project-349e4491-0828-4f64-bb5",storageBucket:"project-349e4491-0828-4f64-bb5.firebasestorage.app",messagingSenderId:"180444249462",appId:"1:180444249462:web:bdf189d171d908a0274e57"};
 
@@ -2155,7 +2155,7 @@ function reduce(S,a){
   if(a.t==='join'){
     if(S.phase!=='lobby')return'La partida ya empezó';
     if(P(S,by))return true;
-    if(S.players.length>=6)return'La sala está llena';
+    if(S.players.length>=6){const b=S.players.filter(p=>p.bot).pop();if(!b)return'La sala está llena';S.players=S.players.filter(p=>p.id!==b.id);}   /* una persona ocupa el lugar de un bot */
     const nm=String(a.name||'').trim().slice(0,14);
     if(!nm)return'Escribe tu nombre';
     if(a.dev&&S.players.some(p=>p.dev===a.dev))return'Ya estás en esta sala desde este dispositivo';
@@ -2182,11 +2182,16 @@ function reduce(S,a){
        if(pl&&!pl.bankrupt&&play)applyCard(S,pl,cd.k,list[cd.ci]);else setEnd(S);}
       return true;
     case 'cash':if(!host||S.phase!=='lobby')return'No permitido';if(![1000,1500,2000,3000].includes(a.v))return'Valor inválido';S.cash=a.v;return true;
+    case 'addbot':{
+      if(!host||S.phase!=='lobby')return'Solo el anfitrión, en la sala de espera';
+      if(S.players.length>=6)return'La sala está llena';
+      if(!/^b[a-z0-9]{8}$/.test(a.id||'')||P(S,a.id))return'Bot inválido';
+      addPlayer(S,a.id,uniqueName(S,String(a.name||'Bot').slice(0,14)));P(S,a.id).bot=1;return true;}
     case 'leave':
       if(S.phase!=='lobby')return'En partida usa "Rendirme"';
       S.players=S.players.filter(p=>p.id!==by);
-      if(!S.players.length){S.__del=true;return true;}
-      if(S.host===by)S.host=S.players[0].id;return true;
+      if(!S.players.some(p=>!p.bot)){S.__del=true;return true;}
+      if(S.host===by)S.host=S.players.find(p=>!p.bot).id;return true;
     case 'prune':{           /* sala de espera: se saca a quien lleva un rato desconectado */
       if(S.phase!=='lobby')return'Solo en la sala de espera';
       const g=P(S,a.pid);if(!g||g.id===by)return'Jugador inválido';
@@ -2196,8 +2201,8 @@ function reduce(S,a){
       const wasHost=S.host===by;
       if(play&&!me.bankrupt){const r=resign(S,me);if(r!==true)return r;}
       me.left=true;
-      if(wasHost){const nh=S.players.find(p=>!p.left&&!p.bankrupt)||S.players.find(p=>!p.left);if(nh)S.host=nh.id;}
-      if(S.players.every(p=>p.left))S.__del=true;
+      if(wasHost){const nh=S.players.find(p=>!p.left&&!p.bot&&!p.bankrupt)||S.players.find(p=>!p.left&&!p.bot);if(nh)S.host=nh.id;}
+      if(S.players.every(p=>p.left||p.bot))S.__del=true;
       return true;}
     case 'kick':{
       if(!host)return'Solo el anfitrión';
@@ -2284,6 +2289,7 @@ function reduce(S,a){
       const g=normSide(a.give),t=normSide(a.get);if(!g||!t)return'Oferta inválida';
       if(!g.cash&&!g.props.length&&!g.jc&&!t.cash&&!t.props.length&&!t.jc)return'La oferta está vacía';
       const e=chkSide(S,by,g)||chkSide(S,to.id,t);if(e)return e;
+      if(me.bot){me.lt=S.tn||0;const k=(t.props[0]===undefined?'x':t.props[0]);me.tro=me.tro||{};me.tro[k]=(me.tro[k]||0)+1;}
       S.trade={id:S.n+1,from:by,to:to.id,give:g,get:t};LOG(S,`🤝 ${me.name} le propone un trato a ${to.name}`);return true;}
     case 'tradeAccept':{
       const T=S.trade;if(!play||!T||T.to!==by||S.auction)return'No hay trato para aceptar';
@@ -2313,6 +2319,123 @@ function reduce(S,a){
       LOG(S,T.from===by?`${me.name} retira su oferta`:`${me.name} rechaza el trato`);S.trade=null;return true;}
   }
   return'Acción desconocida';
+}
+/* ====================== BOTS: deciden con lo mismo que ve cualquier jugador en la mesa ====================== */
+/* cuánto "vale" la posición de un jugador: efectivo + propiedades, con premio por juntar colores */
+function botWorth(S,pid,own,money,jcs){
+  let v=money+jcs*40;
+  for(const g in GR){
+    const L=GR[g],m=L.filter(i=>own[i]===pid);if(!m.length)continue;
+    const f=g==='rr'?[0,1,1.2,1.5,1.9][m.length]:g==='util'?[0,.9,1.4][m.length]:m.length===L.length?2.3:m.length*2>=L.length?1.25:1;
+    m.forEach(i=>{v+=SQ[i].p*f*(S.mort[i]?.55:1)+(S.houses[i]||0)*(SQ[i].h||0)*1.1;});
+  }
+  return v;
+}
+/* cambio de valor para cada lado de un trato */
+function botTradeDelta(S,T){
+  const A=P(S,T.from),B=P(S,T.to),own=Object.assign({},S.owner);
+  const a0=botWorth(S,A.id,own,A.money,A.jc.length),b0=botWorth(S,B.id,own,B.money,B.jc.length);
+  T.give.props.forEach(i=>{own[i]=B.id;});T.get.props.forEach(i=>{own[i]=A.id;});
+  const fee=l=>l.filter(i=>S.mort[i]).reduce((s,i)=>s+Math.ceil(SQ[i].p*.05),0);
+  const am=A.money+T.get.cash-T.give.cash-fee(T.get.props),bm=B.money+T.give.cash-T.get.cash-fee(T.give.props);
+  return{a:botWorth(S,A.id,own,am,A.jc.length+T.get.jc-T.give.jc)-a0,b:botWorth(S,B.id,own,bm,B.jc.length+T.give.jc-T.get.jc)-b0,am,bm};
+}
+const botLikes=(mine,other,cash)=>cash>=0&&mine>12+.45*Math.max(0,other);
+function botVal(S,id,i){
+  const g=SQ[i].g,L=GR[g],mine=L.filter(k=>k!==i&&S.owner[k]===id).length;
+  if(g==='rr')return SQ[i].p*[1,1.2,1.4,1.7][mine];
+  if(g==='util')return SQ[i].p*[.85,1.25][mine];
+  if(mine===L.length-1)return SQ[i].p*2.2;
+  const riv=act(S).some(p=>p.id!==id&&L.filter(k=>k!==i&&S.owner[k]===p.id).length===L.length-1);
+  return SQ[i].p*(riv?1.6:mine?1.3:1);
+}
+const botReserve=S=>Math.min(300,60+Object.keys(S.houses).reduce((s,k)=>s+S.houses[k]*14,0)+Object.keys(S.owner).length*3);
+function botLiquid(S,id){let v=P(S,id).money;Object.keys(S.owner).forEach(k=>{if(S.owner[k]!==id)return;v+=(S.houses[k]||0)*(SQ[k].h||0)/2;if(!S.mort[k])v+=SQ[k].p/2;});return v;}
+/* siguiente paso para juntar efectivo: hipotecar lo suelto, luego vender casas, al final hipotecar colores completos */
+function botRaise(S,id){
+  const L=Object.keys(S.owner).filter(k=>S.owner[k]===id).map(Number);
+  const m=L.filter(i=>!chkMort(S,id,i));
+  const loose=m.filter(i=>!(SQ[i].t==='prop'&&monopoly(S,id,SQ[i].g))).sort((a,b)=>botVal(S,id,a)-botVal(S,id,b));
+  if(loose.length)return{t:'mort',idx:loose[0]};
+  const s=L.filter(i=>!chkSell(S,id,i)).sort((a,b)=>SQ[a].h-SQ[b].h);
+  if(m.length&&!s.length)return{t:'mort',idx:m.sort((a,b)=>SQ[a].p-SQ[b].p)[0]};
+  if(s.length)return{t:'sell',idx:s[0]};
+  return m.length?{t:'mort',idx:m[0]}:null;
+}
+function botOffer(S,id){
+  const me=P(S,id);if((S.tn||0)-(me.lt===undefined?-99:me.lt)<act(S).length*2)return null;
+  const free=i=>SQ[i].t!=='prop'||!GR[SQ[i].g].some(j=>(S.houses[j]||0)>0);
+  const wants=[];
+  for(const g in GR){if(g==='util')continue;const L=GR[g],miss=L.filter(i=>S.owner[i]!==id);
+    if(miss.length!==1||S.owner[miss[0]]===undefined||L.length-miss.length<1||!free(miss[0]))continue;
+    const n=(me.tro||{})[miss[0]]||0;if(n<3)wants.push({i:miss[0],n});}
+  wants.sort((a,b)=>a.n-b.n||SQ[b.i].p-SQ[a.i].p);
+  for(const w of wants){
+    const to=S.owner[w.i];if(P(S,to).bankrupt)continue;
+    /* una propiedad suelta que al otro le sirva, y si hace falta algo de efectivo */
+    const mineP=Object.keys(S.owner).map(Number).filter(i=>S.owner[i]===id&&SQ[i].g!==SQ[w.i].g&&free(i)&&!(SQ[i].t==='prop'&&monopoly(S,id,SQ[i].g)))
+      .sort((a,b)=>GR[SQ[b].g].filter(k=>S.owner[k]===to).length-GR[SQ[a].g].filter(k=>S.owner[k]===to).length).slice(0,4);
+    for(const pr of [null].concat(mineP)){
+      for(let cash=0;cash<=Math.max(0,me.money-80);cash+=25){
+        const T={from:id,to,give:{cash,props:pr===null?[]:[pr],jc:0},get:{cash:0,props:[w.i],jc:0}};
+        if(!cash&&pr===null)continue;
+        const d=botTradeDelta(S,T);if(!botLikes(d.b,d.a*(P(S,to).bot?1:.6),d.bm))continue;
+        if(d.am>=50&&d.a>10&&d.a>.25*d.b)return{t:'tradeOffer',to,give:T.give,get:T.get};
+        break;
+      }
+    }
+  }
+  return null;
+}
+/* devuelve la siguiente acción del bot, o null si no le toca hacer nada */
+function botMove(S,id){
+  const p=P(S,id);if(!p||p.bankrupt||S.phase!=='play')return null;
+  if(S.card)return S.card.pid===id?{t:'cardOk'}:null;
+  if(S.trade){
+    if(S.trade.to!==id)return null;
+    const T=S.trade,d=botTradeDelta(S,T),bad=chkSide(S,T.from,T.give)||chkSide(S,id,T.get);
+    return{t:!bad&&d.am>=0&&botLikes(d.b,d.a,d.bm)?'tradeAccept':'tradeCancel'};
+  }
+  if(S.auction){
+    const A=S.auction;if(A.turn!==id||A.out.includes(id))return null;
+    if(A.bidder===id)return null;
+    const sq=SQ[A.idx],k=((A.idx*31+id.charCodeAt(2)*7+(S.tn||0)*13)%25)/100;      /* cada bot valora un poco distinto */
+    const v=botVal(S,id,A.idx),max=Math.floor(Math.min(p.money-(v>sq.p*2?0:40),v*(.8+k)));
+    const step=Math.max(5,Math.round(sq.p*.06/5)*5),b=A.bid?A.bid+step:Math.max(10,Math.round(sq.p*.3/5)*5);
+    if(b<=max)return{t:'bid',amt:b};
+    return A.bid<max&&max>0?{t:'bid',amt:max}:{t:'pass'};
+  }
+  if(curP(S).id!==id)return null;
+  if(S.sub==='order')return{t:'roll',pw:Math.random()};
+  if(S.sub==='roll'){
+    if(p.jail>0){
+      const freeN=Object.keys(GR).reduce((s,g)=>s+GR[g].filter(i=>S.owner[i]===undefined).length,0);
+      if(p.jc.length&&(freeN>4||p.jail>=3))return{t:'useJc'};
+      if(freeN>6&&p.money>250)return{t:'payJail'};
+    }
+    return{t:'roll',pw:Math.random()};
+  }
+  if(S.sub==='buy'){
+    const sq=SQ[p.pos],v=botVal(S,id,p.pos);
+    if(p.money>=sq.p&&(p.money-sq.p>=botReserve(S)*.5||v>=sq.p*1.5&&p.money-sq.p>=10))return{t:'buy'};
+    return{t:'decline'};
+  }
+  if(S.sub==='debt'){
+    const tot=S.debt.payees.reduce((s,x)=>s+x.amt,0);
+    if(p.money>=tot)return{t:'payDebt'};
+    if(botLiquid(S,id)<tot)return{t:'bankrupt'};
+    return botRaise(S,id)||{t:'bankrupt'};
+  }
+  if(S.sub==='end'){
+    const res=botReserve(S);let best=null;
+    for(const g in GR){if(g==='rr'||g==='util'||!monopoly(S,id,g))continue;
+      GR[g].forEach(i=>{if(chkBuild(S,id,i)||p.money-SQ[i].h<res)return;const h=S.houses[i]||0,sc=SQ[i].r[h+1]/SQ[i].h*(h<3?1.6:1);if(!best||sc>best.sc)best={sc,i};});}
+    if(best)return{t:'build',idx:best.i};
+    const um=Object.keys(S.mort).map(Number).filter(i=>S.owner[i]===id&&!chkUnmort(S,id,i)&&p.money-unmortCost(i)>res+(monopoly(S,id,SQ[i].g)?60:260)).sort((a,b)=>botVal(S,id,b)-botVal(S,id,a));
+    if(um.length)return{t:'unmort',idx:um[0]};
+    return botOffer(S,id)||{t:'end'};
+  }
+  return null;
 }
 /*LOGIC_END*/
 
@@ -3106,8 +3229,9 @@ const PRES_GRACE=6000,LOBBY_GRACE=2500,GHOST_MS=6000;
 /* conectado de verdad (sin margen) */
 function isOnStrict(pid){return pid===me||!!(ui.online&&ui.online[pid]);}
 /* "se ve conectado": si la conexión parpadea unos segundos no se nota */
+const isBot=pid=>{const p=S&&P(S,pid);return !!(p&&p.bot);};
 function isOn(pid){
-  if(pid===me||ui.onReady!==true)return true;
+  if(isBot(pid)||pid===me||ui.onReady!==true)return true;
   if(ui.online&&ui.online[pid]===0)return false;      /* salió a propósito: se oculta ya */
   if(ui.online&&ui.online[pid])return true;
   const s=ui.offSince[pid];
@@ -3127,7 +3251,7 @@ function pruneTick(){
   S.players.forEach(p=>{if(isOnStrict(p.id))delete ui.offSince[p.id];else if(!ui.offSince[p.id])ui.offSince[p.id]=now;});
   paintPresence();
   if(S.phase!=='lobby')return;
-  const ghosts=S.players.filter(p=>!isOnStrict(p.id)&&((ui.online&&ui.online[p.id]===0)||(ui.offSince[p.id]&&now-ui.offSince[p.id]>GHOST_MS)));
+  const ghosts=S.players.filter(p=>!p.bot&&!isOnStrict(p.id)&&((ui.online&&ui.online[p.id]===0)||(ui.offSince[p.id]&&now-ui.offSince[p.id]>GHOST_MS)));
   if(!ghosts.length)return;
   const leader=S.players.filter(p=>isOnStrict(p.id)).map(p=>p.id).sort()[0];
   if(leader!==me)return;
@@ -3219,8 +3343,9 @@ function pushIndex(st,force){
   if(!db||!code)return;
   const pl=st.players.filter(p=>!p.left),h=P(st,st.host),sig=JSON.stringify([h&&h.name,st.phase,pl.map(p=>p.name+p.tk)]),now=Date.now();
   if(!force&&sig===ui.idxSig&&now-ui.idxT<90000)return;
+  const nb=pl.filter(p=>p.bot).length;
   ui.idxSig=sig;ui.idxT=now;
-  try{db.ref('monopoly_rooms/'+code).update({h:h?h.name:'',n:pl.length,ph:st.phase,pn:pl.map(p=>p.name),pt:pl.map(p=>p.tk),u:SVT()});}catch(e){}
+  try{db.ref('monopoly_rooms/'+code).update({h:h?h.name:'',n:pl.length,b:nb,ph:st.phase,pn:pl.map(p=>p.name),pt:pl.map(p=>p.tk),u:SVT()});}catch(e){}
 }
 function dropIndex(c){try{db.ref('monopoly_rooms/'+c).remove();db.ref('monopoly_pres/'+c).remove();db.ref('monopoly_draft/'+c).remove();}catch(e){}}
 /* limpieza: borra salas sin nadie conectado después de un rato */
@@ -3474,7 +3599,7 @@ function renderSearch(){
     const mineN=low&&(r.pn||[]).some(n=>n.toLowerCase()===low);
     let btn;
     if(mineN)btn=`<button class="pri" onclick="joinFromList('${r.code}')">Reconectar</button>`;
-    else if(r.ph==='lobby'&&r.n<6)btn=`<button class="pri" onclick="joinFromList('${r.code}')">Unirse</button>`;
+    else if(r.ph==='lobby'&&(r.n<6||r.b))btn=`<button class="pri" onclick="joinFromList('${r.code}')">Unirse</button>`;
     else btn=`<button disabled>${r.ph==='lobby'?'Llena':'En curso'}</button>`;
     return`<div class="rm"><div class="rc">${r.code}</div><div class="rb"><b>Sala de ${esc(r.h||'—')}</b><small>${(r.pt||[]).map((t,i)=>t+' '+esc((r.pn||[])[i]||'')).join(' · ')}</small><span class="bd ${r.ph}">${ph[r.ph]||''} · ${r.n}/6</span></div>${btn}</div>`;
   }).join('');
@@ -3522,7 +3647,7 @@ async function joinRoom(cArg){
     if(seat&&seat.left){ref.off('value');ref=null;homeErr('Saliste de esa partida y ya no puedes volver.');return;}
     if(seat){me=seat.id;enterRoom(v);return;}
     if(st.phase!=='lobby'){ref.off('value');ref=null;homeErr('La partida ya empezó. Solo pueden volver quienes ya estaban jugando.');return;}
-    if(st.players.length>=6){ref.off('value');ref=null;homeErr('La sala está llena');return;}
+    if(st.players.length>=6&&!st.players.some(p=>p.bot)){ref.off('value');ref=null;homeErr('La sala está llena');return;}
     me=uid();
     let err=null;
     const r=await tmo(ref.transaction(cur=>{
@@ -3538,7 +3663,13 @@ async function joinRoom(cArg){
   }catch(e){if(ref){ref.off('value');ref=null;}me=null;homeErr(errMsg(e));}
 }
 async function dispatch(a){
-  if(!ref||inflight)return;
+  if(!ref)return;
+  if(inflight){   /* si lo que se está enviando es la jugada de un bot, la tuya espera un instante en vez de perderse */
+    if(a.bot||!ui.botFly)return;
+    for(let k=0;k<60&&inflight;k++)await new Promise(r=>setTimeout(r,50));
+    if(!ref||inflight)return;
+  }
+  ui.botFly=!!a.bot;
   inflight=true;let err=null;const c0=code;
   try{
     const r=await tmo(ref.transaction(cur=>{
@@ -3551,12 +3682,40 @@ async function dispatch(a){
       st.n=(st.n||0)+1;
       return{s:JSON.stringify(st),u:Date.now()};
     }),10000);
-    if(!r.committed&&err)toast('⚠️ '+err);
+    if(!r.committed&&err&&!a.bot)toast('⚠️ '+err);
     if(r.committed&&r.snapshot){const v=r.snapshot.val();if(v&&v.s){try{pushIndex(JSON.parse(v.s));}catch(e){}}else if(!v)dropIndex(c0);}
-  }catch(e){toast('⚠️ '+errMsg(e),4000);}
+  }catch(e){if(!a.bot)toast('⚠️ '+errMsg(e),4000);}
   finally{inflight=false;}
 }
 const D=(t,x)=>dispatch(Object.assign({t,by:me},x||{}));
+
+/* ---------- bots: los mueve un solo jugador conectado (el anfitrión; si no está, el de id menor) ---------- */
+const BOTN=['Don Ladrillo','Rentita','Hipotecio','Doña Casa','Billetón','Tacañín','La Inversora','Monedita','Ricachón'];
+function addBot(){
+  if(!S||S.host!==me)return;const used=S.players.map(p=>p.name),f=BOTN.filter(n=>!used.includes(n));
+  D('addbot',{id:'b'+(Math.random().toString(36).slice(2)+'aaaaaaaa').slice(0,8),name:f[Math.floor(Math.random()*f.length)]||'Bot'});
+}
+function botDriver(){const on=S.players.filter(p=>!p.bot&&!p.left&&isOnStrict(p.id)).map(p=>p.id).sort();return on.includes(S.host)?S.host:on[0];}
+let botAt=0,botN=null,botTradeT=null;
+function botTick(){
+  if(!S||!ready||ui.quiet||!connected||inflight||S.phase!=='play'||!S.players.some(p=>p.bot&&!p.bankrupt)||botDriver()!==me)return;
+  const now=Date.now();
+  /* un trato propuesto por un bot que nadie contesta se retira a los 45 s */
+  if(S.trade&&isBot(S.trade.from)&&!isBot(S.trade.to)){
+    if(!botTradeT||botTradeT.id!==S.trade.id)botTradeT={id:S.trade.id,at:now+45000};
+    if(now>botTradeT.at){botTradeT=null;dispatch({t:'tradeCancel',by:S.trade.from,bot:1});}
+    return;
+  }
+  const who=S.trade?S.trade.to:S.card?S.card.pid:S.auction?S.auction.turn:curP(S).id;
+  if(!isBot(who)||animBusy()){botN=null;return;}
+  if(botN!==S.n){botN=S.n;
+    const w=S.trade?2600:S.card?2300:S.auction?900:S.sub==='order'?500:S.sub==='roll'?900:S.sub==='buy'?1300:S.sub==='debt'?900:650;
+    botAt=now+w+Math.random()*500;return;}
+  if(now<botAt)return;
+  botAt=now+2500;            /* si no entra, se reintenta */
+  const a=botMove(S,who);if(a)dispatch(Object.assign(a,{by:who,bot:1}));
+}
+setInterval(()=>{try{botTick();}catch(e){console.error(e);}},150);
 
 /* ---------- render ---------- */
 function render(){
@@ -3754,7 +3913,7 @@ function lobbyMorph(app,html){
 function lobbyHTML(){
   const host=S.host===me,vis=S.players.filter(p=>isOn(p.id));ui.lobSig=vis.map(p=>p.id).join(',');
   return`<div class="wrap"><div class="top"><span class="chip">Sala</span><b class="code">${code}</b><span class="sp"></span><button class="chip sndb" onclick="toggleSnd()">${SND.on?'🔊':'🔇'}</button><span id="dot" class="dot ${connected?'on':'off'}"></span></div>
-  <div class="panel"><div class="hd">Jugadores (${vis.length}/6)</div>${vis.map(p=>`<div class="lp" data-lp="${p.id}" style="--c:${p.col}">${av(p,34)}<span class="pt">${p.tk}</span><span class="pn">${esc(p.name)}${p.id===S.host?' 👑':''}${p.id===me?' (tú)':''}</span><i class="pst"></i>${shapeMini(p,'lgm')}${host&&p.id!==me?`<button class="x" onclick="D('kick',{pid:'${p.id}'})">✕</button>`:''}</div>`).join('')}</div>
+  <div class="panel"><div class="hd">Jugadores (${vis.length}/6)</div>${vis.map(p=>`<div class="lp" data-lp="${p.id}" style="--c:${p.col}">${av(p,34)}<span class="pt">${p.tk}</span><span class="pn">${esc(p.name)}${p.id===S.host?' 👑':''}${p.id===me?' (tú)':''}${p.bot?' <small style="opacity:.65">bot</small>':''}</span><i class="pst"></i>${shapeMini(p,'lgm')}${host&&p.id!==me?`<button class="x" onclick="D('kick',{pid:'${p.id}'})">✕</button>`:''}</div>`).join('')}${host&&vis.length<6?'<button class="sec" style="width:100%;margin-top:8px" onclick="addBot()">🤖 Agregar bot</button>':''}</div>
   ${tokPanel()}
   <button class="big sec" onclick="shareCode(this)">📤 Compartir código</button>
   ${host?`<div class="panel"><div class="hd">Dinero inicial</div><div class="row">${[1000,1500,2000,3000].map(v=>`<button class="${S.cash===v?'pri':'sec'}" onclick="D('cash',{v:${v}})">${v}</button>`).join('')}</div></div>
@@ -5110,7 +5269,7 @@ function monoXp(){
   try{
     if(!window.ClubXP||!S||S.phase!=='end'||!code)return;
     const mp=P(S,me);if(!mp)return;
-    ClubXP.add(25+(S.winner===me?75:0),'monopoly',{key:code+'_'+(S.ln||0)+'_'+S.winner});
+    ClubXP.add(Math.round((25+(S.winner===me?75:0))*(S.players.filter(p=>!p.bot).length<2?.4:1)),'monopoly',{key:code+'_'+(S.ln||0)+'_'+S.winner});
   }catch(e){}
 }
 /* avatar: cada jugador con cuenta guarda su uid (au); los elementos .av se pintan solos cuando aparecen */

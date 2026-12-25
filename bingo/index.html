@@ -367,6 +367,8 @@ input{border-radius:4px;background:#2b0c11;border-color:var(--line)}
       <div class="box">
         <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b>Jugadores</b><span class="small" id="lCount">0</span></div>
         <div class="plist" id="lPlayers"></div>
+        <button class="btn btn-line btn-sm" id="btnBot" style="width:100%;margin-top:10px;display:none" onclick="addBot()">🤖 Agregar bot</button>
+        <p class="small" id="botNote" style="margin-top:8px;display:none">Con bots la partida es de práctica: no se apuesta dinero.</p>
       </div>
 
       <div class="box stack">
@@ -520,7 +522,7 @@ try{
 /* ===== helpers ===== */
 // Avatar del Club: pinta la foto de cada cuenta en los .av[data-uid]; sin cuenta queda la inicial
 function paintAvatars(root,size){if(!window.ClubAvatar||!root)return;root.querySelectorAll('[data-uid]').forEach(el=>{const u=el.dataset.uid;if(u)ClubAvatar.render(u,el,{name:el.dataset.name||'',size:size||34,shape:'circle'})})}
-const avHtml=(p,cls='av')=>`<div class="${cls}"${p&&p.uid?` data-uid="${esc(p.uid)}" data-name="${esc(p.name)}"`:''}>${esc((p&&p.name||'?')[0]).toUpperCase()}</div>`;
+const avHtml=(p,cls='av')=>`<div class="${cls}"${p&&p.uid?` data-uid="${esc(p.uid)}" data-name="${esc(p.name)}"`:''}>${p&&p.bot?'🤖':esc((p&&p.name||'?')[0]).toUpperCase()}</div>`;
 const $ = id => document.getElementById(id);
 const L = n => n<=15?'B':n<=30?'I':n<=45?'N':n<=60?'G':'O';
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -567,6 +569,37 @@ function confetti(){const cs=['#2f6fd6','#d6453b','#2f9b5a','#e8a92a','#f4ecd6']
 /* ===== state ===== */
 let lastKey='',roomOD=false,hbT=null,MODE='line',ROOM='',R=null,ref=null,lastNum=0,prevMarked=new Set(),shownWin=false,autoT=null,settingsT=null,savedHist=false;
 const isHost=()=>R&&R.host===PID;
+/* ===== BOTS: los maneja el anfitrión. Con bots no hay dinero en juego ===== */
+const MAXBOTS=7,BOTN=['Bolillo','Tómbola','Cartuchín','Doña Suerte','Balotín','Tío Línea','La Doce','Chapita','Don Pleno'];
+const humansOf=r=>Object.keys((r&&r.players)||{}).filter(id=>!r.players[id].bot);
+const botsOf=r=>Object.keys((r&&r.players)||{}).filter(id=>r.players[id].bot);
+const hasBots=()=>botsOf(R).length>0;
+const feeOf=s=>hasBots()?0:+s.fee||0;
+function addBot(){if(!isHost()||R.status!=='waiting')return;if(botsOf(R).length>=MAXBOTS)return toast(`Máximo ${MAXBOTS} bots`);
+  const used=new Set(Object.values(R.players).map(p=>p.name)),free=BOTN.filter(n=>!used.has(n)),name=free[Math.random()*free.length|0]||'Bot '+(botsOf(R).length+1);
+  db.ref(`rooms/${ROOM}/players/bot${Math.random().toString(36).slice(2,9)}`).set({name,bot:true,online:true,n:1+(Math.random()*Math.min(2,R.settings.max||4)|0),ready:true,cards:[newCard()]})}
+function kickBot(id){if(isHost()&&R.status==='waiting'&&R.players[id]&&R.players[id].bot)db.ref(`rooms/${ROOM}/players/${id}`).remove()}
+let BOTDUE={},BOTKEY='',botBusy=false;
+/* el bot canta un momento después de completar, para que una persona que completó a la vez pueda ganarle */
+async function botTick(){
+  if(!R||!isHost()||R.status!=='playing'||botBusy)return;
+  const k=ROOM+R.startedAt;if(k!==BOTKEY){BOTKEY=k;BOTDUE={}}
+  const W=R.winners||{};if(W.first&&W.second)return;
+  const set=new Set(arr(R.called)),mode=R.settings.mode,now=Date.now();
+  for(const id of botsOf(R)){
+    if((W.first&&W.first.pid===id)||(W.second&&W.second.pid===id))continue;
+    const p=R.players[id],cards=cardsOf(p),wi=cards.findIndex(c=>analyze(c,set,mode).best===0);
+    if(wi<0)continue;
+    if(!BOTDUE[id]){BOTDUE[id]=now+2600+Math.random()*2600;continue}
+    if(now<BOTDUE[id])continue;
+    botBusy=true;
+    try{const card=cards[wi],marks=card.map((n,i)=>i).filter(i=>card[i]&&set.has(card[i]));
+      await putWinner({pid:id,bot:true,uid:'',name:p.name,at:now,card,line:analyze(card,set,mode).win,marks})}
+    catch(e){console.warn(e)}finally{botBusy=false}
+    return;
+  }
+}
+setInterval(botTick,500);
 const me=()=>R&&R.players&&R.players[PID];
 
 function getName(){const n=$('inName').value.trim();if(!n){toast('Escribe tu nombre');$('inName').focus();return null}localStorage.setItem('ba_name',n);return n}
@@ -602,7 +635,7 @@ function onRoom(s){
   lastKey=key;R=v;
   if(!me()){return reset()}
   // si soy el único conectado, al cerrar la pestaña se borra la sala al instante
-  const onl=Object.entries(R.players).filter(([id,p])=>id===PID||p.online).length,rr=db.ref('rooms/'+ROOM);
+  const onl=Object.entries(R.players).filter(([id,p])=>!p.bot&&(id===PID||p.online)).length,rr=db.ref('rooms/'+ROOM);
   if(onl<=1&&!roomOD){roomOD=true;rr.onDisconnect().remove()}
   else if(onl>1&&roomOD){roomOD=false;rr.onDisconnect().cancel().then(()=>db.ref(`rooms/${ROOM}/players/${PID}/online`).onDisconnect().set(false))}
   hostWatch();
@@ -615,11 +648,11 @@ function onRoom(s){
 let hostOffSince=0,hostT=null;
 function hostWatch(){
   const h=R&&R.players&&R.players[R.host];
-  if(!R||isHost()||(h&&h.online!==false)){hostOffSince=0;return}
+  if(!R||isHost()||(h&&!h.bot&&h.online!==false)){hostOffSince=0;return}
   if(!hostOffSince)hostOffSince=Date.now();
   clearTimeout(hostT);hostT=setTimeout(()=>{if(R)onRoomTick()},8200);
   if(Date.now()-hostOffSince<8000)return;
-  const ids=Object.keys(R.players).filter(id=>id===PID||R.players[id].online).sort();
+  const ids=humansOf(R).filter(id=>id===PID||R.players[id].online).sort();
   if(ids[0]!==PID)return;
   const old=R.host;
   db.ref(`rooms/${ROOM}/host`).transaction(h=>h===old?PID:undefined).then(r=>{if(r.committed)toast('El anfitrión se desconectó: ahora diriges tú la partida')}).catch(()=>{});
@@ -628,7 +661,7 @@ function onRoomTick(){lastKey='';const r=db.ref('rooms/'+ROOM);r.once('value').t
 function reset(){clearTimeout(hostT);hostOffSince=0;if(ref)ref.off();ref=null;roomOD=false;clearInterval(hbT);R=null;ROOM='';sessionStorage.removeItem('ba_room');stopAuto();show('home')}
 async function leave(){const r=ROOM;stopAuto();if(r){await db.ref(`rooms/${r}/players/${PID}`).remove();
   const s=await db.ref(`rooms/${r}`).once('value');const v=s.val();
-  if(v){const others=Object.keys(v.players||{});
+  if(v){const others=humansOf(v).filter(id=>v.players[id].online);
     if(!others.length)await db.ref(`rooms/${r}`).remove(); // último en salir: se borra la sala
     else if(v.host===PID)await db.ref(`rooms/${r}/host`).set(others[0])}}
   reset()}
@@ -644,7 +677,8 @@ function renderLobby(){
   if(document.activeElement.closest?.('#lSettings')==null){$('sFee').value=st.fee;$('sMax').value=st.max||4;$('sP1').value=st.p1;$('sP2').value=st.p2}
   const ps=Object.entries(R.players||{});
   $('lCount').textContent=ps.length+(ps.length===1?' jugador':' jugadores');
-  $('lPlayers').innerHTML=ps.map(([id,p])=>`<div class="pl">${avHtml(p)}<div class="n">${esc(p.name)}${id===PID?' <span class="small">(tú)</span>':''}</div><span class="cnt">${nOf(p)} cart.</span>${id===R.host?'<span class="chip">Anfitrión</span>':''}<span class="dot ${p.online?'':'off'}"></span></div>`).join('');paintAvatars($('lPlayers'));
+  $('lPlayers').innerHTML=ps.map(([id,p])=>`<div class="pl">${avHtml(p)}<div class="n">${esc(p.name)}${id===PID?' <span class="small">(tú)</span>':''}</div><span class="cnt">${nOf(p)} cart.</span>${id===R.host?'<span class="chip">Anfitrión</span>':''}${p.bot?`<span class="chip">Bot</span>${host?`<button class="btn btn-line btn-sm" onclick="kickBot('${id}')" aria-label="Quitar bot">✕</button>`:''}`:`<span class="dot ${p.online?'':'off'}"></span>`}</div>`).join('');paintAvatars($('lPlayers'));
+  $('btnBot').style.display=host&&botsOf(R).length<MAXBOTS?'':'none';$('botNote').style.display=hasBots()?'':'none';
   renderSplit(st);
   $('lPot').innerHTML=potHtml(st,totalCards());
   renderMyN();
@@ -658,7 +692,8 @@ function renderSplit(s){const h=100-s.p1-s.p2,bad=h<0;
   $('split').innerHTML=bad?`<i style="width:100%;background:var(--danger)"></i>`:`<i style="width:${s.p1}%;background:var(--gold)"></i><i style="width:${s.p2}%;background:var(--cream2)"></i><i style="width:${h}%;background:var(--line)"></i>`;
   $('splitTxt').innerHTML=bad?`<span style="color:var(--danger)">Los porcentajes suman ${s.p1+s.p2}%. El máximo es 100%.</span>`:`1er ${s.p1}% · 2do ${s.p2}%${h?` · Organizador ${h}%`:''}`;
   $('btnStart').disabled=bad}
-function potHtml(s,n){const pot=n*s.fee,h=Math.max(0,100-s.p1-s.p2);
+function potHtml(s,n){if(hasBots())return `<div class="kv"><span>Modalidad</span><b>${s.mode==='full'?'Cartón lleno':'Una línea'}</b></div><div class="kv"><span>Cartillas</span><b>${n}</b></div><div class="kv"><span>Pozo</span><b class="gold">Práctica con bots</b></div>`;
+  const pot=n*s.fee,h=Math.max(0,100-s.p1-s.p2);
   return `<div class="kv"><span>Modalidad</span><b>${s.mode==='full'?'Cartón lleno':'Una línea'}</b></div><div class="kv"><span>Pozo (${n} cartilla${n===1?'':'s'} × ${money(s.cur,s.fee)})</span><b class="gold">${money(s.cur,pot)}</b></div>
   <div class="kv"><span>1er lugar · ${s.p1}%</span><b>${money(s.cur,pot*s.p1/100)}</b></div>
   <div class="kv"><span>2do lugar · ${s.p2}%</span><b>${money(s.cur,pot*s.p2/100)}</b></div>
@@ -666,14 +701,14 @@ function potHtml(s,n){const pot=n*s.fee,h=Math.max(0,100-s.p1-s.p2);
 
 
 function renderMyN(){const st=R.settings,max=st.max||4,n=Math.min(nOf(me()),max);
-  $('myN').textContent=n;$('myCost').textContent=money(st.cur,n*st.fee);
-  $('nMinus').disabled=n<=1;$('nPlus').disabled=n>=max;$('myMax').textContent=`Máximo ${max} por jugador · ${money(st.cur,st.fee)} cada una`}
+  $('myN').textContent=n;$('myCost').textContent=hasBots()?'Gratis':money(st.cur,n*st.fee);
+  $('nMinus').disabled=n<=1;$('nPlus').disabled=n>=max;$('myMax').textContent=`Máximo ${max} por jugador${hasBots()?'':` · ${money(st.cur,st.fee)} cada una`}`}
 function setMyN(d){const max=R.settings.max||4,n=Math.min(max,Math.max(1,nOf(me())+d));db.ref(`rooms/${ROOM}/players/${PID}/n`).set(n)}
 async function startGame(){
   const s=readSettings();if(s.p1+s.p2>100)return;
   await db.ref(`rooms/${ROOM}/settings`).set(s);
   const up={status:'picking',pickId:Date.now(),called:null,current:0,winners:null};
-  Object.entries(R.players||{}).forEach(([id,p])=>{const n=Math.min(nOf(p),s.max||4);up[`players/${id}/n`]=n;up[`players/${id}/cards`]=null;up[`players/${id}/ready`]=false});
+  Object.entries(R.players||{}).forEach(([id,p])=>{const n=Math.min(nOf(p),s.max||4);up[`players/${id}/n`]=n;up[`players/${id}/cards`]=p.bot?makeCards(n):null;up[`players/${id}/ready`]=!!p.bot});
   await db.ref('rooms/'+ROOM).update(up);
 }
 
@@ -816,8 +851,8 @@ function verify(w,pl,n){
   $('ovG').innerHTML=card.map((x,i)=>`<div id="v${i}" class="${marks.has(i)||x===0?'mk':''}${line.has(i)?' line':''}">${x||'★'}</div>`).join('');
   const order=[...line];order.forEach((i,k)=>setTimeout(()=>{const ok=card[i]===0||called.has(card[i]);$('v'+i).classList.add(ok?'ok':'bad');noise(.04,3000,.25)},400+k*(R.settings.mode==='full'?90:280)));
   setTimeout(()=>{$('ovV').textContent='✓ ¡BINGO VÁLIDO!';$('ovV').style.color='var(--cG)';
-    const prize=money(R.settings.cur,n*R.settings.fee*(pl===1?R.settings.p1:R.settings.p2)/100);
-    $('ovS').textContent=(mine?'Ganaste ':`${w.name} gana `)+`el ${pl===1?'primer':'segundo'} lugar: ${prize}.`+(pl===1&&R.status==='playing'?' Seguimos por el segundo lugar.':'');
+    const prize=money(R.settings.cur,n*feeOf(R.settings)*(pl===1?R.settings.p1:R.settings.p2)/100);
+    $('ovS').textContent=(mine?'Ganaste ':`${w.name} gana `)+`el ${pl===1?'primer':'segundo'} lugar${hasBots()?'':': '+prize}.`+(pl===1&&R.status==='playing'?' Seguimos por el segundo lugar.':'');
     if(mine)confetti()},600+order.length*(R.settings.mode==='full'?90:280));
 }
 /* ===== marcado manual ===== */
@@ -851,12 +886,17 @@ async function claim(){
   const name=me().name;let place=null;
   const wi=cards.findIndex((c,ci)=>analyze(c,markedNums(ci,c,true),R.settings.mode).best===0),wc=cards[wi];
   const wline=analyze(wc,markedNums(wi,wc,true),R.settings.mode).win,wmarks=[...(MARKS[wi]||[])];
-  const res=await db.ref(`rooms/${ROOM}/winners`).transaction(w=>{w=w||{};
-    if((w.first&&w.first.pid===PID)||(w.second&&w.second.pid===PID))return;
-    if(!w.first){w.first={pid:PID,uid:ACCT_UID,name,at:Date.now(),card:wc,line:wline,marks:wmarks};place=1}else if(!w.second){w.second={pid:PID,uid:ACCT_UID,name,at:Date.now(),card:wc,line:wline,marks:wmarks};place=2}else return;return w});
-  if(!res.committed)return toast('Ya hay dos ganadores');
-  if(place===2){confetti();await finishRoom()}
-  else if(Object.keys(R.players).length<3){await finishRoom()} // con 1-2 jugadores basta un ganador
+  place=await putWinner({pid:PID,uid:ACCT_UID,name,at:Date.now(),card:wc,line:wline,marks:wmarks});
+  if(!place)return toast('Ya hay dos ganadores');
+  if(place===2)confetti();
+}
+async function putWinner(x){let place=0;
+  const res=await db.ref(`rooms/${ROOM}/winners`).transaction(w=>{w=w||{};place=0;
+    if((w.first&&w.first.pid===x.pid)||(w.second&&w.second.pid===x.pid))return;
+    if(!w.first){w.first=x;place=1}else if(!w.second){w.second=x;place=2}else return;return w});
+  if(!res.committed)return 0;
+  if(place===2||(R&&Object.keys(R.players).length<3))await finishRoom(); // con 1-2 jugadores basta un ganador
+  return place;
 }
 async function endGame(){if(confirm('¿Terminar la partida ahora?'))await finishRoom()}
 async function finishRoom(){stopAuto();await db.ref(`rooms/${ROOM}/status`).set('finished')}
@@ -865,21 +905,21 @@ async function finishRoom(){stopAuto();await db.ref(`rooms/${ROOM}/status`).set(
 function renderEnd(){
   stopAuto();if(!$('end').classList.contains('on'))show('end');
   {const W0=R.winners||{};[['first',1],['second',2]].forEach(([k,pl])=>{if(W0[k]&&!SHOWN.has(k)){SHOWN.add(k);verify(W0[k],pl,totalCards())}})}
-  const s=R.settings,W=R.winners||{},entries=Object.values(R.players).map(p=>({name:p.name,n:nOf(p)})),n=totalCards(),pot=n*s.fee;
+  const s=R.settings,W=R.winners||{},entries=Object.values(R.players).map(p=>({name:p.name,n:nOf(p)})),n=totalCards(),pot=n*feeOf(s);
   const a1=W.first?pot*s.p1/100:0,a2=W.second?pot*s.p2/100:0,house=pot-a1-a2;
   $('eSub').textContent=`${arr(R.called).length} bolas · ${entries.length} jugadores · ${n} cartillas`;
   const wav=w=>w?avHtml(w,'av sm'):'';
-  const pod=(w,pl,amt)=>`<div class="pod p${pl}${w&&w.pid===PID?' me':''}"><div class="pav">${w?avHtml(w,'av big'):'<div class="av big">–</div>'}<span class="medal">${pl===1?'🥇':'🥈'}</span></div><div class="pn">${w?esc(w.name):'Sin ganador'}</div><div class="pa">${money(s.cur,amt)}</div><div class="pbase">${pl}</div></div>`;
+  const pod=(w,pl,amt)=>`<div class="pod p${pl}${w&&w.pid===PID?' me':''}"><div class="pav">${w?avHtml(w,'av big'):'<div class="av big">–</div>'}<span class="medal">${pl===1?'🥇':'🥈'}</span></div><div class="pn">${w?esc(w.name):'Sin ganador'}</div><div class="pa">${hasBots()?'':money(s.cur,amt)}</div><div class="pbase">${pl}</div></div>`;
   $('ePodium').innerHTML=`<div class="podium">${pod(W.second,2,a2)}${pod(W.first,1,a1)}</div>`;paintAvatars($('ePodium'),64);
   if(END_FX!==ROOM+R.startedAt){END_FX=ROOM+R.startedAt;if(W.first){confetti();horn()}}
-  $('ePot').innerHTML=`<div class="kv"><span>Pozo total</span><b>${money(s.cur,pot)}</b></div><div class="kv"><span>Organizador${!W.second||!W.first?' (incluye premios sin ganador)':''}</span><b>${money(s.cur,house)}</b></div>`;
+  $('ePot').innerHTML=hasBots()?'<div class="kv"><span>Partida de práctica con bots</span><b>Sin dinero</b></div>':`<div class="kv"><span>Pozo total</span><b>${money(s.cur,pot)}</b></div><div class="kv"><span>Organizador${!W.second||!W.first?' (incluye premios sin ganador)':''}</span><b>${money(s.cur,house)}</b></div>`;
   $('btnAgain').style.display=isHost()?'':'none';
   // ⭐ Experiencia: 25 por jugar, +75 si ganas el 1.er lugar, +40 el 2.º
   try{
     const mine=R.players&&R.players[PID];
     if(window.ClubXP&&mine&&R.startedAt){
       const pl=W.first&&W.first.pid===PID?1:W.second&&W.second.pid===PID?2:0;
-      ClubXP.add(25+(pl===1?75:pl===2?40:0),'bingo',{key:ROOM+'_'+R.startedAt});
+      ClubXP.add(Math.round((25+(pl===1?75:pl===2?40:0))*(humansOf(R).length<2&&hasBots()?.4:1)),'bingo',{key:ROOM+'_'+R.startedAt});
     }
   }catch(e){}
 }

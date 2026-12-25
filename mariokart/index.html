@@ -464,7 +464,7 @@ async function refreshRom(){
   const mb = f => (f.size / 1048576).toFixed(0) + ' MB';
   if (savedRom){
     $('romBox').innerHTML = '🏎️ <b>' + esc(savedRom.name) + '</b><div class="mut small">' + mb(savedRom) + (savedRom === memRom && memRom ? ' · listo' : ' · guardado en este dispositivo') + '</div>';
-    $('romBtns').innerHTML = '<button class="btn" id="bPlay">▶ JUGAR EN ESTE EQUIPO</button><div class="gap"></div>' +
+    $('romBtns').innerHTML = '<button class="btn" id="bPlay">▶ JUGAR EN ESTE EQUIPO</button><p class="mut small" style="margin:8px 0">🤖 ¿Sin rival? Entra aquí y elige <b>1P GAME</b> en el menú del juego: corres contra la máquina y no cuenta para el MMR.</p><div class="gap"></div>' +
       '<div class="row"><button class="btn alt" id="bPick">Cambiar archivo</button><button class="btn alt" id="bForget">Borrar del equipo</button></div>';
     $('bPlay').onclick = () => startGame(savedRom);
     $('bForget').onclick = async () => { await IDB.del().catch(() => {}); memRom = null; refreshRom(); toast('Borrado de este dispositivo'); };
