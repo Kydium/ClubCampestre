@@ -3230,14 +3230,14 @@ const _texC={};
    pasto, adornos y fondo en capas. Sólo cambian el dibujo: la máscara (lo que
    choca) sigue saliendo de la semilla, así que todos juegan el mismo mapa
    aunque a alguien no le carguen. Si faltan, se usa lo de siempre. */
-const TEMAIMG={pradera:{src:'terreno/pradera_',linea:50,cielo:['#45aefb','#d3f3fd'],
+const TEMAIMG={pradera:{src:'terreno/pradera_',linea:0,cielo:['#45aefb','#d3f3fd'],
  nubes:[[4,4,309,182],[317,4,288,149],[609,4,213,115],[4,190,323,141],[331,190,281,171],[616,190,236,132]],
  /* estructuras: [x,y,ancho,alto,silueta]. La silueta (qué píxeles son sólidos) va escrita aquí, no se lee
     de la imagen: así la máscara es idéntica para todos aunque a alguien no le cargue el dibujo */
  estr:{"tower":[2,2,146,172,"TiBxInAicCNvI28jbyNvI28jbyNvI28jbyM7WThbNlw2XDZcNlw2XDYHBwUKBggGBSY2BwcFCgYIBgUmJAMPBwcFCgYIBgUmIwYNBwcFCgYIBgUmIwcMBwcFCgYIBgUmIwkKBwcFCgYIBgUmIwoJBwJeGAsIaBcLBWsXCwRsF3sXexd7F3sYehh6GHoYehh6GHoZeRl5GngaeBp4GngaeBp3G3cbdhx2HHYddR50H3Mfcx9zH3Mfcx9zH3MfeRl6F3wUfhN/E38TfxN/E4ABEoEBEYEBEYEBEYEBEYEBEoABFH4VfRV9FX0VfRV9FX0VfBZ7F3oYehh6GHoYeRl5F3sWfBZ9FX0VfRV9FX0TfxN/E4EBEYIBEIMBD4MBD4MBD4MBD4MBD4MBD4MBD4MBD4IBEIIBEH8TfxN/E38TfxN/E38UfhZ8GHoYehh6GHoYehh6GHwWfRV+E38SgAERgQERgQERgQERgQERgQERgQERgQERgQERgQERgQERgQERgQERgQERgQEQggEQggEQggEQggEQggEQggEQggEQggEQggEQhwEIiwEFjgEEjgEDkAECkQEBtAsBkAEB"],"water":[150,2,100,153,"LwVdCVkNVRFRFE4YShxHH0MjPyY8KjktNTAyNC83KzooPiRCIUQeSBpMF04WTxRQFFAUUBRQFFAUUBVPFU8YSB1HHUcdRx1HHUcdRx1HHUcdRx1HHUcdRx1HHUcdRx1HHUcdRx1HHUcdRx1HHUcdRx1HGk0VURJTEVMRUxFTEVMRUxFTEVMRUxFTElEUEwwSDBIbDQ0RDQwgDQwRDgwgRCBEIEQgRCBEIEUeRh5GHhYcFB4UHxMeFR0UHhcZFh4YFxgcGhUZHBwRGxwNAQ8PDgIMHA0DDg0OAwwcDQQPCQ8EDBwMBw4HDgYNGwwIDwMPBw0aDQoOAQ4JDRoNCxsKDRoNDRgLDRoNDhUODBoNEBIPDBoMEg8RDRkMEg8RDRgNEREQDRgNDxUODRgNDhcNDRgNDBsMDBgNCw4BDgsMGA0KDgMOCg0XDAkOBw4IDRYNCA4JDgcNFg0GDg0NBg0WDQUODw4EDRYNBA4RDgMNFg0CDhUOAgwWDQEOFxwVGxkbFBodGRQZHxgUFyMWFFAUUBRRE1ESUhJSElISUhJSElISUxBUEA06DRANOg0QDToNEA07DBAMPA0PDDwNDg08DQ4NPA0ODTwNDg08DQ4NPQwKEzkSBRY1FgIXNRYCFzUXARc1FwEXNS81LzUvNS81LzUvNRcBFjcVAQ=="],"cont2":[252,2,140,148,"AQtmCw9+Dn4Ofg5+Dn4Ofg5+Dn4Ofg59EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfA9+Dn4Ofg5+Dn4Ofg5+Dn4Ofg4NAgtXDQILAgsCfg5+Dn4Ofg5+Dn4Ofg5+Dn4OfRB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwQfBB8EHwPfg5+Dn4Ofg5+Dn4Ofg5+Dn4ODWQNDwtmCwE="],"hangar":[394,2,164,113,"ShGMAR+BASd5L3I1bDtnP2JEXkhaTFZQU1NPVk1ZSVxHX0RhQWQ/Zj1oO2o5bTZvNHEyczB0L3YteCt6KXwofSZ+JYABJIEBIoIBIYQBIIUBHoYBHYgBHIgBG4oBGooBGYwBGIwBF44BFo4BFY8BFZABFJABE5EBE5IBEpIBEZMBEZQBEJQBD5UBD5UBD5UBD5YBDZcBDZcBDZgBB6IBAachAqEBBKABBKABBKABBKABBKABBKABBKABA6IBAfgRARJ9EwE="],"board":[560,2,124,108,"FgQhBSEFKggeBx8IJwkdCR0JJwocCR0KJgobCh0KJQsbCxsLJA0YDhkNIg8XDxcPIRAVEBcQHxEVERURHxITEhUSHRMTExMTHRMSFBMTHRQRFBMTHRQRFBMTHRMTEhQTHw8XDxcPJQcfBx8HKQcfBx8HKQcfBx8HCgkDpzQBeRILRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB8LRgwfC0YMHwtGDB0PQhAbEEERGRFAEhkRQBIaEEERGw5CEA0="],"house":[2,176,122,96,"SxNmFWUVZRVlFWUVZRVlFWYTaBFpETJRKVInUyZVJVUkVyNXIlkhWSBbHl0cXxphGWEYYxdjFmUVZRRnEmkRaRBqDm4MbwpwCnEIcghzBnQGdQR2A3gB3AUBeAN1C2kRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkRaRFpEWkSaBJoCQ=="],"plane":[126,176,162,87,"DAKfAQWcAQacAQeaAQiaAQiaAQmZAQmZAQmZAQmYAQqYAQqYAQuXAQuXAQuXAQuXAQuXAQuXAQuXAQuXAQuXAQuXAQs2B1oLMw5XCgQKIxRTCgISHBhQCgEZFB00CRAqDSAwDQ4wBSQsEA1bKRIMXCcTDF0lFAxeIxYLXyEXCGMgFwZmHhgFaBwZBGoaGgNsGRoCcRQbAnQQHAJ3DB0CegkdAn4DHwOfAQSeAQSeAQWdAQebAQiaAQpjAjMLYgIzC2EDMwphBDMKXAoxC1wOLQtdDiwLXgwtC18JMQhgCDIIXwkzB18JMwcKAlsBMwcKBIwBCAoHiAEJCgiEAQwKCH0TCgl5FgoKeRUKDHgUChFzFAocVAYPEwobTRANEwobRRkMEwobOiQMEwkdNyYLFAkdNycKFAkdOCcIFQkeNygFFwkgNUQIJwkEIkQINiBECDkdRQc8GUYGQBVHBkcLTAKWAQ=="],"tank":[290,176,136,84,"SxB1FHMWcRhwGHAYbxpkLFovVzIjAy80IA0mNh4RIjceEiA4HhkRBQI6HCQFQxxsHGwcbBxsHG0bbRttHGwcbB1rJAgKUj9KQUdCRUVDR0E6XCpfKGEmYyBpHGwZbxhxFXMUdBJ3EHgPeQ57DH0Lfgp/CX8Kfgp+CX8IgAEHgAEHggEFhAEEhAEDhgEChgEChwEBhwEBhwEChgEEhAEEhAEFgQEHgAEIgAEIgAEIfwp+Cn0Mew55EHcTdBVyFnEYcBltHGseaCNjEg=="],"cajas":[428,176,110,84,"HzI7NDk2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Njg2ODY4Nh1qA2wBNgJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAJsAmwCbAI2ATQENAE="],"truck":[540,176,138,81,"PwsKBwoGCwxFR0JJQUpASkBLP0s/SywMB0wgGgRMHxwDTB8dAkwfHQJMHx4BTCAdAUwgHQFMHx4BTB8eAUwfHgFNHh4BTR4eAU0dHwFNHR8BTR0fAU0dHwFNHCABTRQoAU0KMgFNCDQBTgY1AU4FNgFOBTYBTgU2AU4FNgFOBTYBTQaEAQaEAQWFAQWFAQWFAQWFAQWFAQWFAQWFAQWFAQWFAQWFAQWEAQaDAQeCAQaEAQWIAQHFBwGBAQmAAQt/DnsXcRk4GCEZNxkgGiEBFBsgGSAxIBofMSAaHjIfHB0zHR0dMx0dHTMdHRw1HB4aNxogGDgZIhY6FiYTPRQmEj8SKQ9CDi8HSgYa"],"cont":[2,274,126,75,"AQtmCwHrCQJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwCfAJ8AnwB+whkDQELZgsB"],"ruin":[130,274,140,61,"FgqAAQ5HDCsRQw4pE0EPKRRAECgUQBscFUAcFBxAHRIdNyYSHTYnEh41JxIjLygSJAIJIygSMCIoEjEhKBIxISgSMh4qEjIcKxMyHCsUMRstEjIbLRIyGy0SMhstEjIbMA49ETEGRRAyBEcPMgRHEDEERxAxBEcIOQRHBzoESAU7BEoDOwSIAQSIAQSIAQSIAQSHAQaHAQWHAQWHAQWHAQWHAQWHAQWHAQWHAQWIAQOKAQGLAQGEDAGKAQE="],"cajon":[272,274,78,61,"A0kESwJMAd4iAUwB"],"bags":[352,274,110,43,"FwUPBA8EDQonDwUOBQ4FESETARIBEgEUH1AdUhtUGlQZVRlWGFYXWRNcEV4QXw5hDWENYQ1hDWENYQ1gDmAMYwplCWYHZwdoBWkFaQVpBWkGZwdoBWoEawJsApIFAmsC"]},
  c:{"arbol":[4,4,266,262],"pino":[274,4,164,269],"arbustoG":[442,4,261,175],"arbusto":[707,4,200,140],"flor":[911,4,100,104],"flores":[4,277,126,97],"mata":[134,277,164,109],"hongo":[302,277,109,104],"roca":[415,277,186,116],"piedras":[605,277,120,72],"cerca":[729,277,156,114],"tronco":[889,277,169,96]}}};
-for(const k in TEMAIMG){const t=TEMAIMG[k];t.n=0;for(const q of ['suelo','borde','adornos','estructuras','lejos','colinas','medias','nubesI']){const i=new Image();i.onload=()=>{t[q]=i;t.n++};i.src=t.src+q.replace('nubesI','nubes')+'.webp'}}
-function temaImg(){const t=TEMAIMG[temaKey()];return t&&t.n===8?t:null}
+for(const k in TEMAIMG){const t=TEMAIMG[k];t.n=0;for(const q of ['suelo','borde','adornos','estructuras','lejos','colinas','medias','nubesI','techo']){const i=new Image();i.onload=()=>{t[q]=i;t.n++};i.src=t.src+q.replace('nubesI','nubes')+(q==='techo'?'.png':'.webp')}}
+function temaImg(){const t=TEMAIMG[temaKey()];return t&&t.n===9?t:null}
 /* silueta de una estructura: tramos de vacío/lleno (varint en base64) → 0/1 por píxel */
 function silueta(q,esp){
  if(!q.sil){const s=atob(q[4]),m=new Uint8Array(q[2]*q[3]);let p=0,v=0,i=0;
@@ -3248,7 +3248,7 @@ function texSuelo(T,mat,N){
  const TI=T===TH&&temaImg();
  if(TI){const k0='is'+temaKey()+N;if(_texC[k0])return _texC[k0];
   const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';
-  for(let i=0;i<4;i++)g.drawImage(TI.suelo,(i&1)*N/2,(i>>1)*N/2,N/2,N/2);
+  for(let i=0;i<8;i++)g.drawImage(TI.suelo,(i&1)*N/2,(i>>1)*N/4,N/2,N/4);
   c._lisa=1;_texC[k0]=c;return c}
  const key='s'+mat+N+T.d.join()+T.st.join();if(_texC[key])return _texC[key];
  const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});   /* se lee al pintar cada mapa */
@@ -3694,7 +3694,7 @@ function paintTerrain(){
  const TSR=texRoca(texC,TS32);
  /* la misma roca, como lienzo, para el terreno que se pone bajo las estructuras */
  if(!texC._rocaCv){const q=document.createElement('canvas');q.width=q.height=TN;const qg=q.getContext('2d'),im=qg.createImageData(TN,TN);new Uint32Array(im.data.buffer).set(TSR);qg.putImageData(im,0,0);texC._rocaCv=q}
- sueloCv=texC._rocaCv;
+ sueloCv=texC._rocaCv;PTB.suelo=TS32;
  /* variación suave de tono a gran escala (rejilla de 64 px) */
  const MW=Math.ceil(W/64)+2,MH=Math.ceil(H/64)+2,MG=new Float32Array(MW*MH);
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++)MG[j*MW+i]=.95+.1*vn2(i*.71+13.3,j*.71+5.1);
@@ -3823,9 +3823,45 @@ function luzDia(min,ya){
 let luzMeta=null,luzRelY=-1,luzRelloj=0;
 function luzVec(){const a=LUZD.ang*Math.PI/180,lx=-Math.cos(a)*.7,ly=-Math.sin(a)*.7,lz=LUZD.lz,n=Math.hypot(lx,ly,lz);LUZD.Lx=lx/n;LUZD.Ly=ly/n;LUZD.Lz=lz/n}
 /* re-ilumina una caja [x0,x1)×[y0,y1) a partir del albedo guardado */
+/* ================= CARAS DE ATRÁS (2.5D) =================
+   En los temas dibujados el terreno es un bloque: el frente es lo que choca y,
+   detrás, corridos hacia arriba y a la derecha, van el techo (el pasto que se
+   pisa, visto un poco desde arriba) y el costado (tierra en sombra). Es otro
+   lienzo, detrás del terreno y sin física. Los cráteres también lo tienen, pero
+   con tierra en vez de pasto. Se rehace sólo la caja que cambia. */
+const C25={D:26,dx:.62,dy:.72};let cara=null,caraC=null,caraK=null,techo32=null;
+function cara25(x0,y0,x1,y1){
+ const TI=temaImg();if(!TI||!mask||!PTB.alb||!PTB.suelo){cara=null;return}
+ if(!cara||cara.width!==W||cara.height!==H){cara=document.createElement('canvas');cara.width=W;cara.height=H;caraC=cara.getContext('2d');x0=y0=0;x1=W;y1=H}
+ if(!techo32){const c=document.createElement('canvas');c.width=512;c.height=32;const g=c.getContext('2d');g.drawImage(TI.techo,0,0);techo32=new Uint32Array(g.getImageData(0,0,512,32).data.buffer)}
+ const {D,dx,dy}=C25,MX=Math.ceil(D*dx)+2,MY=Math.ceil(D*dy)+2;
+ x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(W,x1|0);y1=Math.min(H,y1|0);const w=x1-x0,h=y1-y0;if(w<=0||h<=0)return;
+ const img=caraC.createImageData(w,h),o32=new Uint32Array(img.data.buffer),A=PTB.alb,E=PTB.estr,S=PTB.suelo;
+ /* filo del frente que da arriba o a la derecha */
+ const px=[],tp=[];
+ for(let y=Math.max(1,y0-2);y<Math.min(H,y1+MY);y++)for(let x=Math.max(1,x0-MX);x<Math.min(W-1,x1+1);x++){const i=y*W+x;
+  if(!mask[i]||E[i]||!A[i])continue;const ar=!mask[i-W],de=!mask[i+1];if(!ar&&!de)continue;
+  if(x>4&&x<W-5&&y>4&&y<H-5&&((!mask[i-4]&&!mask[i+4])||(!mask[i-4*W]&&!mask[i+4*W])))continue;   /* esquirlas de 1-4 px: sin caras */
+  /* costado sólo si cae de verdad a la derecha; los escalones de una pendiente suave son techo */
+  const emp=empinado(x,y),pared=de&&(y+7>=H||!mask[i+1+W*7]);let t=2;
+  if(!(pared&&(emp||!ar))){let n=i,q=0;while(q<7&&n>=W&&mask[n-W]){n-=W;q++}   /* sube hasta el filo de arriba */
+   const a=A[n],nat=n<W*3||!A[n-W];t=(nat&&!emp&&((a>>8)&255)>(a&255))?0:1}
+  px.push(i);tp.push(t)}
+ const F=.55+.45*LUZD.fuerza,fr=F*LUZD.tint[0],fg=F*LUZD.tint[1],fb=F*LUZD.tint[2];
+ const pon=(X,Y,c,f)=>{if(X<x0||X>=x1||Y<y0||Y>=y1)return;const r=(c&255)*f*fr,g=((c>>8)&255)*f*fg,b=((c>>16)&255)*f*fb;
+  o32[(Y-y0)*w+X-x0]=0xff000000|((b>255?255:b|0)<<16)|((g>255?255:g|0)<<8)|(r>255?255:r|0)};
+ /* de atrás hacia delante: lo más cercano al frente tapa */
+ for(let k=D;k>=1;k--){const ox=Math.round(k*dx),oy=Math.round(k*dy),u=k/D;
+  for(let j=0;j<px.length;j++){const i=px[j],x=i%W,y=(i/W)|0,X=x+ox,Y=y-oy;if(X>=W||Y<0)continue;let c,f;
+   if(k>=D-1){c=0xff141a10;f=1}
+   else if(tp[j]===0){c=techo32[((31*(1-u))|0)*512+(X&511)];f=1.02-.2*u}
+   else if(tp[j]===1){c=S[((y+k*2)&1023)*1024+(X&1023)];f=1.12-.3*u}
+   else{const a=A[i];c=((a>>8)&255)>(a&255)*1.1?a:S[(y&1023)*1024+((x+k*2)&1023)];f=.5-.16*u}
+   pon(X,Y,c,f);if(ox)pon(X-1,Y,c,f)}}
+ caraC.putImageData(img,x0,y0)}
 function luz25Pinta(x0,y0,x1,y1){
  if(!PTB.alb||!mask)return;
- const R=L25.R,THK=L25.THK,M=R+2;
+ const conI=!!temaImg(),R=L25.R,THK=conI?0:L25.THK,M=R+2;   /* con bloque 3D no hay pared por debajo: se mira desde arriba */
  x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(W,x1|0);y1=Math.min(H,y1|0);if(x1<=x0||y1<=y0)return;
  /* caja ampliada para que la distancia y las normales sean correctas en el borde */
  const ax0=Math.max(0,x0-M),ay0=Math.max(0,y0-M),ax1=Math.min(W,x1+M),ay1=Math.min(H,y1+M+THK),bw=ax1-ax0,bh=ay1-ay0;
@@ -3867,7 +3903,8 @@ function luz25Pinta(x0,y0,x1,y1){
    const dif=Math.max(0,nx*Lx+ny*Ly+nz*Lz),sp0=Math.max(0,nx*Hx+ny*Hy+nz*Hz),sp2=sp0*sp0,sp4=sp2*sp2,sp8=sp4*sp4,spec=sp8*sp8*sp8*sp4;
    const lap=(l1+r1+u1+d1)*.5+(l2+r2+u2+d2)*.5-4*h0;let ao=1+lap*.04;if(ao<.6)ao=.6;else if(ao>1.06)ao=1.06;
    const L=(AMB+dif*DIF)*ao*(1.1-D[bi]*IE*.1)+spec*SP;
-   const c=ALB[i];const r=(c&255)*L*tr,g=((c>>8)&255)*L*tg,b=((c>>16)&255)*L*tb;
+   const c=ALB[i];if(conI&&D[bi]<=5&&(y<1||mask[i-W])){d32[oi]=0xff0a1018;NX[i]=nx*127;NY[i]=ny*127;LL[i]=0;continue}   /* contorno */
+   const r=(c&255)*L*tr,g=((c>>8)&255)*L*tg,b=((c>>16)&255)*L*tb;
    NX[i]=nx*127;NY[i]=ny*127;LL[i]=L||1e-4;
    d32[oi]=0xff000000|((b>255?255:b|0)<<16)|((g>255?255:g|0)<<8)|(r>255?255:r|0)}}
  tctx.putImageData(img,x0,y0)}
@@ -3887,6 +3924,7 @@ function luzRelTick(){
    const L=(AMB+dif*DIF)+spec*SP/255,Lo=LL[i],k=L/Lo,j=(q+x)*4;
    let r=d[j]*k*tr,g=d[j+1]*k*tg,b=d[j+2]*k*tb;
    d[j]=r>255?255:r;d[j+1]=g>255?255:g;d[j+2]=b>255?255:b;LL[i]=L||1e-4}}
+ if(cara)cara25(0,y0,W,y1);
  tctx.putImageData(img,0,y0);luzRelY=y1;if(luzRelY>=H){luzRelY=-1;luzTintV=LUZD.tint.slice()}}
 let luzTintV=[1,1,1];
 /* cambio de turno: nueva luz y re-iluminado progresivo (sólo si cambia) */
@@ -3911,16 +3949,18 @@ let paredTex=null,sueloCv=null,PLAN_E=null;   /* sueloCv: roca del terreno para 
    cogiendo el color de un poco más adentro de la fachada para que no copie
    el contorno negro. */
 const PROF={D:12,dx:.8,dy:.55};
-function extruir(g,w,h){
- const D=PROF.D,dx=PROF.dx,dy=PROF.dy,ox=Math.ceil(D*dx)+2,oy=Math.ceil(D*dy)+2,W2=w+ox,H2=h+oy;
+function extruir(g,w,h,P=PROF){
+ const D=P.D,dx=P.dx,dy=P.dy,ox=Math.ceil(D*dx)+2,oy=Math.ceil(D*dy)+2,W2=w+ox,H2=h+oy;
  const src=g.getImageData(0,0,w,h).data;
  const A=(x,y)=>(x>=0&&y>=0&&x<w&&y<h)?src[(y*w+x)*4+3]:0;
  const out=new Uint8ClampedArray(W2*H2*4);
  for(let Y=0;Y<H2;Y++)for(let X=0;X<W2;X++){
   const fx=X,fy=Y-oy;
   if(A(fx,fy)>150)continue;   /* aquí va la fachada */
+  if(P.y0&&fy<P.y0-D*dy)continue;
   for(let k=1;k<=D;k++){
    const sx=Math.round(fx-k*dx),sy=Math.round(fy+k*dy);
+   if(P.y0&&sy<P.y0)continue;   /* piezas finas de arriba (lámparas): sin costado */
    if(A(sx,sy)>150){
     const lado=A(sx+1,sy)<=150,techo=!lado&&A(sx,sy-1)<=150;
     /* color de un poco más adentro (salta el contorno) */
@@ -3951,7 +3991,7 @@ function paintStructures(seed,fase){estrPos=[];
  const marcaStamp=st=>{const {x0,y0,w,h,d}=st;for(let yy=0;yy<h;yy++){const my=y0+yy;if(my<0||my>=H)continue;const o=my*W;for(let xx=0;xx<w;xx++){const mx=x0+xx;if(mx<0||mx>=W)continue;if(d[(yy*w+xx)*4+3]>150)mask[o+mx]=1}}};
  const pintaStamp=st=>{const {x0,y0,w,h,c,g}=st;
   marcaEstr(st);
-  if(st.im){tctx.save();tctx.globalAlpha=.22;tctx.filter='none';tctx.drawImage(st.somb,x0+7,y0+4);tctx.restore();tctx.drawImage(c,x0,y0);return}   /* dibujo ya sombreado: sin costado */
+  if(st.im){try{const ex=extruir(g,w,h,{D:18,dx:C25.dx,dy:C25.dy,y0:st.sinT||0});tctx.drawImage(ex.c,x0,y0-ex.oy)}catch(e){}tctx.drawImage(c,x0,y0);return}
   if(st.zo){tctx.drawImage(c,x0,y0);return}   /* el montículo de tierra va tal cual, sin costado */
   /* Profundidad: el edificio se ve un poco de lado (desde arriba a la
      derecha): detrás de la fachada sale su costado (más oscuro) y su techo
@@ -4820,7 +4860,7 @@ function paintStructures(seed,fase){estrPos=[];
    g.putImageData(im,0,0);
    const somb=document.createElement('canvas');somb.width=w;somb.height=h;{const s=somb.getContext('2d');s.drawImage(c,0,0);s.globalCompositeOperation='source-in';s.fillStyle='#0e0b07';s.fillRect(0,0,w,h)}
    if(TDI){g.clearRect(0,0,w,h);g.save();if(esp){g.translate(w,0);g.scale(-1,1)}g.drawImage(TDI.estructuras,q[0],q[1],w,h,0,0,w,h);g.restore()}
-   const st={x0,y0,w,h,c,g,d,somb,im:1,p:pidAct,zo:false};marcaStamp(st);if(pend)pend.push(st);else pintaStamp(st);return w/ESCE}}
+   const st={x0,y0,w,h,c,g,d,somb,im:1,sinT:id==='board'?Math.round(h*.2):0,p:pidAct,zo:false};marcaStamp(st);if(pend)pend.push(st);else pintaStamp(st);return w/ESCE}}
  const GEN={plataforma:spr('plataforma',120),viga:spr('viga',140),muro:spr('muro',104),cajon:spr('cajon',50),barril:spr('barril',40),torreladrillo:spr('torreladrillo',66),choza:spr('choza',110),vigia:spr('vigia',86),bunker2:spr('bunker2',132),bloque:spr('bloque',70),puentemadera:spr('puentemadera',130)};
  const LIB={...GEN,house,tower,hangar,tank,plane,heli,water,chimney,cont,truck,bunker,bags,radar,ruin,tent,board,pod,
   piramide,templo,estela,rasca,antena,saloon,mision,molino,mezquita,minarete,arco,adobe,pagoda,torii,farol,casachina,granero,bus,colegio,silo,iglesia,tumbas,
@@ -5236,7 +5276,7 @@ function briznas(TI,enSala){
    decoItems.push({x0:s[0][0],y0:y0-h,w:s.length,h:y1-y0+h,a:null,sp:s.filter((q,k)=>k%6===1||s.length<2).map(q=>[q[0],q[1]]),cuelga:false,vivo:true})}}
 }
 /* pared casi vertical: de un lado sube y del otro cae (ahí no crece pasto) */
-function empinado(x,y){if(y<9||y>H-10)return false;const a=x>4?x-4:0,b=x<W-5?x+4:W-1,s=(y-8)*W,i=(y+8)*W;return !!((mask[s+a]&&mask[s+b])||(mask[s+a]&&!mask[i+b])||(mask[s+b]&&!mask[i+a]))}
+function empinado(x,y){if(y<9||y>H-10)return false;const a=x>4?x-4:0,b=x<W-5?x+4:W-1,s=(y-8)*W,i=(y+8)*W;const a2=x>9?x-9:0,b2=x<W-10?x+9:W-1;return !!((mask[s+a2]&&mask[s+b2])||(mask[s+a]&&!mask[i+b])||(mask[s+b]&&!mask[i+a]))}
 function paintDecor(seed){
  const rng=mulberry32((seed^0x5bd1e995)|0),T=TH;decoItems=[];
  const SCW=200,SCH=128,SC=document.createElement('canvas');SC.width=SCW;SC.height=SCH;
@@ -5315,11 +5355,11 @@ function paintDecor(seed){
  const CAJA={bush:[-28,-26,28,3],tuft:[-12,-17,12,3],rock:[-16,-15,16,3],rubble:[-30,-11,30,3],wall:[-32,-36,84,3],fence:[-7,-23,84,4],stakes:[-19,-25,19,3],booth:[-10,-35,10,3],lamp:[-7,-45,7,3],pillar:[-10,-63,10,3],
   tree:[-30,-72,30,3],pine:[-15,-60,15,3],cactus:[-13,-43,13,3],dead:[-17,-52,17,3],tentacle:[-24,-68,24,4],palm:[-42,-100,42,3],bamboo:[-24,-68,24,3],flor:[-17,-27,17,3],maleza:[-40,-22,34,3],pasto:[-14,-13,14,3],trigo:[-14,-30,14,3],piedras:[-12,-8,12,3]};
  const F=(k,x,y)=>item(0,CAJA[k],x,y,FN[k]);
- const TI=temaImg();
+ const TI=temaImg();cara25(0,0,W,H);
  if(TI){
-  const SP=(id,h0,h1,cuan)=>{const q=TI.c[id],r=q[2]/q[3];
-   return {caja:[-h1*r/2-2,-h1-2,h1*r/2+2,5],fn:(x,y)=>{const h=h0+rng()*(h1-h0),w=h*r;c.save();c.imageSmoothingQuality='high';c.translate(x,y+3);if(rng()<.5&&!cuan)c.scale(-1,1);c.drawImage(TI.adornos,q[0],q[1],q[2],q[3],-w/2,-h,w,h);c.restore();return w*.9}}};
-  const D={tree:SP('arbol',84,116),pine:SP('pino',84,118),bush:SP('arbusto',20,28),rock:SP('roca',18,30),rubble:SP('piedras',10,15),wall:SP('tronco',22,30),tuft:SP('mata',15,22),pasto:SP('mata',9,14),
+  const SP=(id,h0,h1,cuan,fondo=6)=>{const q=TI.c[id],r=q[2]/q[3];
+   return {caja:[-h1*r/2-2,-h1-2-fondo,h1*r/2+2+fondo,5],fn:(x,y)=>{const h=h0+rng()*(h1-h0),w=h*r;c.save();c.imageSmoothingQuality='high';c.translate(x+fondo*.86,y+3-fondo);if(rng()<.5&&!cuan)c.scale(-1,1);c.drawImage(TI.adornos,q[0],q[1],q[2],q[3],-w/2,-h,w,h);c.restore();return w*.9}}};
+  const D={tree:SP('arbol',80,108,0,12),pine:SP('pino',80,108,0,12),bush:SP('arbusto',20,28),rock:SP('roca',18,30),rubble:SP('piedras',10,15),wall:SP('tronco',22,30),tuft:SP('mata',15,22),pasto:SP('mata',9,14),
    trigo:SP('flores',18,23),piedras:SP('piedras',7,11),flor:SP('flor',18,24),maleza:SP('arbustoG',24,36),stakes:SP('hongo',15,24),lamp:SP('pino',70,100),booth:SP('arbustoG',30,42),pillar:SP('arbol',70,100)};
   for(const k in D){FN[k]=D[k].fn;CAJA[k]=D[k].caja}
   const q=TI.c.cerca;   /* la cerca se repite a lo largo */
@@ -5414,7 +5454,7 @@ function paintDecor(seed){
  for(const p of pend[0]){sg.putImageData(p.img,0,0);tctx.drawImage(SC,0,0,p.img.width,p.img.height,p.X,p.Y,p.img.width,p.img.height)}
  c=tctx;tctx.save();
  const enSala=(x,y)=>CASAS.some(C=>x>=C.bx0-6&&x<=C.bx1+6&&y>=C.by0-2&&y<=C.by1+6);
- if(TI)briznas(TI,enSala);
+ if(TI&&TI.linea)briznas(TI,enSala);
  for(const [caja,x,y,fn,cuelga] of cola){
   if(enSala(x,y))continue;
   try{fn(x,y)}catch(e){}
@@ -5523,7 +5563,8 @@ function carve(cx,cy,r,fx){
  tctx.restore();
  /* el canto nuevo se ilumina como el resto del terreno (relieve, luz, pared lateral) */
  {const m=L25.R+4;let bx0=1e9,bx1=-1e9;for(const p of pts){if(p[0]<bx0)bx0=p[0];if(p[0]>bx1)bx1=p[0]}
-  luz25Pinta(Math.floor(bx0)-m,y0-m,Math.ceil(bx1)+m+1,y1+m+L25.THK+1)}
+  luz25Pinta(Math.floor(bx0)-m,y0-m,Math.ceil(bx1)+m+1,y1+m+L25.THK+1);
+  if(cara)cara25(Math.floor(bx0)-8,y0-28,Math.ceil(bx1)+26,y1+8)}
  tctx.save();
  tctx.globalCompositeOperation='source-atop';
  /* tizne general, pegado al borde y hacia afuera */
@@ -10586,6 +10627,7 @@ function draw(t,dt){
  for(const C of CASAS)if(C.bx1>=vx0&&C.bx0<=vx1&&C.by1>=vy0&&C.by0<=vy1)ctx.drawImage(salaFondo(C),C.bx0,C.by0);
  for(const p of parts)if(p.k===6&&p.z<0)dibTerron(p);   /* tierra que cae por detrás del terreno */
  ctx.globalAlpha=1;
+ if(cara&&vx1>vx0&&vy1>vy0)ctx.drawImage(cara,vx0,vy0,vx1-vx0,vy1-vy0,vx0,vy0,vx1-vx0,vy1-vy0);
  if(vx1>vx0&&vy1>vy0)ctx.drawImage(terr,vx0,vy0,vx1-vx0,vy1-vy0,vx0,vy0,vx1-vx0,vy1-vy0);
  for(const C of salasVis)if(C.bx1>=vx0&&C.bx0<=vx1&&C.by1>=vy0&&C.by0<=vy1)ctx.drawImage(salaVista(C),C.bx0,C.by0);
  for(const m of world.mines){if(m.oc&&m.oc-1!==mySlot&&!m.trig&&!(st&&st.over))continue;if(oculto(m.x,m.y-3))continue;ctx.save();ctx.translate(m.x,m.y);if(m.oc)ctx.globalAlpha=.55;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,0,8,2,0,0,6.283);ctx.fill();ctx.fillStyle='#4a4f56';ctx.strokeStyle='#14181c';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-8,0);ctx.quadraticCurveTo(-8,-8,0,-8);ctx.quadraticCurveTo(8,-8,8,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#34383e';for(const sx of[-6,0,6]){ctx.fillRect(sx-1.2,-10.4,2.4,3);}ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.ellipse(-3,-5.2,2.6,1.2,-.4,0,6.283);ctx.fill();ctx.fillStyle=(Math.floor(t*(m.trig?12:2))%2)?'#ff3030':'#6a1a1a';ctx.beginPath();ctx.arc(0,-4.4,1.9,0,6.283);ctx.fill();ctx.restore()}
