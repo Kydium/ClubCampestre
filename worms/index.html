@@ -9298,9 +9298,10 @@ function poseDe(w,A){
    dibujo por código de siempre. Coordenadas: [x, y, ancho, alto] en el archivo. */
 const PIEZAS={zorro:{src:'piezas/zorro.webp',
  c:{normal:[4,4,153,147],dolor:[161,4,152,147],feliz:[317,4,151,147],dormida:[472,4,153,147],muerta:[4,155,152,148],cuerpo:[160,155,119,126],brazo:[283,155,94,118],pierna:[381,155,86,126],cola:[471,155,119,130]}},
- /* suelto:1 = torso limpio y brazo/pierna rectos (hombro y cadera arriba): el formato bueno para los demás animales */
- rabbit:{src:'piezas/rabbit.webp',suelto:1,l0:153,pompon:'#fff3e2',
- c:{normal:[4,4,138,161],dolor:[146,4,139,161],feliz:[289,4,141,161],dormida:[434,4,141,162],muerta:[4,170,140,162],cuerpo:[148,170,121,133],brazo:[273,170,62,149],pierna:[339,170,87,141]}}};
+ /* suelto:1 = piezas ya a su tamaño real (medido en el personaje armado): todas se dibujan a la misma escala e.
+    hom/cad = hombro y cadera [cercano, lejano], tor = pie del torso, cab = base de la cabeza, col = donde nace la cola */
+ rabbit:{src:'piezas/rabbit.webp',suelto:1,e:.085,l0:160,hom:[-4.1,-11.2,3.7,-11],cad:[-2.8,-5.2,2.5,-5.2],tor:[-.1,-3.7],cab:[-1.1,-12.2],col:[-4.4,-6.9],cr:-1.05,
+ c:{"normal":[4,4,203,227],"dolor":[211,4,203,227],"feliz":[418,4,203,227],"dormida":[625,4,203,229],"muerta":[4,237,204,229],"cuerpo":[212,237,114,119],"brazo":[330,237,48,88],"pierna":[382,237,71,78],"cola":[457,237,75,71]}}};
 for(const k in PIEZAS){const p=PIEZAS[k],i=new Image();i.onload=()=>{p.img=i;p.ok=1};i.src=p.src}
 /* color de pelaje elegido (o veneno): se tiñe una vez y se guarda */
 function piezasDe(sp,w){
@@ -9313,7 +9314,7 @@ function piezasDe(sp,w){
   g.putImageData(D,0,0)}catch(e){return p.img}
  return p.tin[c]=cv2}
 function drawPiezas(w,t,active,A,sp){
- const p=PIEZAS[sp],im=piezasDe(sp,w),C=p.c,g=ctx,pose=poseDe(w,A),{hitk,die,est,ph,idn}=A,E=.127;
+ const p=PIEZAS[sp],im=piezasDe(sp,w),C=p.c,g=ctx,pose=poseDe(w,A),{hitk,die,est,ph,idn}=A,E=p.e||.127;
  const duerme=pose==='duerme',resp=Math.sin(ph)*.35*(duerme?2:1),cic=w.mv?Math.sin(t*15+idn):0;
  /* pieza: la coloca con su punto de giro (px, py: fracción de la pieza) en (x, y) */
  const pz=(k,x,y,px,py,rot,s,flip)=>{const c=C[k],q=E*(s||1);g.save();g.translate(x,y);if(rot)g.rotate(rot);g.scale(flip?-q:q,q);g.drawImage(im,c[0],c[1],c[2],c[3],-c[2]*px,-c[3]*py,c[2],c[3]);g.restore()};
@@ -9321,19 +9322,17 @@ function drawPiezas(w,t,active,A,sp){
  const aire=pose==='salta';
  let brazos=null;
  if(p.suelto){
-  const m=Math.sin(t*1.7+idn)*.09,hip=-6.6;
-  if(p.pompon){g.save();g.translate(-6.6,-5.6);g.rotate(w.mv?cic*.15:m);g.fillStyle='#0a0705';g.beginPath();for(const q of[[0,0,2.9],[-1.6,-1.2,2],[-1.7,1,1.9],[0,-1.8,2]]){g.moveTo(q[0]+q[2]+.6,q[1]);g.arc(q[0],q[1],q[2]+.6,0,6.283)}g.fill();g.fillStyle=p.pompon;g.beginPath();for(const q of[[0,0,2.9],[-1.6,-1.2,2],[-1.7,1,1.9],[0,-1.8,2]]){g.moveTo(q[0]+q[2],q[1]);g.arc(q[0],q[1],q[2],0,6.283)}g.fill();g.restore()}
-  else if(C.cola)pz('cola',-4.4,-4.4-resp*.3,p.cx||.5,.95,-.5+(w.mv?Math.sin(t*9+idn)*.2:m)-(aire?.35:0),p.ce||.8);
-  /* brazo: giro 0 = colgando; positivo = hacia atrás */
-  const bz=(x,rot,s)=>pz('brazo',x,-13-resp*.4,.5,.12,rot,s||.5);
-  const apunta=pose==='apunta';
-  if(!apunta&&pose!=='celebra')bz(4.6,aire?-1.9:-.28-cic*.45);
-  const pierna=(x,f)=>pz('pierna',x,hip+(aire?-.6:-Math.max(0,f)*1.1),.4,.13,aire?(x<0?.6:-.4):-f*.45,.44);
-  pierna(3.1,-cic);pierna(-2.2,cic);
-  const c=C.cuerpo,s=.82,cy=-2.9-resp*.2;pz('cuerpo',.3,cy,.5,1,0,s);
-  vestir(g,{x:.3,y:cy-c[3]*E*s*.47,rx:c[2]*E*s*.47,ry:c[3]*E*s*.47,rot:0,OL:'#111'},w);
-  if(pose==='celebra'){const z=Math.sin(t*12)*.18;brazos=()=>{bz(-5.4,2.5+z,.54);bz(6.2,-2.5-z,.54)}}
-  else if(!apunta){const r0=duerme?-.5:aire?1.9:.2+cic*.45;if(aire)brazos=()=>bz(-4.8,r0);else bz(-4.6,r0)}
+  const m=Math.sin(t*1.7+idn)*.09,h=p.hom,k=p.cad,apunta=pose==='apunta',ry=-resp*.35;
+  if(C.cola)pz('cola',p.col[0],p.col[1]+ry,.5,.93,(p.cr||0)+(w.mv?Math.sin(t*9+idn)*.2:m)-(aire?.3:0));
+  /* brazo y pierna: giro 0 = colgando recto; positivo = hacia atrás */
+  const bz=(x,y,rot)=>pz('brazo',x,y+ry,.5,.17,rot);
+  if(!apunta&&pose!=='celebra')bz(h[2],h[3],aire?-1.7:-.2-cic*.55);
+  const pierna=(x,y,f,ab)=>pz('pierna',x,y+(aire?-.7:-Math.max(0,f)*1.2),.38,.2,aire?ab:-f*.5);
+  pierna(k[2],k[3],-cic,-.45);pierna(k[0],k[1],cic,.6);
+  const c=C.cuerpo;pz('cuerpo',p.tor[0],p.tor[1]+ry*.4,.5,1,0);
+  vestir(g,{x:p.tor[0],y:p.tor[1]-c[3]*E*.46,rx:c[2]*E*.46,ry:c[3]*E*.46,rot:0,OL:'#111'},w);
+  if(pose==='celebra'){const z=Math.sin(t*12)*.18;brazos=()=>{bz(h[0]-.9,h[1]+.3,2.45+z);bz(h[2]+1.3,h[3]+.3,-2.45-z)}}
+  else if(!apunta){const r0=duerme?-.45:aire?1.7:.14+cic*.55;if(aire)brazos=()=>bz(h[0],h[1],r0);else bz(h[0],h[1],r0)}
  }else{
  /* cola, detrás: se menea desde la base */
  pz('cola',-4.6,-4.2-resp*.3,.3,.93,(w.mv?Math.sin(t*9+idn)*.2:Math.sin(t*1.7+idn)*.09)-(aire?.35:0),.86,1);
@@ -9356,7 +9355,7 @@ function drawPiezas(w,t,active,A,sp){
  /* cabeza según lo que le pasa */
  const parp=(Math.floor(t*10+idn*13)%52===0);
  const cara=pose==='muerto'?'muerta':(hitk>.05||pose==='mareo')?'dolor':pose==='celebra'?'feliz':(duerme||parp)?'dormida':'normal';
- const hx=1.1+resp*.2+cic*.4,hy=-13.2-resp*.5+(duerme?1:0),mira=active?clamp((w.aim||0)/70,-1,1)*-.16:0;
+ const hx=(p.cab?p.cab[0]:1.1)+resp*.2+cic*.4,hy=(p.cab?p.cab[1]-1.2:-13.2)-resp*.5+(duerme?1:0),mira=active?clamp((w.aim||0)/70,-1,1)*-.16:0;
  if(!p.suelto&&pose==='celebra'){const s=Math.sin(t*12)*.18;brazos=()=>{pz('brazo',-4.6,-10.6,.62,.2,1.75+s,.62,1);pz('brazo',5.4,-10.6,.62,.2,-1.75-s,.62)}}
  g.save();g.translate(hx,hy);g.rotate(mira+cic*.05+hitk*.25+die*.3);
  pz(cara,.2,1.2,.5,1,0,1);
