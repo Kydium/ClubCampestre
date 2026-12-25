@@ -1036,7 +1036,7 @@ body:not(.desktop) #armWrap .r1x{position:absolute;right:0;bottom:calc(100% + 32
 <script>
 'use strict';
 /* ================= CONFIG / FIREBASE (mismo proyecto que Monopoly y Wolvevilles) ================= */
-const VER='20.84.0';try{document.getElementById('verTag').textContent='v'+VER}catch(e){}
+const VER='20.85.0';try{document.getElementById('verTag').textContent='v'+VER}catch(e){}
 const FBCFG={apiKey:"AIzaSyBfrs6B-j22O67pnUb5DYq5CevrIg0dtEs",authDomain:"project-349e4491-0828-4f64-bb5.firebaseapp.com",databaseURL:"https://project-349e4491-0828-4f64-bb5-default-rtdb.firebaseio.com",projectId:"project-349e4491-0828-4f64-bb5",storageBucket:"project-349e4491-0828-4f64-bb5.firebasestorage.app",messagingSenderId:"180444249462",appId:"1:180444249462:web:bdf189d171d908a0274e57"};
 let db=null;
 try{if(typeof firebase==='undefined')throw new Error('No cargó el SDK de Firebase. Revisa tu internet y recarga.');firebase.initializeApp(FBCFG);db=firebase.database()}catch(e){window.__fbErr=e.message}
@@ -2412,6 +2412,39 @@ function pintaPiezas(){
   for(let t=-AR;t<BA;t++)CP[(y+t)*W+x]=tmp[t+AR];
   for(let Y=y+BA;Y<Math.max(s,y)+BA+8+vn1(x*.045)*70+vn1(x*.21+7)*14&&Y<H;Y++)CP[Y*W+x]=0;   /* corte irregular: sin línea recta en la roca */
   y+=BA}
+ cierraPintado(TI,CP,M0)}
+/* el pasto pintado sobre un mapa de cualquier forma (continente, islas, cavernas…): una tira sin fin
+   que sigue la superficie y se afina donde el suelo se acaba o se vuelve pared */
+function pintaTiras(){
+ const TI=temaImg();if(!TI||!TI.pasto)return;
+ const b=TI.base||TI;if(!b.pastoPx){const c=document.createElement('canvas');c.width=b.pasto.width;c.height=b.pasto.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b.pasto,0,0);b.pastoPx=new Uint32Array(g.getImageData(0,0,c.width,c.height).data.buffer)}
+ const G=b.pastoPx,GW=b.pasto.width,GH=b.pasto.height,LIN=26,CP=new Uint32Array(W*H),E=PTB.estr,alb=PTB.alb,tramos=[];
+ let ab=[];
+ for(let x=0;x<W;x++){const sig=[];let air=0;
+  for(let y=0;y<H-2;y++){if(!mask[y*W+x]){air++;continue}
+   if((air>=12||(y<12&&air===y&&y>0))&&!(E&&E[y*W+x])&&!empinado(x,y)){
+    const k=ab.findIndex(q=>Math.abs(q[q.length-1][1]-y)<=6);let t;if(k>=0)t=ab.splice(k,1)[0];else tramos.push(t=[]);
+    t.push([x,y,air]);sig.push(t)}
+   air=0}
+  ab=sig}
+ let nT=0;
+ for(const t of tramos){const n=t.length;if(n<14)continue;nT++;
+  /* altura suavizada, para que la tira no copie los escalones de un píxel */
+  const S=new Float32Array(n);for(let i=0;i<n;i++){{let s=0,c=0;for(let q=Math.max(0,i-5);q<=Math.min(n-1,i+5);q++){s+=t[q][1];c++}S[i]=s/c}}
+  let u=(t[0][0]*1.7+t[0][1]*3.1)%GW;
+  const col=(X,yS,esc,air)=>{   /* una columna de la tira; esc<1 = afinada */
+   if(X<0||X>=W)return;const ux=((u|0)%GW+GW)%GW,y0=Math.round(yS);
+   for(let v=-Math.min(LIN,air);v<GH-LIN;v++){const sv=Math.round(v/esc)+LIN;if(sv<0||sv>=GH)continue;const Y=y0+v;if(Y<0||Y>=H)continue;
+    const c=G[sv*GW+ux],A=c>>>24;if(!A)continue;const i=Y*W+X,p=CP[i];if((p>>>24)>=A)continue;CP[i]=c}};
+  for(let i=0;i<n;i++){const d=Math.min(i,n-1-i),esc=d<16?.45+.55*Math.sqrt(d/16):1;
+   col(t[i][0],S[i],esc,t[i][2]);
+   if(i<n-1)u+=Math.min(1.9,Math.hypot(1,S[i+1]-S[i]))}
+  /* flecos que asoman un poco por el filo */
+  for(const [e0,dir] of [[0,-1],[n-1,1]]){for(let k=1;k<=5;k++){u+=1;const X=t[e0][0]+dir*k;if(X>0&&X<W-1&&!mask[Math.max(0,t[e0][1]-9)*W+X])col(X,S[e0]+k*.7,.42-k*.05,8)}}
+  /* sombra del pasto sobre la tierra */
+  for(let i=0;i<n;i++){const x=t[i][0],y=t[i][1];for(let k=8;k<86&&y+k<H;k++){const j=(y+k)*W+x;if(!mask[j])break;const f=1-.36*Math.exp(-(k-8)/22),c=alb[j];alb[j]=(0xff000000|(((c>>16)&255)*f)<<16|(((c>>8)&255)*f)<<8|(c&255)*f)>>>0}}}
+ cierraPintado(TI,CP,mask)}
+function cierraPintado(TI,CP,M0){
  /* se junta con lo pintado: lo sólido queda opaco; las puntas de pasto que asoman, sólo si tienen suelo debajo */
  const img=tctx.getImageData(0,0,W,H),d=new Uint32Array(img.data.buffer),alb=PTB.alb,CUT=20;
  for(let x=0;x<W;x++){let suelo=1e9;
@@ -2420,15 +2453,17 @@ function pintaPiezas(){
     if(A>=250)c=p;else if(A){const u=A/255,m=k=>Math.round(((p>>>k)&255)*u+((c>>>k)&255)*(1-u));c=(255<<24|m(16)<<16|m(8)<<8|m(0))>>>0}
     /* contorno oscuro donde la roca de relleno da al aire */
     if(TI.esCamp){const pasto=((c>>8)&255)>(c&255)*.92;let q=12;for(let k=1;k<11;k++)if((x>=k&&!mask[i-k])||(x<W-k&&!mask[i+k])||(y<H-k&&!mask[i+k*W])){q=k;break}
-      if(q<11&&!(pasto&&A)){const f=q<3?.32:.52+q*.045;c=(255<<24|(((c>>16)&255)*f)<<16|(((c>>8)&255)*f)<<8|(c&255)*f)>>>0}}
+      if(q<11&&!(pasto&&A)){const f=q<3?(TI.bio&&TI.bio.l?.1:.32):.52+q*.045;c=(255<<24|(((c>>16)&255)*f)<<16|(((c>>8)&255)*f)<<8|(c&255)*f)>>>0}}
     else if(A<128&&((x>2&&!mask[i-3])||(x<W-3&&!mask[i+3])||(y<H-3&&!mask[i+3*W])))c=0xff0a1420;
     alb[i]=c;d[i]=(c|0xff000000)>>>0}
    else d[i]=A&&!M0[i]&&(suelo-y<=CUT||((x>5&&mask[i-6])||(x<W-6&&mask[i+6])))?p:0}}
  PTB.pasto=new Uint8Array(W*H);
- for(let i=0;i<d.length;i++){const c=mask[i]?alb[i]:0;if(c&&((c>>8)&255)>(c&255)*(TI.esCamp?.92:1.15)&&((c>>16)&255)<((c>>8)&255)*.8)PTB.pasto[i]=1}
+ for(let i=0;i<d.length;i++){const c=mask[i]?alb[i]:0;if(c&&(OPS.length||(CP[i]>>>24)>128)&&((c>>8)&255)>(c&255)*(TI.esCamp?.92:1.15)&&((c>>16)&255)<((c>>8)&255)*.8)PTB.pasto[i]=1}
  if(TI.tn){const t=TI.tn;for(let i=0;i<d.length;i++)if(d[i]>>>24){const c=t(d[i]);d[i]=c;if(mask[i])alb[i]=c}
   if(!TI.sueloB){const S=PTB.suelo,N=new Uint32Array(S.length);for(let i=0;i<N.length;i++)N[i]=t(S[i]);TI.sueloB=N}
-  PTB.suelo=TI.sueloB}
+  PTB.suelo=TI.sueloB;
+  if(!TI.sueloCvB){const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d'),m=g.createImageData(1024,1024);new Uint32Array(m.data.buffer).set(TI.sueloB);g.putImageData(m,0,0);TI.sueloCvB=c}
+  sueloCv=TI.sueloCvB;const q=document.createElement('canvas');q.width=q.height=1024;const g=q.getContext('2d');g.drawImage(sueloCv,0,0);g.fillStyle='rgba(0,0,0,.34)';g.fillRect(0,0,1024,1024);paredTex=q}
  tctx.putImageData(img,0,0);PTB.ll.fill(0);PTB.fijo=mask.slice()}
 function genRoca(rng,seed,tipo){
  blkId=null;
@@ -3166,7 +3201,7 @@ function islandMap(rng,seed){
 function setupMap(opts,seed){
  vigas.length=0;ZONAS=[];MAPA.planos=[];MAPA.spawn=[];MAPA.tuneles=0;MAPA.sitiosPuente=[];
  const sz=opts.ter==='cueva'?({s:[2000,1050],m:[2700,1300],l:[3600,1600]}[opts.sz]||[2700,1300]):(SIZES[opts.sz]||SIZES.m);W=sz[0];H=sz[1];TH=THEMES[opts.th]||THEMES.pradera;
- MAPA.piezas=opts.ter==='piezas';OPS=null;PTB.fijo=null;
+ MAPA.piezas=opts.ter==='piezas';OPS=null;PTB.fijo=null;MAPA.pint=!!pintado();
  mask=new Uint8Array(W*H);
  terr=document.createElement('canvas');terr.width=W;terr.height=H;tctx=terr.getContext('2d');
  const rng=mulberry32(seed|0);blkId=null;
@@ -3353,15 +3388,16 @@ const TEMAIMG={pradera:{src:'terreno/pradera_',linea:0,
  c:{"arbol":[4,4,266,262],"pino":[274,4,164,269],"arbustoG":[442,4,261,175],"arbusto":[707,4,200,140],"flor":[911,4,100,104],"flores":[4,277,126,97],"mata":[134,277,164,109],"hongo":[302,277,109,104],"roca":[415,277,186,116],"piedras":[605,277,120,72],"cerca":[729,277,156,114],"tronco":[889,277,169,96]}}};
 for(const k in TEMAIMG){const t=TEMAIMG[k];t.n=0;for(const q of ['suelo','borde','adornos','estructuras','lejos','colinas','medias','nubesI','techo','piezas','roca']){const i=new Image();i.onload=()=>{t[q]=i;t.n++};i.src=t.src+q.replace('nubesI','nubes')+(q==='techo'?'.png':'.webp')}}
 /* los mapas por piezas llevan otra versión pintada (c_…); mientras no esté entera se usa la normal */
-{const t=TEMAIMG.pradera,L=['adornos','estructuras','piezas','roca','fondo','colinas','medias'];t.camp=null;let n=0;const im={};
+{const t=TEMAIMG.pradera,L=['adornos','estructuras','piezas','roca','fondo','colinas','medias','pasto'];t.camp=null;let n=0;const im={};
  for(const q of L){const i=new Image();i.onload=()=>{im[q]=i;if(++n===L.length)t.camp=Object.assign({},t,im,{esCamp:1,n:11,c:Object.assign({},t.c,t.co)})};i.src=t.src+'c_'+q+'.webp'}}
 /* tema con el que se eligen estructuras y adornos: los mapas por piezas usan siempre los dibujos del prado */
 function temaDib(){return MAPA.piezas?'pradera':temaKey()}
+/* juego de dibujos pintados completo (o null si aún no ha cargado) */
+function pintado(){const t=TEMAIMG.pradera,b=t.camp;if(b&&!b.listo&&t.n===11){for(const k of ['suelo','borde','lejos','nubesI','techo'])b[k]=t[k];b.listo=1}return b&&b.listo?b:null}
+/* MAPA.pint se decide al crear el mapa: así un mapa entero va pintado o entero como antes, nunca mezclado */
 function temaImg(){
- if(!MAPA.piezas){const t=TEMAIMG[temaKey()];return t&&t.n===11?t:null}
- const t=TEMAIMG.pradera,b=t.camp;
- if(b){if(!b.listo&&t.n===11){for(const k of ['suelo','borde','lejos','nubesI','techo'])b[k]=t[k];b.listo=1}if(b.listo)return bioma(b)}
- return t.n===11?t:null}
+ if(MAPA.pint){const b=pintado();if(b)return bioma(b)}
+ const t=MAPA.piezas?TEMAIMG.pradera:TEMAIMG[temaKey()];return t&&t.n===11?t:null}
 /* ================= BIOMAS DE LOS MAPAS POR PIEZAS =================
    Un solo juego de dibujos para los 13 temas: se recolorea aquí, sin bajar nada
    más. Cada color del dibujo se clasifica (pasto, tierra, piedra, hojas) y se
@@ -3391,7 +3427,7 @@ function tinte(b){
    const mx=Math.max(r,g,z),ve=ss(.86,.98,g/Math.max(1,r))*ss(.9,.72,z/Math.max(1,g))*ss(18,40,mx),ho=ve*ss(1.35,1.7,g/Math.max(1,r)),sa=(mx-Math.min(r,g,z))/Math.max(1,mx),pi=ss(.42,.28,sa);
    const o=k=>{const n=D[l+k]*(1-pi)+S[l+k]*pi,y=G[l+k]*(1-ho)+Ho[l+k]*ho;return Math.round(n*(1-ve)+y*ve)};
    let R=o(0),V=o(1),A=o(2);
-   if(b.l&&l<78&&l>12&&ve<.3&&pi<.5){const f=ss(12,30,l)*ss(78,48,l)*.85;R=Math.round(R+(255-R)*f);V=Math.round(V+(104-V)*f);A=Math.round(A+(24-A)*f)}
+   if(b.l&&l<78&&l>33&&ve<.3&&pi<.5){const f=ss(33,45,l)*ss(78,60,l)*.75;R=Math.round(R+(255-R)*f);V=Math.round(V+(104-V)*f);A=Math.round(A+(24-A)*f)}
    v=A<<16|V<<8|R;if(memo.size<90000)memo.set(q,v)}
   return ((c&0xff000000)|v)>>>0}}
 function bioma(b){
@@ -3415,7 +3451,7 @@ function silueta(q,esp){
  return esp?q.silE:q.sil}
 function texSuelo(T,mat,N){
  const TI=T===TH&&temaImg();
- if(TI&&MAPA.piezas){const kr=TI.esCamp?'rocaC':'roca';if(_texC[kr])return _texC[kr];const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d',{willReadFrequently:true}).drawImage(TI.roca,0,0,N,N);c._lisa=1;return _texC[kr]=c}
+ if(TI&&(MAPA.piezas||TI.esCamp)){const kr=TI.esCamp?'rocaC':'roca';if(_texC[kr])return _texC[kr];const c=document.createElement('canvas');c.width=c.height=N;c.getContext('2d',{willReadFrequently:true}).drawImage(TI.roca,0,0,N,N);c._lisa=1;return _texC[kr]=c}
  if(TI){const k0='is'+temaKey()+N;if(_texC[k0])return _texC[k0];
   const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';
   for(let i=0;i<8;i++)g.drawImage(TI.suelo,(i&1)*N/2,(i>>1)*N/4,N/2,N/4);
@@ -3844,6 +3880,7 @@ function texRoca(texC,TS32){
   out[i]=(v&0xff000000)|((b>255?255:b|0)<<16)|((g>255?255:g|0)<<8)|(r>255?255:r|0)}
  texC._roca=out;return out}
 function paintTerrain(){
+ if(MAPA.pint&&!MAPA.piezas){OPS=[];OPS.m0=mask;PTB.fijo=mask}   /* pintado: pasto y luz los pone pintaTiras() */
  const T=TH,mat=MATS[temaDib()]||'tierra',TN=1024,BH=64;
  if(!PTB.img||PTB.w!==W||PTB.h!==H){PTB.img=tctx.createImageData(W,H);PTB.w=W;PTB.h=H}
  const img=PTB.img,d=img.data;d.fill(0);
@@ -3964,6 +4001,7 @@ function paintTerrain(){
  tctx.clearRect(0,0,W,H);
  luzDia(luzMin(),true);luzRelloj=Date.now();luzTintV=LUZD.tint.slice();luzRelY=-1;
  luz25Pinta(0,0,W,H);
+ if(MAPA.pint&&!MAPA.piezas)pintaTiras();
 }
 /* ================= LUZ 2.5D =================
    El terreno se ilumina por píxel como una losa con volumen: la distancia al
@@ -4163,6 +4201,15 @@ function paintStructures(seed,fase){estrPos=[];
  let pend=null,pidAct=null,zocalo=false;const ESCE=1.44;
  const marcaEstr=st=>{if(!PTB.estr)return;const {x0,y0,w,h,d}=st,E=PTB.estr;for(let yy=0;yy<h;yy++){const my=y0+yy;if(my<0||my>=H)continue;const o=my*W;for(let xx=0;xx<w;xx++){const mx=x0+xx;if(mx<0||mx>=W)continue;if(d[(yy*w+xx)*4+3]>20)E[o+mx]=1}}};
  const marcaStamp=st=>{const {x0,y0,w,h,d}=st;for(let yy=0;yy<h;yy++){const my=y0+yy;if(my<0||my>=H)continue;const o=my*W;for(let xx=0;xx<w;xx++){const mx=x0+xx;if(mx<0||mx>=W)continue;if(d[(yy*w+xx)*4+3]>150)mask[o+mx]=1}}};
+ /* pátina: textura, desgaste y tono del bioma sobre las estructuras de color plano, para que casen con la roca pintada */
+ const patina=(c,sx,f)=>{const TI=temaImg(),R=_texC.rocaC;if(!TI||!TI.esCamp||!R)return c;
+  const q=document.createElement('canvas'),w=q.width=c.width,h=q.height=c.height,g=q.getContext('2d');g.drawImage(c,0,0);
+  if(!R._gris){const k=document.createElement('canvas');k.width=k.height=1024;const kg=k.getContext('2d',{willReadFrequently:true});kg.drawImage(R,0,0);const im=kg.getImageData(0,0,1024,1024),d=im.data;let s=0;for(let i=0;i<d.length;i+=16)s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;const m=s/(d.length/16);for(let i=0;i<d.length;i+=4){const v=clamp(128+(d[i]*.3+d[i+1]*.59+d[i+2]*.11-m)*1.15,0,255);d[i]=d[i+1]=d[i+2]=v}kg.putImageData(im,0,0);R._gris=k}
+  const ox=-((sx*7)%500+500)%500;g.globalCompositeOperation='saturation';g.globalAlpha=.34;g.fillStyle='#808080';g.fillRect(0,0,w,h);
+  g.globalCompositeOperation='soft-light';g.globalAlpha=.8*f;g.drawImage(R._gris,ox,ox);g.globalCompositeOperation='multiply';g.globalAlpha=.2*f;g.drawImage(R._gris,ox-180,ox+90-200);
+  /* más oscuro y sucio hacia el pie */
+  g.globalAlpha=1;const s=g.createLinearGradient(0,0,0,h);s.addColorStop(0,'rgba(255,246,226,1)');s.addColorStop(.55,'rgba(232,220,200,1)');s.addColorStop(1,'rgba(176,156,136,1)');g.fillStyle=s;g.fillRect(0,0,w,h);
+  g.globalCompositeOperation='destination-in';g.drawImage(c,0,0);return q};
  const pintaStamp=st=>{const {x0,y0,w,h,c,g}=st;
   marcaEstr(st);
   if(st.im){try{const ex=extruir(g,w,h,{D:18,dx:C25.dx,dy:C25.dy,y0:st.sinT||0});tctx.drawImage(ex.c,x0,y0-ex.oy)}catch(e){}tctx.drawImage(c,x0,y0);return}
@@ -4175,8 +4222,8 @@ function paintStructures(seed,fase){estrPos=[];
    qg.fillStyle=col;qg.fillRect(0,0,w,h);return q};
   const sombra=tono('rgba(14,11,7,.24)');
   tctx.drawImage(sombra,x0+14,y0+6);
-  try{const ex=extruir(g,w,h);tctx.drawImage(ex.c,x0,y0-ex.oy)}catch(e){}
-  tctx.drawImage(c,x0,y0)};
+  try{const ex=extruir(g,w,h);tctx.drawImage(MAPA.pint?patina(ex.c,x0,.75):ex.c,x0,y0-ex.oy)}catch(e){}
+  tctx.drawImage(MAPA.pint?patina(c,x0,1):c,x0,y0)};
  const stamp=(x0,y0,w,h,fn)=>{
   /* las estructuras salen un 20% más grandes (se escala respecto a su pie) */
   const P=pidAct,k=(P&&!P.puente&&!zocalo)?ESCE:1,ax=P?P.cx:0,ay=P?P.gy:0;
@@ -8575,7 +8622,9 @@ function rayosLuz(cw,ch,s,t){
 function drawBackdrop(cw,ch,s,t){
  if(typeof MAPA!=='undefined'&&MAPA.cueva){   /* caverna: sin cielo, pared de roca oscura con parallax */
   ctx.fillStyle='#120d0a';ctx.fillRect(0,0,cw,ch);
-  const p=rocaPatron();ctx.save();ctx.globalAlpha=.55;ctx.translate(-(cam.x*s*.35)%192,-(cam.y*s*.35)%192);ctx.scale(2,2);ctx.fillStyle=p;ctx.fillRect(-96,-96,cw/2+200,ch/2+200);ctx.restore();
+  const TC=temaImg();
+  if(TC&&TC.esCamp&&(TC.sueloCvB||_texC.rocaC)){const im=TC.sueloCvB||_texC.rocaC,k=1.5*Math.max(.6,Math.min(1.2,s)),L=1024*k;ctx.save();ctx.globalAlpha=.34;for(let y=((-cam.y*s*.35)%L+L)%L-L;y<ch;y+=L)for(let x=((-cam.x*s*.35)%L+L)%L-L;x<cw;x+=L)ctx.drawImage(im,x,y,L+1,L+1);ctx.restore()}
+  else{const p=rocaPatron();ctx.save();ctx.globalAlpha=.55;ctx.translate(-(cam.x*s*.35)%192,-(cam.y*s*.35)%192);ctx.scale(2,2);ctx.fillStyle=p;ctx.fillRect(-96,-96,cw/2+200,ch/2+200);ctx.restore()}
   const v=ctx.createRadialGradient(cw/2,ch*.45,ch*.2,cw/2,ch*.45,Math.max(cw,ch)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.65)');ctx.fillStyle=v;ctx.fillRect(0,0,cw,ch);
   return}
  const k=ch+TH.sky[0];
@@ -11708,21 +11757,9 @@ function buildThemeCards(){
  const el=$('thg');if(el.children.length)return;
  el.innerHTML=THKEYS.map(k=>`<div class="thc" data-k="${k}"><canvas width="320" height="176"></canvas>${(THN[k]||k).replace(/^[^\wÁ-ú]+/,'')}</div>`).join('');
  el.querySelectorAll('.thc').forEach(d=>previewTheme(d.querySelector('canvas'),d.dataset.k));
- /* luego, una a una y sin bloquear, cada ficha se cambia por un mapa de verdad
-    de ese tema (pequeño y con semilla fija) para que se vean sus estructuras */
- const L=[...el.querySelectorAll('.thc')];let i=0;
- const sig=()=>{if(i>=L.length||inGame){renderMapPreview(true);return}
-  const d=L[i++],c=d.querySelector('canvas'),g=c.getContext('2d');
-  const wy0=world.waterY;
-  try{MAPA.piezas=false;OPS=null;PTB.fijo=null;W=620;H=340;TH=THEMES[d.dataset.k]||THEMES.pradera;mask=new Uint8Array(W*H);MAPA.spawn=[];MAPA.planos=[];MAPA.sitiosPuente=[];ZONAS=[];
-   for(let x=0;x<W;x++){const top=Math.round(262+Math.sin(x*.012)*6+vn1(x*.03)*6);for(let y=top;y<H;y++)mask[y*W+x]=1}
-   terr=document.createElement('canvas');terr.width=W;terr.height=H;tctx=terr.getContext('2d');world.waterY=9999;
-   paintStructures(97,1);paintTerrain();paintStructures(97);paintDecor(31);
-   const sg=g.createLinearGradient(0,0,0,c.height);sg.addColorStop(0,TH.sky[0]);sg.addColorStop(1,TH.sky[1]);g.fillStyle=sg;g.fillRect(0,0,c.width,c.height);
-   const k=c.width/W;g.drawImage(terr,0,c.height-H*k,W*k,H*k)}catch(e){}
-  world.waterY=wy0;
-  setTimeout(sig,30)};
- setTimeout(sig,400);
+ /* la ficha definitiva es una captura del bioma ya pintado (terreno/ficha_*.webp) */
+ el.querySelectorAll('.thc').forEach(d=>{const i=new Image();i.onload=()=>{const c=d.querySelector('canvas');c.getContext('2d').drawImage(i,0,0,c.width,c.height)};i.src='terreno/ficha_'+d.dataset.k+'.webp'});
+ setTimeout(()=>renderMapPreview(true),60);
 }
 /* Vista previa del mapa de verdad: se genera con la misma semilla y ajustes
    que usará la partida, así que lo que ves en la sala es lo que vas a jugar. */
