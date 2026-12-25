@@ -2182,6 +2182,10 @@ function reduce(S,a){
        if(pl&&!pl.bankrupt&&play)applyCard(S,pl,cd.k,list[cd.ci]);else setEnd(S);}
       return true;
     case 'cash':if(!host||S.phase!=='lobby')return'No permitido';if(![1000,1500,2000,3000].includes(a.v))return'Valor inválido';S.cash=a.v;return true;
+    case 'takeHost':{
+      if(me.bot||me.left)return'No permitido';const h=P(S,S.host);
+      if(h&&!h.left&&a.from!==S.host)return'El anfitrión cambió';
+      S.host=by;LOG(S,`👑 ${me.name} toma el mando de la sala`);return true;}
     case 'addbot':{
       if(!host||S.phase!=='lobby')return'Solo el anfitrión, en la sala de espera';
       if(S.players.length>=6)return'La sala está llena';
@@ -3715,6 +3719,12 @@ function botTick(){
   botAt=now+2500;            /* si no entra, se reintenta */
   const a=botMove(S,who);if(a)dispatch(Object.assign(a,{by:who,bot:1}));
 }
+function hostWatch(){
+  if(!S||!ready||ui.quiet||!connected||inflight||ui.onReady!==true||S.phase!=='play'||S.host===me)return;
+  const h=P(S,S.host);if(h&&!h.left&&(isOnStrict(S.host)||!ui.offSince[S.host]||Date.now()-ui.offSince[S.host]<15000))return;
+  if(botDriver()===me)D('takeHost',{from:S.host});
+}
+setInterval(()=>{try{hostWatch();}catch(e){console.error(e);}},3000);
 setInterval(()=>{try{botTick();}catch(e){console.error(e);}},150);
 
 /* ---------- render ---------- */
@@ -3825,14 +3835,17 @@ async function serverLeave(type){
   }
   /* si en la sala de espera no queda nadie conectado más que yo, la sala se borra entera de Firebase */
   const wipe=S&&S.phase==='lobby'&&!S.players.some(p=>p.id!==pid&&isOnStrict(p.id));
+  ui.quiet=true;   /* mientras se sale no se juega por los bots ni se redibuja la sala */
   for(let k=0;k<40&&inflight;k++)await new Promise(r=>setTimeout(r,100));
-  let err=null,r=null;
+  let err=null,r=null,gone=false;
   try{
+   for(let k=0;k<4;k++){
     r=await tmo(ref.transaction(cur=>{
-      err=null;
-      if(!cur||!cur.s)return;
+      err=null;gone=false;
+      if(cur===null)return null;      /* sin datos en caché: Firebase reintenta con el valor real */
+      if(!cur.s)return;
       const st=JSON.parse(cur.s);
-      if(!P(st,pid))return;
+      if(!P(st,pid)){gone=true;return;}
       const res=reduce(st,{t:type,by:pid});
       if(res!==true){err=res||'No se pudo salir';return;}
       if(wipe)st.__del=true;
@@ -3840,7 +3853,11 @@ async function serverLeave(type){
       st.n=(st.n||0)+1;
       return{s:JSON.stringify(st),u:Date.now()};
     }),10000);
-  }catch(e){toast('⚠️ No se pudo salir de la sala: '+errMsg(e),4000);return;}
+    if((r&&r.committed)||err||gone)break;
+    await new Promise(q=>setTimeout(q,400));
+   }
+  }catch(e){ui.quiet=false;toast('⚠️ No se pudo salir de la sala: '+errMsg(e),4000);return;}
+  ui.quiet=false;
   if(err){toast('⚠️ '+err);return;}
   if(r&&r.committed&&r.snapshot){const v=r.snapshot.val();if(v&&v.s){try{pushIndex(JSON.parse(v.s));}catch(e){}}else if(!v)dropIndex(c0);}
   leaveLocal(null,true);
