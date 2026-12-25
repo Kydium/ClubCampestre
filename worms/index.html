@@ -1036,7 +1036,7 @@ body:not(.desktop) #armWrap .r1x{position:absolute;right:0;bottom:calc(100% + 32
 <script>
 'use strict';
 /* ================= CONFIG / FIREBASE (mismo proyecto que Monopoly y Wolvevilles) ================= */
-const VER='20.83.0';try{document.getElementById('verTag').textContent='v'+VER}catch(e){}
+const VER='20.84.0';try{document.getElementById('verTag').textContent='v'+VER}catch(e){}
 const FBCFG={apiKey:"AIzaSyBfrs6B-j22O67pnUb5DYq5CevrIg0dtEs",authDomain:"project-349e4491-0828-4f64-bb5.firebaseapp.com",databaseURL:"https://project-349e4491-0828-4f64-bb5-default-rtdb.firebaseio.com",projectId:"project-349e4491-0828-4f64-bb5",storageBucket:"project-349e4491-0828-4f64-bb5.firebasestorage.app",messagingSenderId:"180444249462",appId:"1:180444249462:web:bdf189d171d908a0274e57"};
 let db=null;
 try{if(typeof firebase==='undefined')throw new Error('No cargó el SDK de Firebase. Revisa tu internet y recarga.');firebase.initializeApp(FBCFG);db=firebase.database()}catch(e){window.__fbErr=e.message}
@@ -2379,7 +2379,8 @@ function genPiezas(rng,seed){
    busca la costura que menos se nota (el camino de menor diferencia). */
 function pintaPiezas(){
  const TI=temaImg();if(!TI||!OPS)return;
- const PZ=TI.pz;if(!TI.pzPx){const c=document.createElement('canvas');c.width=TI.piezas.width;c.height=TI.piezas.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(TI.piezas,0,0);TI.pzPx=new Uint32Array(g.getImageData(0,0,c.width,c.height).data.buffer);TI.pzW=c.width}
+ const PZ=TI.pz;if(!TI.pzPx&&TI.base)TI.pzPx=TI.base.pzPx,TI.pzW=TI.base.pzW;
+ if(!TI.pzPx){const c=document.createElement('canvas');c.width=TI.piezas.width;c.height=TI.piezas.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(TI.piezas,0,0);TI.pzPx=new Uint32Array(g.getImageData(0,0,c.width,c.height).data.buffer);TI.pzW=c.width;if(TI.base){TI.base.pzPx=TI.pzPx;TI.base.pzW=TI.pzW}}
  const AT=TI.pzPx,AW=TI.pzW,CP=new Uint32Array(W*H),M0=OPS.m0,Z=93,F=12;
  for(const o of OPS){const q=PZ[o.n],w=o.w,h=o.h,px=(x,y)=>AT[(q[1]+y)*AW+q[0]+(o.esp?w-1-x:x)];
   let cor=null;
@@ -2409,7 +2410,7 @@ function pintaPiezas(){
   for(let t=-AR;t<BA;t++)tmp[t+AR]=CP[(s+t)*W+x];
   for(let t=-AR;t<0;t++)CP[(s+t)*W+x]=0;
   for(let t=-AR;t<BA;t++)CP[(y+t)*W+x]=tmp[t+AR];
-  for(let Y=y+BA;Y<Math.max(s,y)+BA+34&&Y<H;Y++)CP[Y*W+x]=0;
+  for(let Y=y+BA;Y<Math.max(s,y)+BA+8+vn1(x*.045)*70+vn1(x*.21+7)*14&&Y<H;Y++)CP[Y*W+x]=0;   /* corte irregular: sin línea recta en la roca */
   y+=BA}
  /* se junta con lo pintado: lo sólido queda opaco; las puntas de pasto que asoman, sólo si tienen suelo debajo */
  const img=tctx.getImageData(0,0,W,H),d=new Uint32Array(img.data.buffer),alb=PTB.alb,CUT=20;
@@ -2423,6 +2424,11 @@ function pintaPiezas(){
     else if(A<128&&((x>2&&!mask[i-3])||(x<W-3&&!mask[i+3])||(y<H-3&&!mask[i+3*W])))c=0xff0a1420;
     alb[i]=c;d[i]=(c|0xff000000)>>>0}
    else d[i]=A&&!M0[i]&&(suelo-y<=CUT||((x>5&&mask[i-6])||(x<W-6&&mask[i+6])))?p:0}}
+ PTB.pasto=new Uint8Array(W*H);
+ for(let i=0;i<d.length;i++){const c=mask[i]?alb[i]:0;if(c&&((c>>8)&255)>(c&255)*(TI.esCamp?.92:1.15)&&((c>>16)&255)<((c>>8)&255)*.8)PTB.pasto[i]=1}
+ if(TI.tn){const t=TI.tn;for(let i=0;i<d.length;i++)if(d[i]>>>24){const c=t(d[i]);d[i]=c;if(mask[i])alb[i]=c}
+  if(!TI.sueloB){const S=PTB.suelo,N=new Uint32Array(S.length);for(let i=0;i<N.length;i++)N[i]=t(S[i]);TI.sueloB=N}
+  PTB.suelo=TI.sueloB}
  tctx.putImageData(img,0,0);PTB.ll.fill(0);PTB.fijo=mask.slice()}
 function genRoca(rng,seed,tipo){
  blkId=null;
@@ -3160,7 +3166,7 @@ function islandMap(rng,seed){
 function setupMap(opts,seed){
  vigas.length=0;ZONAS=[];MAPA.planos=[];MAPA.spawn=[];MAPA.tuneles=0;MAPA.sitiosPuente=[];
  const sz=opts.ter==='cueva'?({s:[2000,1050],m:[2700,1300],l:[3600,1600]}[opts.sz]||[2700,1300]):(SIZES[opts.sz]||SIZES.m);W=sz[0];H=sz[1];TH=THEMES[opts.th]||THEMES.pradera;
- MAPA.piezas=opts.ter==='piezas';if(MAPA.piezas)TH=THEMES.pradera;OPS=null;PTB.fijo=null;
+ MAPA.piezas=opts.ter==='piezas';OPS=null;PTB.fijo=null;
  mask=new Uint8Array(W*H);
  terr=document.createElement('canvas');terr.width=W;terr.height=H;tctx=terr.getContext('2d');
  const rng=mulberry32(seed|0);blkId=null;
@@ -3349,7 +3355,58 @@ for(const k in TEMAIMG){const t=TEMAIMG[k];t.n=0;for(const q of ['suelo','borde'
 /* los mapas por piezas llevan otra versión pintada (c_…); mientras no esté entera se usa la normal */
 {const t=TEMAIMG.pradera,L=['adornos','estructuras','piezas','roca','fondo','colinas','medias'];t.camp=null;let n=0;const im={};
  for(const q of L){const i=new Image();i.onload=()=>{im[q]=i;if(++n===L.length)t.camp=Object.assign({},t,im,{esCamp:1,n:11,c:Object.assign({},t.c,t.co)})};i.src=t.src+'c_'+q+'.webp'}}
-function temaImg(){const t=TEMAIMG[temaKey()];if(!t)return null;if(typeof MAPA!=='undefined'&&MAPA.piezas&&t.camp){if(!t.camp.listo&&t.n===11){for(const k of ['suelo','borde','lejos','nubesI','techo'])t.camp[k]=t[k];t.camp.listo=1}if(t.camp.listo)return t.camp}return t.n===11?t:null}
+/* tema con el que se eligen estructuras y adornos: los mapas por piezas usan siempre los dibujos del prado */
+function temaDib(){return MAPA.piezas?'pradera':temaKey()}
+function temaImg(){
+ if(!MAPA.piezas){const t=TEMAIMG[temaKey()];return t&&t.n===11?t:null}
+ const t=TEMAIMG.pradera,b=t.camp;
+ if(b){if(!b.listo&&t.n===11){for(const k of ['suelo','borde','lejos','nubesI','techo'])b[k]=t[k];b.listo=1}if(b.listo)return bioma(b)}
+ return t.n===11?t:null}
+/* ================= BIOMAS DE LOS MAPAS POR PIEZAS =================
+   Un solo juego de dibujos para los 13 temas: se recolorea aquí, sin bajar nada
+   más. Cada color del dibujo se clasifica (pasto, tierra, piedra, hojas) y se
+   lleva a la rampa oscuro-medio-claro del bioma según su luz, así se conservan
+   el volumen y la pincelada. Sólo es dibujo: el mapa sólido no cambia.
+   g pasto · d tierra · s piedra · h hojas · f fondo (y cuánto k) · e estructuras (cuánto se tiñen) · a sin árboles */
+const BIO={
+ desierto:{g:[[112,80,42],[208,170,104],[252,232,178]],d:[[70,42,24],[168,112,64],[232,184,124]],s:[[78,54,40],[160,124,92],[226,198,160]],h:[[70,74,34],[138,140,70],[200,196,120]],f:[[120,86,82],[214,168,120],[255,240,208]],k:.8,e:.22,a:1},
+ nieve:{g:[[92,118,162],[212,226,244],[255,255,255]],d:[[42,42,58],[104,104,122],[176,184,204]],s:[[52,62,88],[128,144,170],[216,228,244]],h:[[34,62,78],[112,146,160],[240,248,255]],f:[[84,112,150],[166,192,220],[250,252,255]],k:.85,e:.2,p:1},
+ alien:{g:[[62,22,78],[176,76,160],[244,166,214]],d:[[30,20,48],[92,64,112],[168,130,178]],s:[[34,46,66],[104,130,148],[186,220,222]],h:[[16,64,78],[44,150,150],[150,240,214]],f:[[42,20,62],[134,68,156],[244,196,238]],k:.93,e:.3},
+ selva:{g:[[18,48,18],[70,132,38],[162,206,78]],d:[[34,26,16],[92,70,42],[160,130,86]],s:[[36,46,32],[100,114,82],[176,190,146]],h:[[12,48,24],[38,112,46],[126,186,74]],f:[[28,64,56],[112,160,132],[240,250,220]],k:.78,e:.15},
+ ciudad:{g:[[40,44,34],[112,118,78],[182,182,134]],d:[[36,32,34],[104,96,92],[172,162,152]],s:[[46,48,56],[134,136,144],[214,214,218]],h:[[34,44,34],[84,100,66],[158,166,112]],f:[[52,56,72],[140,138,146],[234,220,204]],k:.85,e:.1},
+ frontera:{g:[[80,56,28],[176,142,68],[230,206,122]],d:[[66,28,20],[166,86,48],[226,146,92]],s:[[74,42,32],[168,108,76],[230,178,134]],h:[[62,60,28],[128,122,58],[190,178,100]],f:[[118,62,52],[226,150,94],[255,236,196]],k:.84,e:.2,a:1},
+ patria:{g:[[108,80,44],[204,172,110],[248,230,174]],d:[[80,56,36],[184,142,94],[238,206,156]],s:[[84,70,54],[180,156,122],[236,220,188]],h:[[58,72,36],[122,138,72],[190,198,122]],f:[[112,98,96],[206,178,140],[255,246,222]],k:.76,e:.18,a:1},
+ oriente:{g:[[36,60,38],[106,142,68],[190,206,116]],d:[[40,26,26],[106,74,60],[176,136,110]],s:[[50,48,60],[132,126,138],[212,204,212]],h:[[120,44,74],[222,122,152],[255,214,224]],f:[[96,58,88],[210,140,142],[255,232,220]],k:.86,e:.1},
+ campina:{g:[[70,76,26],[178,166,56],[240,220,108]],d:[[48,30,18],[128,88,50],[200,154,98]],s:[[54,50,44],[136,128,116],[212,204,188]],h:[[40,66,24],[112,136,44],[204,206,92]],f:[[74,108,154],[156,190,218],[255,248,226]],k:.35,e:0},
+ azufre:{g:[[70,62,18],[180,164,44],[240,232,104]],d:[[34,30,22],[96,84,56],[168,152,100]],s:[[44,44,34],[122,120,94],[204,202,160]],h:[[52,50,20],[118,110,44],[190,180,84]],f:[[62,62,32],[162,154,76],[248,240,178]],k:.9,e:.28,a:1},
+ ocaso:{g:[[70,38,22],[186,120,42],[242,196,92]],d:[[42,24,24],[122,72,52],[202,138,92]],s:[[50,40,50],[134,112,116],[222,192,172]],h:[[92,28,16],[206,92,30],[252,190,84]],f:[[70,42,78],[212,110,86],[255,226,166]],k:.88,e:.15},
+ infierno:{g:[[20,15,18],[74,62,64],[146,130,126]],d:[[22,10,12],[86,40,32],[166,82,54]],s:[[20,18,24],[76,68,74],[150,136,136]],h:[[30,18,16],[82,54,44],[150,100,70]],f:[[34,12,18],[138,42,26],[255,164,72]],k:.94,e:.34,a:1,l:1}};
+let BIOC=null;
+/* c en ABGR → color del bioma */
+function tinte(b){
+ const L=(R,o)=>{const T=new Uint8Array(768);for(let i=0;i<256;i++){const u=i/255;for(let k=0;k<3;k++){const p=u<o?R[0][k]*(.25+.75*Math.min(1,u/(o*.45)))+(u>o*.45?(R[1][k]-R[0][k])*(u-o*.45)/(o*.55):0):R[1][k]+(R[2][k]-R[1][k])*Math.min(1,(u-o)/(.82-o));T[i*3+k]=clamp(p,0,255)}}return T};
+ const G=L(b.g,.5),D=L(b.d,.36),S=L(b.s,.44),Ho=L(b.h,.34),memo=new Map();
+ return c=>{const q=c&0xfcfcfc;let v=memo.get(q);
+  if(v===undefined){const r=c&255,g=(c>>8)&255,z=(c>>16)&255,l=Math.min(255,(r*.299+g*.587+z*.114)|0)*3,ss=(a,h,x)=>{x=clamp((x-a)/(h-a),0,1);return x*x*(3-2*x)};
+   const mx=Math.max(r,g,z),ve=ss(.86,.98,g/Math.max(1,r))*ss(.9,.72,z/Math.max(1,g))*ss(18,40,mx),ho=ve*ss(1.35,1.7,g/Math.max(1,r)),sa=(mx-Math.min(r,g,z))/Math.max(1,mx),pi=ss(.42,.28,sa);
+   const o=k=>{const n=D[l+k]*(1-pi)+S[l+k]*pi,y=G[l+k]*(1-ho)+Ho[l+k]*ho;return Math.round(n*(1-ve)+y*ve)};
+   let R=o(0),V=o(1),A=o(2);
+   if(b.l&&l<78&&l>12&&ve<.3&&pi<.5){const f=ss(12,30,l)*ss(78,48,l)*.85;R=Math.round(R+(255-R)*f);V=Math.round(V+(104-V)*f);A=Math.round(A+(24-A)*f)}
+   v=A<<16|V<<8|R;if(memo.size<90000)memo.set(q,v)}
+  return ((c&0xff000000)|v)>>>0}}
+function bioma(b){
+ const k=temaKey(),B=BIO[k];if(!B)return b;if(BIOC&&BIOC.k===k)return BIOC.t;
+ const lz=(im,f)=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),u=new Uint32Array(d.data.buffer);for(let i=0;i<u.length;i++)if(u[i]>>>24)u[i]=f(u[i]);g.putImageData(d,0,0);return c};
+ const F=(R,m)=>{const T=new Uint8Array(768);for(let i=0;i<256;i++){const u=clamp((i/255-.22)/.72,0,1);for(let q=0;q<3;q++)T[i*3+q]=u<.5?R[0][q]+(R[1][q]-R[0][q])*u*2:R[1][q]+(R[2][q]-R[1][q])*(u*2-1)}
+  return c=>{const r=c&255,g=(c>>8)&255,z=(c>>16)&255,l=Math.min(255,(r*.299+g*.587+z*.114)|0)*3;return((c&0xff000000)|Math.round(z+(T[l+2]-z)*m)<<16|Math.round(g+(T[l+1]-g)*m)<<8|Math.round(r+(T[l]-r)*m))>>>0}};
+ const tn=tinte(B),fo=F(B.f,B.k),es=F([B.d[0],B.s[1],B.f[2]],B.e);
+ /* en la hoja de adornos: lo verde y las piedras cambian; flores, madera y casco conservan su color */
+ const ad=c=>{const r=c&255,g=(c>>8)&255,z=(c>>16)&255,mx=Math.max(r,g,z),mn=Math.min(r,g,z);return(g>r*.9&&g>z*1.15)||(mx-mn<mx*.28)||mx<60?(mx<34?c:tn(c)):es(c)};
+ const px=(im)=>{const g=im.getContext('2d'),d=g.getImageData(10,im.height-3,20,1).data;let r=0,v=0,a=0,n=0;for(let i=0;i<80;i+=4)if(d[i+3]>200){r+=d[i];v+=d[i+1];a+=d[i+2];n++}return n?`rgb(${r/n|0},${v/n|0},${a/n|0})`:'#888'};
+ const t=Object.assign({},b,{bio:B,tn,fondo:lz(b.fondo,fo),colinas:lz(b.colinas,fo),medias:lz(b.medias,fo),adornos:lz(b.adornos,ad),estructuras:B.e?lz(b.estructuras,es):b.estructuras});
+ t.pies=[px(t.fondo),px(t.colinas),px(t.medias)];t.pzPx=null;t.base=b;
+ {const g=t.fondo.getContext('2d').getImageData(930,1,1,1).data;t.cenit=`rgb(${g[0]},${g[1]},${g[2]})`}
+ BIOC={k,t};return t}
 /* silueta de una estructura: tramos de vacío/lleno (varint en base64) → 0/1 por píxel */
 function silueta(q,esp){
  if(!q.sil){const s=atob(q[4]),m=new Uint8Array(q[2]*q[3]);let p=0,v=0,i=0;
@@ -3787,7 +3844,7 @@ function texRoca(texC,TS32){
   out[i]=(v&0xff000000)|((b>255?255:b|0)<<16)|((g>255?255:g|0)<<8)|(r>255?255:r|0)}
  texC._roca=out;return out}
 function paintTerrain(){
- const T=TH,mat=MATS[temaKey()]||'tierra',TN=1024,BH=64;
+ const T=TH,mat=MATS[temaDib()]||'tierra',TN=1024,BH=64;
  if(!PTB.img||PTB.w!==W||PTB.h!==H){PTB.img=tctx.createImageData(W,H);PTB.w=W;PTB.h=H}
  const img=PTB.img,d=img.data;d.fill(0);
  const d32=new Uint32Array(d.buffer,d.byteOffset,W*H);
@@ -4969,7 +5026,7 @@ function paintStructures(seed,fase){estrPos=[];
  /* estructuras genéricas pintadas a mano (con daño de ataque al azar) */
  const spr=(id,w)=>(x,y)=>{const im=propRec(id,rng()<.25?0:(rng()<.55?1:2)),h=w*im.height/im.width;stamp(x-w/2,y-h,w,h,g=>{g.imageSmoothingQuality='high';g.drawImage(im,x-w/2,y-h+1,w,h)});return w};
  /* estructuras dibujadas (temas con imágenes) */
- const TD=TEMAIMG[temaKey()],TDI=temaImg(),IMGE={};
+ const TD=TEMAIMG[temaDib()],TDI=temaImg(),IMGE={};
  if(TD)for(const id in TD.estr){const q=TD.estr[id],w=q[2],h=q[3];
   IMGE[id]=(x,y)=>{const esp=id!=='board'&&rng()<.5,sil=silueta(q,esp),x0=Math.round(x-w/2),y0=Math.round(y)-h+(id==='plane'?6:2);
    const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true}),im=g.createImageData(w,h),d=im.data;
@@ -4994,7 +5051,7 @@ function paintStructures(seed,fase){estrPos=[];
   patria:['muro','bloque','cajon','bunker2','cajas','coche','atalaya'],oriente:['choza','puentemadera','muro','cajas','heno','faro'],
   campina:['choza','torreladrillo','cajon','barril','heno','molino2','tractor','cerca','granja'],azufre:['muro','torreladrillo','bunker2','coche','atalaya'],
   desierto:['bunker2','cajon','barril','coche','cajas','atalaya'],nieve:['choza','vigia','cajon','faro','cajas','coche','atalaya'],infierno:['bunker2','torreladrillo','bloque','coche','atalaya'],
-  alien:['viga','bloque','barril','cajas']}[temaKey()]||['cajon','muro','cajas'];
+  alien:['viga','bloque','barril','cajas']}[temaDib()]||['cajon','muro','cajas'];
  const list=TD?Object.keys(IMGE):[...(T.str&&T.str.length?T.str:['house','tank','cont','ruin']),...EXTRA,'edifRoto'].filter(k=>LIB[k]);
  const placed=[];
  /* superficies de una columna (no sólo la de más arriba: también repisas, cuevas y bajo voladizos)
@@ -5476,14 +5533,16 @@ function paintDecor(seed){
  const F=(k,x,y)=>item(0,CAJA[k],x,y,FN[k]);
  const TI=temaImg();cara25(0,0,W,H);
  if(TI){
-  const verde=(x,y)=>{if(!PTB.fijo)return true;const c=PTB.alb[Math.min(H-1,Math.round(y)+3)*W+clamp(Math.round(x),0,W-1)];return ((c>>8)&255)>(c&255)*(TI.esCamp?.92:1.15)&&((c>>16)&255)<((c>>8)&255)*.8};   /* en los mapas por piezas, sólo sobre pasto dibujado */
+  const verde=(x,y)=>!PTB.fijo||!!PTB.pasto[Math.min(H-1,Math.round(y)+3)*W+clamp(Math.round(x),0,W-1)];   /* en los mapas por piezas, sólo sobre pasto dibujado */
   const SP=(id,h0,h1,cuan,fondo=6)=>{const q=TI.c[id],r=q[2]/q[3];
    return {caja:[-h1*r/2-2,-h1-2-fondo,h1*r/2+2+fondo,5],fn:(x,y)=>{const h=h0+rng()*(h1-h0),w=h*r;if(!verde(x,y)||(h1>60&&PTB.fijo&&!(mask[(y+9)*W+x-17]&&mask[(y+9)*W+x+17])))return w*.9;c.save();c.imageSmoothingQuality='high';c.translate(x+fondo*.86,y+3-fondo);if(rng()<.5&&!cuan)c.scale(-1,1);c.drawImage(TI.adornos,q[0],q[1],q[2],q[3],-w/2,-h,w,h);c.restore();return w*.9}}};
   const D={tree:SP('arbol',80,108,0,12),pine:SP('pino',80,108,0,12),bush:SP('arbusto',20,28),rock:SP('roca',18,30),rubble:SP('piedras',10,15),wall:SP('tronco',22,30),tuft:SP('mata',15,22),pasto:SP('mata',9,14),
    trigo:SP('flores',18,23),piedras:SP('piedras',7,11),flor:SP('flor',18,24),maleza:SP('arbustoG',24,36),stakes:SP('hongo',15,24),lamp:SP('pino',70,100),booth:SP('arbustoG',30,42),pillar:SP('arbol',70,100)};
   if(TI.esCamp){const vr=(L)=>{const S=L.map(a=>SP(...a)),u=S.reduce((m,s)=>[Math.min(m[0],s.caja[0]),Math.min(m[1],s.caja[1]),Math.max(m[2],s.caja[2]),5],[0,0,0,5]);return{caja:u,fn:(x,y)=>S[Math.floor(rng()*S.length)].fn(x,y)}};
    D.tuft=vr([['mata1',22,30],['mata2',20,28],['mata3',16,24],['mata4',20,28]]);D.pasto=vr([['mata3',12,17],['mata4',13,18]]);D.maleza=vr([['mata1',26,34],['arbustoG',22,32]]);D.trigo=vr([['mata2',18,26],['flores',16,20]]);
-   D.rock=vr([['piedra',18,25]]);D.stakes=vr([['poste',28,40],['casco',14,18],['rueda',24,30]]);D.wall=vr([['rueda',24,32],['tronco',20,26],['casco',14,18]]);D.lamp=vr([['poste',34,44],['pino',70,100]])}
+   D.rock=vr([['piedra',18,25]]);D.stakes=vr([['poste',28,40],['casco',14,18],['rueda',24,30]]);D.wall=vr([['rueda',24,32],['tronco',20,26],['casco',14,18]]);D.lamp=vr([['poste',34,44],['pino',70,100]]);
+   const B=TI.bio;if(B&&B.a){D.tree=D.pine=vr([['tronco',22,30],['poste',34,48],['piedra',22,30],['rueda',26,34]]);D.lamp=D.pillar=D.stakes;D.flor=D.pasto;D.bush=D.booth=D.maleza=D.tuft;D.trigo=D.tuft}
+   if(B&&B.p){D.tree=D.pillar=D.pine;D.flor=D.pasto;D.trigo=D.tuft}}
   for(const k in D){FN[k]=D[k].fn;CAJA[k]=D[k].caja}
   const q=TI.esCamp?TI.c0||TI.co.cerca:TI.c.cerca;   /* la cerca se repite a lo largo */
   FN.fence=(x,y)=>{const h=24,w=h*q[2]/q[3];if(!verde(x,y)||!verde(x+w*1.6,y))return w;for(let k=0;k<2;k++)c.drawImage(TI.adornos,q[0],q[1],q[2],q[3],x-4+k*w*.86,y-h+3,w,h);return w*1.86};CAJA.fence=[-7,-25,66,5];
@@ -5522,7 +5581,7 @@ function paintDecor(seed){
     else if(r<.12&&(T.deco==='tree'||T.deco==='palm'||T.deco==='bamboo'))V('flor',x,y);
    }}}
  /* trigo en los bordes de los llanos (sólo en los temas de campo) */
- const conTrigo=['pradera','campina','ocaso','frontera'].includes(temaKey());
+ const conTrigo=['pradera','campina','ocaso','frontera'].includes(temaDib());
  let skip=0;
  for(let x=12;x<W-12;x+=Math.floor(8+rng()*24)){
   if(x<skip)continue;
@@ -5552,7 +5611,7 @@ function paintDecor(seed){
    else if(TI&&r<.94)w=F('stakes',x,y);
    else if(r<.94&&tall){const L2={pradera:['seta','letrero','bandera','farola','bandera'],campina:['letrero','bandera','seta','fogata','bandera'],selva:['seta','fogata','letrero'],ciudad:['farola','letrero','bandera'],
      frontera:['letrero','fogata','bandera'],patria:['bandera','fogata'],oriente:['farola','seta','bandera'],azufre:['lapida','lapida','fogata'],desierto:['letrero','fogata','bandera'],
-     nieve:['letrero','bandera','fogata'],infierno:['lapida','fogata'],alien:['seta','farola']}[temaKey()]||['letrero'];
+     nieve:['letrero','bandera','fogata'],infierno:['lapida','fogata'],alien:['seta','farola']}[temaDib()]||['letrero'];
     const id=L2[Math.floor(rng()*L2.length)],im=propRec(id,0),hh={seta:26,letrero:34,bandera:44,farola:46,fogata:22,lapida:24}[id]||30,ww=hh*im.width/im.height;
     item(0,[-ww/2-2,-hh,ww/2+2,4],x,y,()=>{c.drawImage(im,x-ww/2,y-hh+2,ww,hh)});w=ww+6}
    else w=T.seco?(r<.95?F('rubble',x,y):0):V('tuft',x,y);
@@ -5730,8 +5789,8 @@ function carve(cx,cy,r,fx){
  const LW=Math.max(4,Math.min(6.5,r*.16));
  const TIc=temaImg();   /* en los temas dibujados el filo es tierra removida, con contorno oscuro como los dibujos */
  tctx.strokeStyle=TIc?'rgba(22,11,5,.95)':'rgba(28,26,24,.92)';tctx.lineWidth=LW+2.6;pathOf(tctx,pts);tctx.stroke();
- tctx.strokeStyle=TIc?'rgba(98,56,28,.95)':'rgba(104,101,96,.95)';tctx.lineWidth=LW;pathOf(tctx,pts);tctx.stroke();
- tctx.strokeStyle=TIc?'rgba(190,122,70,.5)':'rgba(148,145,138,.42)';tctx.lineWidth=Math.max(.9,LW*.26);pathOf(tctx,pts);tctx.stroke();
+ tctx.strokeStyle=TIc?(TIc.bio?rgbs(TIc.bio.d[1],.85):'rgba(98,56,28,.95)'):'rgba(104,101,96,.95)';tctx.lineWidth=LW;pathOf(tctx,pts);tctx.stroke();
+ tctx.strokeStyle=TIc?(TIc.bio?rgbs(TIc.bio.d[2],.8):'rgba(190,122,70,.5)'):'rgba(148,145,138,.42)';tctx.lineWidth=Math.max(.9,LW*.26);pathOf(tctx,pts);tctx.stroke();
  /* la ceniza no es pareja: la mordemos con manchas del tono de la costra */
  const nl=Math.min(70,Math.round(r*1.5)+10);
  for(let i=0;i<nl;i++){
@@ -6992,7 +7051,7 @@ function gon(ref,ev,cb){ref.on(ev,cb);GL.push([ref,ev,cb])}
 function offAll(a){for(const x of a){try{x[0].off(x[1],x[2])}catch(e){}}a.length=0}
 const SZN={s:'Pequeño',m:'Mediano',l:'Grande'},
  THN={ocaso:'🌅 Ocaso',pradera:'🌿 Liberation',selva:'🌴 Selva',ciudad:'🏙️ Centro de la ciudad',frontera:'🌵 Frontera',patria:'🕌 Madre patria',oriente:'🏯 Oriente',campina:'🚜 Campiña',alien:'🌀 Agujero de gusano',azufre:'🔥 Azufre',desierto:'🏜️ Desierto',nieve:'❄️ Nieve',infierno:'🌋 Infierno'},
- TERN={tierra:'Continente',isla:'Isla',islas:'Islas separadas',aire:'Islas flotantes',cueva:'Cavernas',piezas:'Por piezas (solo prado)'};
+ TERN={tierra:'Continente',isla:'Isla',islas:'Islas separadas',aire:'Islas flotantes',cueva:'Cavernas',piezas:'Por piezas'};
 
 /* ================= SALAS PÚBLICAS ================= */
 let pubList=[];
@@ -8532,8 +8591,8 @@ function drawBackdrop(cw,ch,s,t){
   /* de lejos a cerca: cada capa se mueve más que la de detrás, en horizontal y en vertical */
   const off=(world.waterY-250-cam.y)*s,yb=k=>ch*.5+off*k,hA=Math.max(ch*.34,150),pie=(c,y)=>{if(y<ch){ctx.fillStyle=c;ctx.fillRect(0,y-2,cw,ch-y+2)}};
   if(TI.esCamp){   /* fondo pintado: cielo y ruinas lejos, dos lomas delante entre bruma */
-   const al=Math.max(ch*.9,420),b0=yb(.12)+hA*.5;ctx.fillStyle='#5b8fdc';ctx.fillRect(0,0,cw,ch);capa(TI.fondo,.045,al,b0,0);if(b0-al>0)ctx.drawImage(TI.fondo,900,0,60,3,0,0,cw,Math.ceil(b0-al)+1);pie('#aab89e',b0);
-   capa(TI.colinas,.12,hA*.8,yb(.2)+hA*.82,0);pie(PIE_C[0],yb(.2)+hA*.82);capa(TI.medias,.21,hA*.85,yb(.3)+hA*1.02,0);pie(PIE_C[1],yb(.3)+hA*1.02);
+   const al=Math.max(ch*.9,420),b0=yb(.12)+hA*.5;ctx.fillStyle=TI.cenit||'#5b8fdc';ctx.fillRect(0,0,cw,ch);capa(TI.fondo,.045,al,b0,0);if(b0-al>0)ctx.drawImage(TI.fondo,900,0,60,3,0,0,cw,Math.ceil(b0-al)+1);pie(TI.pies?TI.pies[0]:'#aab89e',b0);
+   capa(TI.colinas,.12,hA*.8,yb(.2)+hA*.82,0);pie(TI.pies?TI.pies[1]:PIE_C[0],yb(.2)+hA*.82);capa(TI.medias,.21,hA*.85,yb(.3)+hA*1.02,0);pie(TI.pies?TI.pies[2]:PIE_C[1],yb(.3)+hA*1.02);
   }else{
   const g0=ctx.createLinearGradient(0,0,0,ch*.8);g0.addColorStop(0,TI.cielo[0]);g0.addColorStop(1,TI.cielo[1]);ctx.fillStyle=g0;ctx.fillRect(0,0,cw,ch);
   const nube=(i,par,esc,alt,vel,al)=>{const q=TI.nubes[i%6],w=q[2]*esc*hA/330,h=w*q[3]/q[2],per=cw+w*2+hA,x=(((i*.618%1)*per-cam.x*s*par+t*vel)%per+per)%per-w;ctx.globalAlpha=al;ctx.drawImage(TI.nubesI,q[0],q[1],q[2],q[3],x,yb(par*1.6)-ch*alt,w,h)};
@@ -9562,7 +9621,11 @@ function poseDe(w,A){
    Animales dibujados con imágenes sueltas (cabezas, cuerpo, brazo, pierna y
    cola) en un solo archivo por especie. Si el archivo no carga, se usa el
    dibujo por código de siempre. Coordenadas: [x, y, ancho, alto] en el archivo. */
-const PIEZAS={};   /* aún sin publicar: están en la rama personajes-ia */
+const PIEZAS={   /* el zorro sigue en la rama personajes-ia: falta rehacerlo */
+ /* suelto:1 = piezas ya a su tamaño real (medido en el personaje armado): todas se dibujan a la misma escala e.
+    hom/cad = hombro y cadera [cercano, lejano], tor = pie del torso, cab = base de la cabeza, col = donde nace la cola */
+ rabbit:{src:'piezas/rabbit.webp',suelto:1,e:.085,l0:160,som:[-10.2,-.6,.8,-.04],hom:[-4.1,-11.2,3.7,-11],cad:[-2.8,-5.2,2.5,-5.2],tor:[-.1,-3.7],cab:[-1.1,-12.2],col:[-4.4,-6.9],cr:-1.05,
+ c:{"normal":[4,4,203,227],"dolor":[211,4,203,227],"feliz":[418,4,203,227],"dormida":[625,4,203,229],"muerta":[4,237,204,229],"cuerpo":[212,237,114,119],"brazo":[330,237,48,88],"pierna":[382,237,71,78],"cola":[457,237,75,71]}}};
 for(const k in PIEZAS){const p=PIEZAS[k],i=new Image();i.onload=()=>{p.img=i;p.ok=1};i.src=p.src}
 /* color de pelaje elegido (o veneno): se tiñe una vez y se guarda */
 function piezasDe(sp,w){
@@ -11651,7 +11714,7 @@ function buildThemeCards(){
  const sig=()=>{if(i>=L.length||inGame){renderMapPreview(true);return}
   const d=L[i++],c=d.querySelector('canvas'),g=c.getContext('2d');
   const wy0=world.waterY;
-  try{W=620;H=340;TH=THEMES[d.dataset.k]||THEMES.pradera;mask=new Uint8Array(W*H);MAPA.spawn=[];MAPA.planos=[];MAPA.sitiosPuente=[];ZONAS=[];
+  try{MAPA.piezas=false;OPS=null;PTB.fijo=null;W=620;H=340;TH=THEMES[d.dataset.k]||THEMES.pradera;mask=new Uint8Array(W*H);MAPA.spawn=[];MAPA.planos=[];MAPA.sitiosPuente=[];ZONAS=[];
    for(let x=0;x<W;x++){const top=Math.round(262+Math.sin(x*.012)*6+vn1(x*.03)*6);for(let y=top;y<H;y++)mask[y*W+x]=1}
    terr=document.createElement('canvas');terr.width=W;terr.height=H;tctx=terr.getContext('2d');world.waterY=9999;
    paintStructures(97,1);paintTerrain();paintStructures(97);paintDecor(31);
