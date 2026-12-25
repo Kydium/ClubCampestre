@@ -9296,11 +9296,11 @@ function poseDe(w,A){
    Animales dibujados con imágenes sueltas (cabezas, cuerpo, brazo, pierna y
    cola) en un solo archivo por especie. Si el archivo no carga, se usa el
    dibujo por código de siempre. Coordenadas: [x, y, ancho, alto] en el archivo. */
-const PIEZAS={zorro:{src:'piezas/zorro.webp',
+const PIEZAS={zorro:{src:'piezas/zorro.webp',som:[-11.4,.6,.8,-.04],
  c:{normal:[4,4,153,147],dolor:[161,4,152,147],feliz:[317,4,151,147],dormida:[472,4,153,147],muerta:[4,155,152,148],cuerpo:[160,155,119,126],brazo:[283,155,94,118],pierna:[381,155,86,126],cola:[471,155,119,130]}},
  /* suelto:1 = piezas ya a su tamaño real (medido en el personaje armado): todas se dibujan a la misma escala e.
     hom/cad = hombro y cadera [cercano, lejano], tor = pie del torso, cab = base de la cabeza, col = donde nace la cola */
- rabbit:{src:'piezas/rabbit.webp',suelto:1,e:.085,l0:160,hom:[-4.1,-11.2,3.7,-11],cad:[-2.8,-5.2,2.5,-5.2],tor:[-.1,-3.7],cab:[-1.1,-12.2],col:[-4.4,-6.9],cr:-1.05,
+ rabbit:{src:'piezas/rabbit.webp',suelto:1,e:.085,l0:160,som:[-10.2,-.6,.8,-.04],hom:[-4.1,-11.2,3.7,-11],cad:[-2.8,-5.2,2.5,-5.2],tor:[-.1,-3.7],cab:[-1.1,-12.2],col:[-4.4,-6.9],cr:-1.05,
  c:{"normal":[4,4,203,227],"dolor":[211,4,203,227],"feliz":[418,4,203,227],"dormida":[625,4,203,229],"muerta":[4,237,204,229],"cuerpo":[212,237,114,119],"brazo":[330,237,48,88],"pierna":[382,237,71,78],"cola":[457,237,75,71]}}};
 for(const k in PIEZAS){const p=PIEZAS[k],i=new Image();i.onload=()=>{p.img=i;p.ok=1};i.src=p.src}
 /* color de pelaje elegido (o veneno): se tiñe una vez y se guarda */
@@ -9858,8 +9858,8 @@ function drawWorm(w,t,active,wp){
    {const sp=charOf(w.t),F={rabbit:drawConejo,perro:drawPerro,orni:drawOrni}[sp];if(F)F(w,t,active,A);else drawBicho(w,t,active,A,sp)}
   }else if(SP.propio==='perro')drawPerro(w,t,active,A);else if(SP.propio==='orni')drawOrni(w,t,active,A);else drawConejo(w,t,active,A);
   if(w.jet||w.thr)mochilaJet(w,t,1);
-  const hs=SP.sombrero||[-15.4,1.2];
-  {const hh=w.t>=0?hatOf(w.t):-1;if(hh>=0){ctx.save();ctx.translate(hs[1],hs[0]);ctx.scale(.86,.86);drawHat(hh,col);ctx.restore()}}
+  const pzs=PIEZAS[charOf(w.t)],hs=(pzs&&pzs.ok&&pzs.som)||SP.sombrero||[-15.4,1.2];
+  {const hh=w.t>=0?hatOf(w.t):-1;if(hh>=0){ctx.save();ctx.translate(hs[1],hs[0]);if(hs[3])ctx.rotate(hs[3]);const he=hs[2]||.86;ctx.scale(he,he);drawHat(hh,col);ctx.restore()}}
   if((active&&wp&&!w.rope)||w.golpe>0){ctx.save();ctx.translate(0,1.5);ctx.scale(1.18,1.18);drawHeld(wp||'bt',w.aim||0,f,w);ctx.restore()}
   ctx.restore();return;
  }
