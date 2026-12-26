@@ -58,21 +58,21 @@ function genTrozos(rng,seed,tipo){
     const abierto=!o.hito&&o.h-1-z>26;                                                /* arco o voladizo: no se rellena pegado */
     if(modo==='mar'){let y0=o.y+z;if(abierto){if(primera&&(o.esp?o.k==='salD':o.k==='salI')||ultima&&(o.esp?o.k==='salI':o.k==='salD'))continue;y0=o.y+o.h+34+Math.round(vn1(X*.03+s0)*26)}
       for(let y=y0;y<H;y++){const m=clamp((y-o.y-o.h+24)/40,0,1),r=Math.round(m*((vn1(y*.017+s0)-.32)*58+(vn1(y*.07+s0+9)-.5)*18));
-       if(!op_cerr&&(primera&&i-i0<r||ultima&&i1-i<Math.round(m*((vn1(y*.017+s0+50)-.32)*58+(vn1(y*.07+s0+70)-.5)*18))))continue;mask[y*W+X]=1}}
+       if((primera&&i-i0<r||ultima&&i1-i<Math.round(m*((vn1(y*.017+s0+50)-.32)*58+(vn1(y*.07+s0+70)-.5)*18))))continue;mask[y*W+X]=1}}
     else{if(abierto)continue;for(let y=o.y+z;y<H&&(y<o.y+z+10||!mask[y*W+X])&&y<o.y+z+700;y++)mask[y*W+X]=1}}}
   for(let q=0;q+1<O.length;q++){const a=O[q],b=O[q+1],xm=b.x+20,y0=Math.min(a.y+(a.esp?a.L:a.D),b.y+(b.esp?b.D:b.L))+4;
    for(let y=Math.max(1,y0);y<H;y++){const o=y*W;let u=-1;for(let X=Math.max(1,xm-90);X<Math.min(W-1,xm+90);X++)if(mask[o+X]){if(u>=0&&X-u>1&&X-u<=(y-y0<130?74:24))mask.fill(1,o+u,o+X);u=X}}}
   return K};
- let op_cerr=false;const CV=[];
+ const CV=[];
  const caja=(K,m)=>{let a=1e9,b=0;for(let i=0;i<K.n;i++)if(K.T[i]>=0){a=Math.min(a,K.T[i]);b=Math.max(b,K.T[i])}return{x0:K.x0-m,x1:K.x0+K.n+m,y0:a-m,y1:b}};
  const vacio=(x0,y0,x1,y1)=>{for(let y=y0;y<y1;y+=6)for(let x=x0;x<x1;x+=6)if(x>=0&&x<W&&y>=0&&(y>=H||mask[y*W+x]))return false;return true};
  const supe=x=>{for(let y=0;y<H;y++)if(mask[y*W+x])return y;return H};
  /* ---- forma general ---- */
  let forma=tipo;if(tipo==='piezas')forma=['isla','isla','islas','islas','mezcla'][Math.floor(rng()*5)];
- op_cerr=forma==='tierra';
+ 
  const yA=Math.round(H*R(.36,.42)),yB=ag-Math.round(R(170,210)),lado=CALIDAD.lado+24,CAD=[];
- if(forma==='tierra')CAD.push(planta(cadena(-70,W+420,yA,yB),'mar'));
- else if(forma==='isla'){const m=R(lado,W*.1),z=R(lado,W*.1);CAD.push(planta(cadena(m,W-z,yA,yB,rng()<.5?{ini:'salI',fin:'salD'}:{}),'mar'))}
+ if(forma==='tierra')CAD.push(planta(cadena(lado,W-lado,yA,yB),'mar'));   /* continente: casi todo el ancho, con mar a los dos lados (sin paredes) */
+ else if(forma==='isla'){const m=R(W*.07,W*.17),z=R(W*.07,W*.17);CAD.push(planta(cadena(m,W-z,yA,yB,rng()<.5?{ini:'salI',fin:'salD'}:{}),'mar'))}
  else if(forma==='islas'||forma==='mezcla'){
   const n=tam===0?2:RI(2,3),hue=R(190,330),ut=W-2*lado-hue*(n-1),p=[];let s=0;for(let i=0;i<n;i++){p.push(R(.75,1.25));s+=p[i]}
   let x=lado;for(let i=0;i<n;i++){const w=ut*p[i]/s,sube=R(-.05,.08)*H,mar=forma==='islas'||i%2===0;
@@ -86,14 +86,14 @@ function genTrozos(rng,seed,tipo){
    CAD.push(planta(O,'flota',hd));g++}}
  /* ---- pisos altos: otra cadena corta encima, con voladizo a los dos lados ---- */
  if(forma!=='aire'){const nP=[1,RI(1,2),RI(2,3)][tam];let g=0;
-  for(let t=0;t<260&&g<nP;t++){const w=R(840,tam?1500:1150),x=Math.round(R(forma==='tierra'?60:lado,W-lado-w));let mn=1e9,mx=0;for(let i=0;i<w;i+=12){const s=supe(x+i);mn=Math.min(mn,s);mx=Math.max(mx,s)}
+  for(let t=0;t<260&&g<nP;t++){const w=R(840,tam?1500:1150),x=Math.round(R(lado,W-lado-w));let mn=1e9,mx=0;for(let i=0;i<w;i+=12){const s=supe(x+i);mn=Math.min(mn,s);mx=Math.max(mx,s)}
    if(mx>ag-60||mn<H*.36||mx-mn>250)continue;const y=mn-R(130,190);if(y<150||HIT.some(o=>x+w>o.x-30&&x<o.x+o.w+30))continue;
    const O=cadena(x,x+w,Math.round(y-70),Math.round(y+50),{y,ini:'salI',fin:'salD',perfil:u=>.5});const f=O[O.length-1];if(f.x+f.w>W-lado||O.length<2)continue;planta(O,'piso');g++}}
  /* ---- agujas de roca ---- */
- if(forma!=='aire'){const nA=[1,2,3][tam];let g=0;for(let t=0;t<120&&g<nA;t++){const k='pilar'+RI(1,4),o=Object.assign({k,esp:rng()<.5},pq(k));o.x=Math.round(R(forma==='tierra'?80:lado+40,W-lado-40-o.w));
+ if(forma!=='aire'){const nA=[1,2,3][tam];let g=0;for(let t=0;t<120&&g<nA;t++){const k='pilar'+RI(1,4),o=Object.assign({k,esp:rng()<.5},pq(k));o.x=Math.round(R(lado+40,W-lado-40-o.w));
    const a=supe(o.x+30),b=supe(o.x+o.w-30),c=Math.max(a,b);if(c>ag-90||Math.abs(a-b)>70||HIT.some(q=>o.x+o.w>q.x-70&&o.x<q.x+q.w+70))continue;o.y=Math.round(c-R(170,290));if(o.y<130||!vacio(o.x-60,o.y-60,o.x+o.w+60,Math.min(a,b)-24))continue;pega(o);g++}}
  /* ---- cuevas: una cámara dentro de la masa, con una boca que sale a la superficie ---- */
- if(forma!=='aire'){const nC=[1,2,3][tam];let g=0;for(let t=0;t<260&&g<nC;t++){const cx=Math.round(R(forma==='tierra'?260:lado+260,W-lado-260)),rx=R(105,170),ry=R(44,62);
+ if(forma!=='aire'){const nC=[1,2,3][tam];let g=0;for(let t=0;t<260&&g<nC;t++){const cx=Math.round(R(lado+260,W-lado-260)),rx=R(105,170),ry=R(44,62);
    let yb=0,ok=true;for(let i=-rx-50;i<=rx+50;i+=16){const v=supe(clamp(Math.round(cx+i),0,W-1));if(v>ag-240)ok=false;yb=Math.max(yb,v)}
    for(const o of HIT)if(cx+rx+60>o.x&&cx-rx-60<o.x+o.w)yb=Math.max(yb,o.y+o.h);
    const cy=yb+ry+R(62,100);if(!ok||cy+ry>ag-40)continue;if(CV.some(c=>Math.abs(c-cx)<520))continue;
