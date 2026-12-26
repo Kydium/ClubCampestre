@@ -1036,7 +1036,7 @@ body:not(.desktop) #armWrap .r1x{position:absolute;right:0;bottom:calc(100% + 32
 <script>
 'use strict';
 /* ================= CONFIG / FIREBASE (mismo proyecto que Monopoly y Wolvevilles) ================= */
-const VER='20.92.0';try{document.getElementById('verTag').textContent='v'+VER}catch(e){}
+const VER='20.92.1';try{document.getElementById('verTag').textContent='v'+VER}catch(e){}
 const FBCFG={apiKey:"AIzaSyBfrs6B-j22O67pnUb5DYq5CevrIg0dtEs",authDomain:"project-349e4491-0828-4f64-bb5.firebaseapp.com",databaseURL:"https://project-349e4491-0828-4f64-bb5-default-rtdb.firebaseio.com",projectId:"project-349e4491-0828-4f64-bb5",storageBucket:"project-349e4491-0828-4f64-bb5.firebasestorage.app",messagingSenderId:"180444249462",appId:"1:180444249462:web:bdf189d171d908a0274e57"};
 let db=null;
 try{if(typeof firebase==='undefined')throw new Error('No cargó el SDK de Firebase. Revisa tu internet y recarga.');firebase.initializeApp(FBCFG);db=firebase.database()}catch(e){window.__fbErr=e.message}
@@ -4338,7 +4338,8 @@ function cara25(x0,y0,x1,y1){
    const a=A[n],nat=n<W*3||!A[n-W];t=(!FJ&&nat&&!emp&&((a>>8)&255)>(a&255))?0:1}
   px.push(i);tp.push(t)}
  const F=.55+.45*LUZD.fuerza,fr=F*LUZD.tint[0],fg=F*LUZD.tint[1],fb=F*LUZD.tint[2];
- const pon=(X,Y,c,f)=>{if(X<x0||X>=x1||Y<y0||Y>=y1)return;const r=(c&255)*f*fr,g=((c>>8)&255)*f*fg,b=((c>>16)&255)*f*fb;
+ const pon=(X,Y,c,f)=>{if(X<x0||X>=x1||Y<y0||Y>=y1||(FJ&&!FJ[Y*W+X]))return;   /* el costado del cráter no asoma por encima de lo que era suelo */
+  const r=(c&255)*f*fr,g=((c>>8)&255)*f*fg,b=((c>>16)&255)*f*fb;
   o32[(Y-y0)*w+X-x0]=0xff000000|((b>255?255:b|0)<<16)|((g>255?255:g|0)<<8)|(r>255?255:r|0)};
  /* de atrás hacia delante: lo más cercano al frente tapa */
  for(let k=D;k>=1;k--){const ox=Math.round(k*dx),oy=Math.round(k*dy),u=k/D;
