@@ -6,10 +6,10 @@
    [x,y,ancho,alto,silueta,tipo,hombroIzq,hombroDer,zonas construidas]
    tipo: s cerro · i isla · o suelto · d asoma (sólo dibujo) */
 const HITO=@DATOS@;
-const HITO_N={s:[3,4,6],i:[1,2,3],o:[3,5,7],d:[3,4,6]};   /* cuántos por tamaño de mapa: chico, mediano, grande */
+const HITO_N={s:[3,4,6],i:[1,2,3],o:[3,5,7],d:[3,4,6],r:[7,11,16]};   /* cuántos por tamaño de mapa: chico, mediano, grande */
 let HIT=[];
-function ponHitos(seed){
- HIT=[];const rng=mulberry32((seed^0x3c6ef372)|0),tam=W<3000?0:W<4600?1:2,R=(a,b)=>a+rng()*(b-a),ag=H-70-CALIDAD.agua,X0=MAPA.cerrado?50:CALIDAD.lado+40;
+function ponHitos(seed,yaS){   /* yaS: los que ya puso el generador por trozos */
+ HIT=yaS||[];const rng=mulberry32((seed^0x3c6ef372)|0),tam=tamMapa(),R=(a,b)=>a+rng()*(b-a),ag=H-70-CALIDAD.agua,X0=MAPA.cerrado?50:CALIDAD.lado+40;
  const mez=t=>{const L=Object.keys(HITO).filter(k=>HITO[k][5]===t);for(let i=L.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const q=L[i];L[i]=L[j];L[j]=q}return L};
  const lejos=(x,y,w,h,mx,my)=>HIT.every(o=>x>o.x+o.w+mx||x+w<o.x-mx||y>o.y+o.h+my||y+h<o.y-my);
  const sella=(k,x,y,esp)=>{const q=HITO[k],s=silueta(q,esp),w=q[2],h=q[3];for(let j=0;j<h;j++){const Y=y+j;if(Y<0||Y>=H)continue;const o=Y*W+x;for(let i=0;i<w;i++)if(s[j*w+i])mask[o+i]=1}HIT.push({k,x,y,w,h,esp,t:q[5]})};
@@ -50,7 +50,7 @@ function ponHitos(seed){
   for(let Y=y-60;Y<y+h+70;Y+=6)for(let X=x-50;X<x+w+50;X+=6)if(X>=0&&X<W&&Y>=0&&(Y>=ag||mask[Y*W+X]))return false;
   sella(k,x,y,rng()<.5);return true};
  const reparte=(t,f)=>{const L=mez(t);let n=HITO_N[t][tam],i=0;for(let z=0;z<L.length&&n>0;z++){for(let v=0;v<(t==='i'?90:70);v++)if(f(L[i%L.length])){n--;break}i++}};
- reparte('s',suelo);if(!MAPA.cueva)reparte('i',isla);reparte('o',suelo);
+ if(!yaS)reparte('s',suelo);if(!MAPA.cueva)reparte('i',isla);reparte('o',suelo);
  MAPA.hseed=seed;
 }
 const enHito=(x0,x1,y0,y1)=>HIT.some(o=>o.t!=='d'&&x1>o.x&&x0<o.x+o.w&&y1>o.y&&y0<o.y+o.h);
@@ -61,21 +61,33 @@ function pintaHitos(TI,CP){
  const A=b.hitPx,AW=b.hitos.width,PR=PTB.prot=new Uint8Array(W*H);
  const mz=(p,c,u)=>{const m=k=>Math.round(((p>>>k)&255)*u+((c>>>k)&255)*(1-u));return(255<<24|m(16)<<16|m(8)<<8|m(0))>>>0};
  /* los que asoman de la tierra: pocos, sin repetir y sólo donde hay pared de sobra */
- const rng=mulberry32((MAPA.hseed^0x51ed270b)|0),L=Object.keys(HITO).filter(k=>HITO[k][5]==='d'),AS=[];let n=HITO_N.d[W<3000?0:W<4600?1:2];
+ const rng=mulberry32((MAPA.hseed^0x51ed270b)|0),L=Object.keys(HITO).filter(k=>HITO[k][5]==='d'),AS=[];let n=HITO_N.d[tamMapa()];
  for(let t=0;t<2600&&n>0&&L.length;t++){const i=Math.floor(rng()*L.length),k=L[i],q=HITO[k],w=q[2],h=q[3],x=Math.round(60+rng()*(W-120-w)),y=Math.round(40+rng()*(H-150-h));
   if(!lib(x,y,w,h))continue;AS.push({k,x,y,w,h,esp:rng()<.5,t:'d'});L.splice(i,1);n--}
  function lib(x,y,w,h){if(AS.some(o=>Math.abs(o.x+o.w/2-x-w/2)<520&&Math.abs(o.y-y)<700)||HIT.some(o=>x+w>o.x-60&&x<o.x+o.w+60&&y+h>o.y-40&&y<o.y+o.h+40)||(estrPos||[]).some(e=>Math.abs(e.x-x-w/2)<e.w/2+w/2&&y+h>e.y-e.h&&y<e.y+20))return false;
   for(let Y=y-26;Y<y+h+16;Y+=5)for(let X=x-14;X<x+w+14;X+=5)if(X<0||X>=W||Y<0||Y>=H||!mask[Y*W+X])return false;
   /* que no quede perdido en lo hondo: cerca de una superficie */
   for(let d=26;d<150;d+=6){const Y=y-d;if(Y<0)return true;if(!mask[Y*W+x+(w>>1)])return true}return false}
- for(const o of HIT.concat(AS)){const q=HITO[o.k],w=o.w,h=o.h,d=o.t==='d',F=22,s=d?null:silueta(q,o.esp),Z=q[8];
+ /* rocas gigantes que sobresalen de la tierra (relieve): sólo dibujo */
+ const RO=[],LR=Object.keys(HITO).filter(k=>HITO[k][5]==='r');let nr=HITO_N.r[tamMapa()];
+ for(let t=0;t<4200&&nr>0;t++){const k=LR[Math.floor(rng()*LR.length)],q=HITO[k],w=q[2],h=q[3],x=Math.round(30+rng()*(W-60-w)),y=Math.round(40+rng()*(H-120-h)),esp=rng()<.5;
+  if(RO.some(o=>Math.abs(o.x+o.w/2-x-w/2)<(o.k===k?700:230)&&Math.abs(o.y+o.h/2-y-h/2)<(o.k===k?420:170))||AS.some(o=>x+w>o.x-24&&x<o.x+o.w+24&&y+h>o.y-24&&y<o.y+o.h+24)||HIT.some(o=>x+w>o.x-14&&x<o.x+o.w+14&&y+h>o.y-6&&y<o.y+o.h+12))continue;
+  let ok=true;for(let i=0;i<=10&&ok;i++)for(let j=0;j<=6;j++){const X=x+Math.round(w*i/10),Y=y+Math.round(h*j/6);if((A[(q[1]+Math.min(h-1,Math.round(h*j/6)))*AW+q[0]+(esp?w-1-Math.min(w-1,Math.round(w*i/10)):Math.min(w-1,Math.round(w*i/10)))]>>>24)>60&&!(mask[Y*W+X]&&mask[Math.max(0,Y-22)*W+X])){ok=false;break}}
+  if(!ok)continue;
+  /* cerca de un borde, que es donde luce el relieve */
+  let c=false;for(const[u,v]of[[w/2,-110],[w/2,-60],[-90,h/2],[w+90,h/2]]){const X=Math.round(x+u),Y=Math.round(y+v);if(X>0&&X<W&&Y>0&&Y<H&&!mask[Y*W+X])c=true}if(!c&&rng()<.8)continue;
+  RO.push({k,x,y,w,h,esp,t:'r'});nr--}
+ for(const o of RO.concat(HIT,AS)){const q=HITO[o.k],w=o.w,h=o.h,d=o.t==='d'||o.t==='r',F=22,s=d?null:silueta(q,o.esp),Z=q[8];
   /* por dónde sigue la tierra: ahí el borde se funde en vez de cortarse */
   let pie=null,iz=null,de=null;
   if(o.t==='s'){pie=new Int16Array(w).fill(-1);iz=new Int16Array(h).fill(-1);de=new Int16Array(h).fill(-1);
    for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(s[j*w+i]){pie[i]=j;if(iz[j]<0)iz[j]=i;de[j]=i}
    for(let i=0;i<w;i++){const Y=o.y+pie[i]+6,X=o.x+i;if(pie[i]>=0&&!(Y<H&&X>=0&&X<W&&mask[Y*W+X]))pie[i]=-1}
    for(let j=0;j<h;j++){const Y=o.y+j;if(iz[j]>=0&&!(o.x+iz[j]-7>=0&&mask[Y*W+o.x+iz[j]-7]))iz[j]=-1;if(de[j]>=0&&!(o.x+de[j]+7<W&&mask[Y*W+o.x+de[j]+7]))de[j]=-1}}
-  if(d){/* sombra alrededor: parece metido en la tierra */
+  if(o.t==='r'){/* sombra que cae hacia abajo a la derecha: la roca queda por delante */
+   for(let j=0;j<h+26;j++)for(let i=-6;i<w+22;i++){const X=o.x+i,Y=o.y+j,m=Y*W+X;if(X<0||X>=W||Y<0||Y>=H||!mask[m])continue;const a=(I,J)=>I<0||J<0||I>=w||J>=h?0:A[(q[1]+J)*AW+q[0]+(o.esp?w-1-I:I)]>>>24;let v=0;for(const[u,z]of[[0,0],[-4,-5],[-8,-10],[-12,-15],[-15,-20],[3,-7],[-3,-13]])if(a(i+u,j+z)>120)v++;
+     if(v){const c=PTB.alb[m],f=1-v*.095,g=k=>Math.round(((c>>>k)&255)*f);PTB.alb[m]=(255<<24|g(16)<<16|g(8)<<8|g(0))>>>0}}}
+  else if(d){/* sombra alrededor: parece metido en la tierra */
    for(let j=-9;j<h+9;j++)for(let i=-9;i<w+9;i++){const X=o.x+i,Y=o.y+j,m=Y*W+X;if(X<0||X>=W||Y<0||Y>=H||!mask[m])continue;const a=(I,J)=>I<0||J<0||I>=w||J>=h?0:A[(q[1]+J)*AW+q[0]+(o.esp?w-1-I:I)]>>>24;
      let v=0;for(const[u,z]of[[0,0],[-7,0],[7,0],[0,-7],[0,7],[-5,-5],[5,-5],[-5,5],[5,5],[-3,0],[3,0],[0,3],[0,-3]])if(a(i+u,j+z)>120)v++;
      if(v){const c=PTB.alb[m],f=1-v*.055,g=k=>Math.round(((c>>>k)&255)*f);PTB.alb[m]=(255<<24|g(16)<<16|g(8)<<8|g(0))>>>0}}}
@@ -83,7 +95,7 @@ function pintaHitos(TI,CP){
     if(d&&!mask[m])continue;
     if(pie){let u=1;if(pie[i]>=0)u=Math.min(u,(pie[i]-j)/(F+vn1(X*.09)*16));if(iz[j]>=0)u=Math.min(u,(i-iz[j])/(F*.8+vn1(Y*.11)*12));if(de[j]>=0)u=Math.min(u,(de[j]-i)/(F*.8+vn1(Y*.13+7)*12));u=clamp(u,0,1);a*=u*u*(3-2*u);if(a<.03)continue}
     else if(o.t==='o'){const u=clamp((h-j)/7,0,1);a*=u}
-    let c=p;if(d){const f=.93,g=k=>Math.round(((p>>>k)&255)*f);c=(p&0xff000000|g(16)<<16|g(8)<<8|g(0))>>>0}
+    let c=p;if(d){const f=o.t==='r'?.84:.93,g=k=>Math.round(((p>>>k)&255)*f);c=(p&0xff000000|g(16)<<16|g(8)<<8|g(0))>>>0}
     /* zona construida: el tinte del bioma apenas la toca */
     let z=0;if(!Z)z=1;else for(const r of Z){const v=clamp(Math.min(ii-r[0],r[2]-ii,j-r[1],r[3]-j)/9+.5,0,1);if(v>z)z=v}
     PR[m]=Math.max(PR[m]*(1-a),Math.round(z*254)*a);

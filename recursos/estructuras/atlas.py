@@ -8,12 +8,14 @@ P={'cerrocasa':[.47,'s',[[370,0,730,250],[450,240,660,400],[30,150,430,260]]],'c
 'islatorre':[.45,'i',[[130,0,400,330],[60,480,400,640]]],'islacasa':[.42,'i',[[50,0,700,340],[240,390,440,560]]],'islacastillo':[.42,'i',[[90,0,640,360],[280,470,480,700]]],'pueblo':[.4,'i',[[330,120,665,600],[170,420,350,560]]]}
 for n,e in dict(casa=.42,edificio=.46,torre=.44,iglesia=.42,fabrica=.44,hangar=.42,bunker=.36,chimenea=.34,tanquevolcado=.34,rampa=.4,tanque=.3,avion=.32,camion=.32,vagon=.3,torrecaida=.36,escombros=.3,sacos=.24).items(): P[n]=[e,'o',None]
 for n,e in dict(tubo=.27,tuberias=.24,mina=.29,muro=.25,ventana=.22,puerta=.25,rueda=.21,oruga=.24,cajas=.2,barriles=.21,hueso=.34,tablas=.25).items(): P[n]=[e,'d',None]
+for n,e in dict(roca1=.8,roca2=.78,roca3=.8,roca4=.8).items(): P[n]=[e,'r',[]]
+P['escalon']=[.4,'s',[]]
 it=[]
 for n,(e,t,z) in P.items():
     I=cv2.imread(f'p/{n}.png',-1).astype(np.float32); h,w=I.shape[:2]; a=I[...,3]/255; C=I[...,:3]
     ex=np.clip(np.minimum(C[...,0],C[...,2])-C[...,1],0,60); C[...,0]-=ex*.9; C[...,2]-=ex*.75        # tinte rosado
     sol=a>.5
-    if t!='d':
+    if t not in 'dr':
         f=sol.copy()
         if n=='puente': f[-6:, 40:-40]=True
         lleno=binary_fill_holes(f) if n in('puente','cripta','islacastillo','valleavion','iglesia','hangar','casa') else sol; hue=lleno&~sol                                                     # arcos y ventanas: interior oscuro
@@ -30,14 +32,14 @@ for n,(e,t,z) in P.items():
     if t in 'so':
         top=lambda x:int(m[:,x].argmax()); xs=np.where(m.any(0))[0]; x0,x1=xs[0],xs[-1]; L=max(top(x) for x in range(x0+4,x0+16)); R=max(top(x) for x in range(x1-15,x1-3))
     if t=='o': L=R=H2-9
-    it.append((n,rr,m,t,L,R,[[round(v*e) for v in q] for q in z] if z else 0))
+    it.append((n,rr,m,t,L,R,[[round(v*e) for v in q] for q in z] if z is not None else 0))
 AW=1024;X=Y=2;rh=0;at=np.zeros((10,AW,4),np.uint8);J={}
 for n,q,m,t,L,R,z in sorted(it,key=lambda t:-t[1].shape[0]):
     h,w=q.shape[:2]
     if X+w+2>AW:X=2;Y+=rh+2;rh=0
     if Y+h+2>at.shape[0]: at=np.vstack([at,np.zeros((Y+h+2-at.shape[0],AW,4),np.uint8)])
     at[Y:Y+h,X:X+w]=q; e=''
-    if t!='d':
+    if t not in 'dr':
         b=[];cur=0;run=0
         for v in m.reshape(-1).astype(int):
             if v==cur: run+=1
