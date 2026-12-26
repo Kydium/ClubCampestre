@@ -1036,7 +1036,7 @@ body:not(.desktop) #armWrap .r1x{position:absolute;right:0;bottom:calc(100% + 32
 <script>
 'use strict';
 /* ================= CONFIG / FIREBASE (mismo proyecto que Monopoly y Wolvevilles) ================= */
-const VER='20.86.0';try{document.getElementById('verTag').textContent='v'+VER}catch(e){}
+const VER='20.86.1';try{document.getElementById('verTag').textContent='v'+VER}catch(e){}
 const FBCFG={apiKey:"AIzaSyBfrs6B-j22O67pnUb5DYq5CevrIg0dtEs",authDomain:"project-349e4491-0828-4f64-bb5.firebaseapp.com",databaseURL:"https://project-349e4491-0828-4f64-bb5-default-rtdb.firebaseio.com",projectId:"project-349e4491-0828-4f64-bb5",storageBucket:"project-349e4491-0828-4f64-bb5.firebasestorage.app",messagingSenderId:"180444249462",appId:"1:180444249462:web:bdf189d171d908a0274e57"};
 let db=null;
 try{if(typeof firebase==='undefined')throw new Error('No cargó el SDK de Firebase. Revisa tu internet y recarga.');firebase.initializeApp(FBCFG);db=firebase.database()}catch(e){window.__fbErr=e.message}
@@ -5297,8 +5297,8 @@ function salaMarca(C,x0,y0,x1,y1){
 function hazCasas(plan,seed){
  CASAS=[];if(!mask)return;
  const rng=mulberry32((seed^0x51ca5a7)|0),WT=7,TE=8,B=TH.bld||THEMES.pradera.bld;
- /* medidas pensadas para el personaje (≈17 px de cuerpo, salto normal ≈27 px) */
- const PU=25,VS=21,PW=28,OV=10;
+ /* medidas pensadas para el personaje de tamaño .72 (17 px de cuerpo, salto normal 27 px): crecen con él (EX) */
+ const PU=Math.round(25*EX),VS=Math.round(21*EX),PW=Math.round(28*EX),OV=Math.round(10*EX),HB=Math.round(9*EX);
  const colAire=(x,y0,y1)=>{if(x<1||x>W-2)return false;for(let y=Math.max(0,y0);y<=y1;y++)if(mask[y*W+x])return false;return true};
  const nuevas=[];
  for(const p of plan){
@@ -5311,7 +5311,7 @@ function hazCasas(plan,seed){
   const yB=Math.round(p.gy)-2;
   /* la sala más aprovechable: ancha antes que altísima */
   let best=null,bs=0;
-  for(let hi=Math.min(130,Math.floor(p.h-18));hi>=32;hi-=2)
+  for(let hi=Math.min(130,Math.floor(p.h-18));hi>=PU+7;hi-=2)
    for(let s=0;s<=40;s+=4)for(const sh of[0,-8,8,-16,16]){
     const xa=Math.ceil(p.cx-p.hw)+WT+1+s+sh,xb=Math.floor(p.cx+p.hw)-WT-1-s+sh;
     if(xb-xa<46)continue;
@@ -5331,8 +5331,8 @@ function hazCasas(plan,seed){
   /* plataformas en zigzag por el centro: cada una 21 px más arriba y
      cruzándose un poco con la anterior (se llega con un salto normal) */
   const plats=[];const cxr=(best.xa+best.xb)/2,ancho=best.xb-best.xa+1;
-  if(best.hi>=56){let lado=rng()<.5?-1:1,top=best.yB+1-VS;
-   while(top-best.yT>=22&&plats.length<8){
+  if(best.hi>=VS*2+14){let lado=rng()<.5?-1:1,top=best.yB+1-VS;
+   while(top-best.yT>=VS+1&&plats.length<8){
     let x0=lado<0?Math.round(cxr-PW+OV/2):Math.round(cxr-OV/2),x1=x0+PW-1;
     if(ancho<PW*2-OV+8){x0=lado<0?best.xa:best.xb-PW+1;x1=x0+PW-1}
     plats.push({x0:Math.max(best.xa,x0),x1:Math.min(best.xb,x1),y:top,lado});lado=-lado;top-=VS}}
@@ -5342,7 +5342,7 @@ function hazCasas(plan,seed){
   if(alta){const wy1=alta.y-1,wy0=Math.max(best.yT,wy1-PU+1);
    for(const d of[-1,1]){const xw=d<0?best.xa-1:best.xb+1;
     for(let k=WT;k<=WT+18;k++){const x=xw+d*k;if(colAire(x,wy0,wy1)&&colAire(x+d*2,wy0,wy1)){huecos.push({t:'v',d,x0:Math.min(xw,x-d),x1:Math.max(xw,x-d),y0:wy0,y1:wy1});break}}}}
-  {const cxh=Math.round(cxr),hx0=cxh-9,hx1=cxh+8;
+  {const cxh=Math.round(cxr),hx0=cxh-HB,hx1=cxh+HB-1;
    for(let y=best.yT-1;y>=Math.max(2,best.yT-100);y--){let todo=true;for(let x=hx0;x<=hx1;x++)if(mask[y*W+x]){todo=false;break}
     if(todo){if(y<best.yT-1)huecos.push({t:'h',d:0,x0:hx0,x1:hx1,y0:y+1,y1:best.yT-1});break}}}
   const todas=puertas.concat(huecos);
@@ -5371,7 +5371,7 @@ function hazCasas(plan,seed){
 }
 /* túnel/tubería horizontal que atraviesa un cerro de lado a lado */
 function hazTuneles(plan,rng){
- const HI=28,TE=16,PISO=7,maxN=1+Math.floor(W/2200),yMax=H-110;
+ const HI=Math.round(28*EX),TE=16,PISO=7,maxN=1+Math.floor(W/2200),yMax=H-110;
  const metal=TUBO_TEMAS.some(k=>THEMES[k]===TH);
  /* columnas de 2 en 2 (basta para buscar; luego se tallan con los píxeles exactos) */
  const NX=W>>1,cnt=new Uint16Array(NX),cand=[],need=HI+TE+PISO;
