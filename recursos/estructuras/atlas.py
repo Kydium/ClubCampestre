@@ -10,12 +10,17 @@ for n,e in dict(casa=.42,edificio=.46,torre=.44,iglesia=.42,fabrica=.44,hangar=.
 for n,e in dict(tubo=.27,tuberias=.24,mina=.29,muro=.25,ventana=.22,puerta=.25,rueda=.21,oruga=.24,cajas=.2,barriles=.21,hueso=.34,tablas=.25).items(): P[n]=[e,'d',None]
 for n,e in dict(roca1=.8,roca2=.78,roca3=.8,roca4=.8).items(): P[n]=[e,'r',[]]
 P['escalon']=[.4,'s',[]]
+P['fortaleza']=[.47,'s',[[230,0,690,560],[90,240,190,290]]];P['refineria']=[.47,'s',[[430,0,720,480],[160,180,520,620],[540,530,660,610]]];P['refugio']=[.47,'s',[[60,250,560,440],[380,130,560,260]]]
+for n,e in dict(ra1=.5,ra2=.48,ra4=.5,ra5=.42,ra7=.46,ra8=.46,rb1=.52,rb2=.46,rb4=.5,rb5=.42,rb7=.44,rb8=.46).items(): P[n]=[e,'r',[]]
+import os
+if not os.path.exists('p/refugio_ok.png'): a=cv2.imread('p/refugio.png',-1);b=cv2.imread('p/refugio_in.png',-1);cv2.imwrite('p/refugio_in.png',cv2.resize(b,(a.shape[1],a.shape[0]),interpolation=cv2.INTER_AREA));cv2.imwrite('p/refugio_ok.png',a)
+P['refugio_in']=[.47,'x',[]]
 it=[]
 for n,(e,t,z) in P.items():
     I=cv2.imread(f'p/{n}.png',-1).astype(np.float32); h,w=I.shape[:2]; a=I[...,3]/255; C=I[...,:3]
     ex=np.clip(np.minimum(C[...,0],C[...,2])-C[...,1],0,60); C[...,0]-=ex*.9; C[...,2]-=ex*.75        # tinte rosado
     sol=a>.5
-    if t not in 'dr':
+    if t not in 'drx':
         f=sol.copy()
         if n=='puente': f[-6:, 40:-40]=True
         lleno=binary_fill_holes(f) if n in('puente','cripta','islacastillo','valleavion','iglesia','hangar','casa') else sol; hue=lleno&~sol                                                     # arcos y ventanas: interior oscuro
@@ -31,6 +36,10 @@ for n,(e,t,z) in P.items():
     L=R=0
     if t in 'so':
         top=lambda x:int(m[:,x].argmax()); xs=np.where(m.any(0))[0]; x0,x1=xs[0],xs[-1]; L=max(top(x) for x in range(x0+4,x0+16)); R=max(top(x) for x in range(x1-15,x1-3))
+    if n=='refugio': L=round(490*e)
+    if n=='refugio_in':
+        rr=cv2.resize(rr,(it_ref[1],it_ref[0]))
+    if n=='refugio': it_ref=rr.shape[:2]
     if t=='o': L=R=H2-9
     it.append((n,rr,m,t,L,R,[[round(v*e) for v in q] for q in z] if z is not None else 0))
 AW=1024;X=Y=2;rh=0;at=np.zeros((10,AW,4),np.uint8);J={}
@@ -39,7 +48,7 @@ for n,q,m,t,L,R,z in sorted(it,key=lambda t:-t[1].shape[0]):
     if X+w+2>AW:X=2;Y+=rh+2;rh=0
     if Y+h+2>at.shape[0]: at=np.vstack([at,np.zeros((Y+h+2-at.shape[0],AW,4),np.uint8)])
     at[Y:Y+h,X:X+w]=q; e=''
-    if t not in 'dr':
+    if t not in 'drx':
         b=[];cur=0;run=0
         for v in m.reshape(-1).astype(int):
             if v==cur: run+=1

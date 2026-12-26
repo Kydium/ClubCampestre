@@ -31,7 +31,7 @@ function genTrozos(rng,seed,tipo){
    if(!cand.length)break;
    /* una construcción cada dos trozos, más o menos; de las piezas de tierra, la que mejor sigue el perfil */
    const quiere=sinH>=1&&rng()<(sinH>=2?.85:.6),L2=cand.filter(c=>c[1]===quiere),LL=L2.length?L2:cand;let b=null,bv=1e9;
-   for(const c of LL){const u=clamp((x+c[4]-xa)/(xb-xa),0,1),v=Math.abs(c[3]-(yB-(yB-yA)*P(u)))+rng()*(c[1]?190:75);if(v<bv){bv=v;b=c}}
+   for(const c of LL){const u=clamp((x+c[4]-xa)/(xb-xa),0,1),v=Math.abs(c[3]-(yB-(yB-yA)*P(u)))+rng()*(c[1]?190:75)-(c[1]&&HITO_G.has(c[0])?95:0);if(v<bv){bv=v;b=c}}
    mete(b[0],b[1],b[2]);if(b[1]){usoH[b[0]]=1;nH++;sinH=0}else sinH++}
   if(op.fin)mete(op.fin,false,op.finE);
   return O};
@@ -110,3 +110,5 @@ function genTrozos(rng,seed,tipo){
  paintStructures(seed|0,1);paintTerrain();paintStructures(seed|0);buildGhost();paintDecor(seed|0);
 }
 const tamMapa=()=>MAPA.sz==='s'?0:MAPA.sz==='l'?2:1;
+/* las grandes y la casa con interior salen más seguido */
+const HITO_G=new Set(['refugio','fortaleza','refineria','escalon']);

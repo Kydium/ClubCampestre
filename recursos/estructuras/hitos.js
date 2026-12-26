@@ -6,7 +6,7 @@
    [x,y,ancho,alto,silueta,tipo,hombroIzq,hombroDer,zonas construidas]
    tipo: s cerro · i isla · o suelto · d asoma (sólo dibujo) */
 const HITO=@DATOS@;
-const HITO_N={s:[3,4,6],i:[1,2,3],o:[3,5,7],d:[3,4,6],r:[7,11,16]};   /* cuántos por tamaño de mapa: chico, mediano, grande */
+const HITO_N={s:[3,4,6],i:[1,2,3],o:[3,5,7],d:[3,4,6],r:[8,13,19]};   /* cuántos por tamaño de mapa: chico, mediano, grande */
 let HIT=[];
 function ponHitos(seed,yaS){   /* yaS: los que ya puso el generador por trozos */
  HIT=yaS||[];const rng=mulberry32((seed^0x3c6ef372)|0),tam=tamMapa(),R=(a,b)=>a+rng()*(b-a),ag=H-70-CALIDAD.agua,X0=MAPA.cerrado?50:CALIDAD.lado+40;
@@ -105,3 +105,57 @@ function pintaHitos(TI,CP){
     if(!mask[m]&&!d)PR[m]=Math.max(PR[m],1);
   }}}
 }
+/* ================= REFUGIO: la casa a la que se entra =================
+   La lámina trae el mismo cerro por fuera y cortado. Medidas en px del dibujo
+   original (escala .47): puerta y escalones, piso de abajo, tablas para subir,
+   piso de arriba y salida por el techo. Por fuera se ve la fachada; el corte
+   sólo lo ve el equipo que tiene a alguien dentro. */
+const REF={S:.47,
+ sala:[[[200,265],[200,235],[330,158],[545,145],[585,190],[585,266]],[[222,287],[585,287],[585,418],[222,418]]],
+ paso:[[-6,355,223,490],[222,340,239,467],[238,320,256,443],[335,262,450,290],[332,-10,442,175]],
+ tabla:[[285,354,337,363],[347,310,396,319],[468,203,522,212],[332,152,366,161],[408,108,442,117]]};
+function hazRefugios(){
+ for(const o of HIT){if(o.k!=='refugio')continue;const S=REF.S,w=o.w,h=o.h,s=silueta(HITO.refugio,o.esp),X=v=>Math.round(o.esp?o.x+w-1-v*S:o.x+v*S),Y=v=>Math.round(o.y+v*S);
+  const C=nuevaSala('casa',Math.max(1,o.x-3),o.y,Math.min(W-2,o.x+w+2),o.y+h-1),cop=[];for(let y=C.by0;y<=C.by1;y++)cop.push(mask.slice(y*W+C.bx0,y*W+C.bx1+1));
+  for(let y=0;y<C.h;y++)for(let x=0;x<C.w;x++){const i=x+C.bx0-o.x;C.fac[y*C.w+x]=i>=0&&i<w&&s[y*w+i]?1:0}
+  const rect=q=>{const a=X(q[0]),b=X(q[2]);return[Math.min(a,b),Y(q[1]),Math.max(a,b),Y(q[3])]};
+  for(const p of REF.sala){const P=p.map(v=>[X(v[0]),Y(v[1])]);let y0=1e9,y1=0;for(const v of P){y0=Math.min(y0,v[1]);y1=Math.max(y1,v[1])}
+   for(let y=y0;y<y1;y++){const c=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if((a[1]<=y)!==(b[1]<=y))c.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]))}c.sort((a,b)=>a-b);for(let i=0;i+1<c.length;i+=2)salaMarca(C,Math.round(c[i]),y,Math.round(c[i+1]),y)}}
+  for(const q of REF.paso){const z=rect(q);salaMarca(C,z[0],z[1],z[2],z[3]-1)}
+  /* delante de la puerta no puede quedar tierra del trozo vecino */
+  {const a=rect([-78,340,-6,488]);for(let x=a[0];x<=a[2];x++)for(let y=a[1];y<a[3];y++)if(x>1&&x<W-2&&mask[y*W+x]){mask[y*W+x]=0;if(tctx)tctx.clearRect(x,y,1,1)}}
+  C.tab=REF.tabla.map(rect);for(const z of C.tab)for(let y=z[1];y<z[3];y++)for(let x=z[0];x<=z[2];x++){mask[y*W+x]=1;C.room[(y-C.by0)*C.w+x-C.bx0]=0}
+  const p=rect([0,355,110,490]),t=rect([332,60,442,170]),d=o.esp?1:-1,sl=rect([200,150,585,418]);
+  C.puertas=[{d,x0:p[0],y0:p[1],x1:p[2],y1:p[3]-1}];C.huecos=[{t:'h',d:0,x0:t[0],y0:t[1],x1:t[2],y1:t[3]}];C.piso=2;C.ix0=sl[0];C.ix1=sl[2];C.iy0=sl[1];C.iy1=sl[3]-1;C.arte=o;
+  /* nunca una sala sin salida */
+  if(conectaHuecos('lista').some(q=>q.x1>=C.bx0&&q.x0<=C.bx1&&q.y1>=C.by0&&q.y0<=C.by1)){for(let y=C.by0;y<=C.by1;y++)mask.set(cop[y-C.by0],y*W+C.bx0);continue}
+  /* lo tallado aquí no es un cráter: sin costado de tierra */
+  if(PTB.fijo){const m=Math.round(80*S);for(let y=C.by0;y<=C.by1;y++)for(let x=Math.max(0,C.bx0-m);x<=Math.min(W-1,C.bx1+m);x++){const i=y*W+x;if(!mask[i])PTB.fijo[i]=0}}
+  CASAS.push(C)}
+}
+function refugioVista(C,cv,g){
+ const TI=temaImg(),o=C.arte,b=TI&&(TI.base||TI),q=HITO.refugio_in,A=b&&b.hitPx,AW=A&&b.hitos.width,im=g.createImageData(C.w,C.h),D=new Uint32Array(im.data.buffer);
+ const px=(i,j)=>A&&i>=0&&j>=0&&i<q[2]&&j<q[3]?A[(q[1]+j)*AW+q[0]+(o.esp?q[2]-1-i:i)]:0,S=REF.S,osc=(p,k)=>(255<<24|Math.round(((p>>>16)&255)*k)<<16|Math.round(((p>>>8)&255)*k)<<8|Math.round((p&255)*k))>>>0;
+ for(let y=0;y<C.h;y++)for(let x=0;x<C.w;x++){const n=y*C.w+x;if(!C.fac[n])continue;const i=x+C.bx0-o.x,mx=x+C.bx0,my=y+C.by0,p=px(i,y),R=p&255,V=(p>>>8)&255,B=(p>>>16)&255,sol=mask[my*W+mx];
+  const u=(o.esp?q[2]-1-i:i)/S,v=y/S;
+  /* aire: la sala se ve como en la lámina; lo que se abrió aparte (puerta, hueco del piso, chimenea del techo) va en penumbra */
+  if(!sol){if(!C.room[n])continue;let c;const mur=k=>{const a=Math.round(455*S),l=Math.round(105*S),b=Math.round(182*S),m=Math.round(70*S);let e=((x%(2*l))+2*l)%(2*l),f=((y%(2*m))+2*m)%(2*m);if(e>=l)e=2*l-1-e;if(f>=m)f=2*m-1-f;const z=px(o.esp?q[2]-1-a-e:a+e,b+f);return z?osc(z,k):0xff241c1a};
+   if(v>=262&&v<291&&u>330&&u<455){const z=px(i,y+Math.round(34*S));c=osc(z,.8)}
+   else if(v<176&&u>330&&u<444&&(v<140||V>R*.97||R+V+B>200))c=mur(.8);
+   else if(u<224&&v>335)c=u>112&&p?osc(p,.72):mur(.8);
+   else if(u<262&&v>400)c=mur(1);
+   else c=p?osc(p,1):mur(.9);
+   D[n]=c;continue}
+  let tb=false;for(const z of C.tab)if(mx>=z[0]&&mx<=z[2]&&my>=z[1]&&my<z[3]){D[n]=my===z[1]?0xff5f9bd0:my>=z[3]-1?0xff16263c:0xff35649a;tb=true;break}
+  if(tb)continue;if(!p||u<98||u>606||v<128||v>500||V>R*.97&&V>B*1.15)continue;
+  /* escalones de la entrada, con el filo claro */
+  if(u>221&&u<258&&v>415&&v<492){const c=!mask[(my-1)*W+mx]||!mask[(my-2)*W+mx];D[n]=c?0xff5f9bd0:0xff223650;continue}
+  D[n]=(p|0xff000000)>>>0}
+ g.putImageData(im,0,0)}
+/* la pared de atrás: lo que se ve por los boquetes */
+function refugioFondo(C){
+ const TI=temaImg(),o=C.arte,b=TI&&(TI.base||TI),q=HITO.refugio_in,A=b&&b.hitPx;if(!A)return null;const AW=b.hitos.width,S=REF.S,s=silueta(HITO.refugio,o.esp),a=Math.round(455*S),l=Math.round(105*S),bb=Math.round(182*S),m=Math.round(70*S);
+ const cv=document.createElement('canvas');cv.width=C.w;cv.height=C.h;const g=cv.getContext('2d'),im=g.createImageData(C.w,C.h),D=new Uint32Array(im.data.buffer);
+ for(let y=0;y<C.h;y++)for(let x=0;x<C.w;x++){const i=x+C.bx0-o.x;if(i<0||i>=o.w||!s[y*o.w+i])continue;const u=(o.esp?o.w-1-i:i)/S,v=y/S;if(!C.room[y*C.w+x]&&(u<196||u>590||v<150||v>424))continue;
+  let e=x%(2*l),f=y%(2*m);if(e>=l)e=2*l-1-e;if(f>=m)f=2*m-1-f;const p=A[(q[1]+bb+f)*AW+q[0]+a+e];D[y*C.w+x]=(255<<24|((p>>>16&255)*.62)<<16|((p>>>8&255)*.62)<<8|(p&255)*.62)>>>0}
+ g.putImageData(im,0,0);return cv}
