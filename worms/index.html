@@ -1036,7 +1036,7 @@ body:not(.desktop) #armWrap .r1x{position:absolute;right:0;bottom:calc(100% + 32
 <script>
 'use strict';
 /* ================= CONFIG / FIREBASE (mismo proyecto que Monopoly y Wolvevilles) ================= */
-const VER='20.85.0';try{document.getElementById('verTag').textContent='v'+VER}catch(e){}
+const VER='20.86.0';try{document.getElementById('verTag').textContent='v'+VER}catch(e){}
 const FBCFG={apiKey:"AIzaSyBfrs6B-j22O67pnUb5DYq5CevrIg0dtEs",authDomain:"project-349e4491-0828-4f64-bb5.firebaseapp.com",databaseURL:"https://project-349e4491-0828-4f64-bb5-default-rtdb.firebaseio.com",projectId:"project-349e4491-0828-4f64-bb5",storageBucket:"project-349e4491-0828-4f64-bb5.firebasestorage.app",messagingSenderId:"180444249462",appId:"1:180444249462:web:bdf189d171d908a0274e57"};
 let db=null;
 try{if(typeof firebase==='undefined')throw new Error('No cargó el SDK de Firebase. Revisa tu internet y recarga.');firebase.initializeApp(FBCFG);db=firebase.database()}catch(e){window.__fbErr=e.message}
@@ -1064,6 +1064,8 @@ let uid=ACCT_UID||'sin-cuenta';
    ╚══════════════════════════════════════════════════════════════════╝ */
 const AJ={
  gravedad:750,          /* qué tan rápido cae todo (más = cae más rápido) */
+ tamano:.96,            /* tamaño de los personajes: dibujo, cuerpo, saltos, golpes y túneles (hasta la v20.85 era .72) */
+ potencia:1.3,          /* fuerza de lanzamiento de todo lo que se carga con la barra (1 = como hasta la v20.85) */
  /* SALTOS (como Worms W.M.D, medidos en alturas del personaje: allí el gusano mide 30 px,
     el salto normal sube 32 y avanza 64; el retro-salto sube 64 y va 32 hacia atrás) */
  salto:{alto:1.07,largo:2.13,retroAlto:2.13,retroLargo:1.07},
@@ -1117,7 +1119,7 @@ const CAMCFG={
  avisos:true          /* flechas en el borde si pasa algo fuera de la vista con la cámara en manual */
 };
 /* los personajes son más pequeños que el terreno: ESC escala su dibujo y su cuerpo */
-const ESC=.72,MID=11*ESC,SJ=Math.sqrt(ESC);   /* SJ: los saltos escalan con el tamaño (altura y alcance ∝ ESC) */
+const ESC=AJ.tamano,EX=ESC/.72,MID=11*ESC,SJ=Math.sqrt(ESC),POT=AJ.potencia;   /* EX: lo que se midió con el tamaño de antes (.72) se escala con esto */   /* SJ: los saltos escalan con el tamaño (altura y alcance ∝ ESC) */
 const GRAV=AJ.gravedad,PCOL=['#ff5d5d','#4f8cff','#2ecc71','#f5c242','#c77dff','#ff9f43','#22d3c5','#ff6fb5'];
 const NAMES=['Lombricio','Gusanín','Rastrero','Trompetas','Chato','Pelusa','Tuerto','Chicharra','Anélido','Moco','Fideo','Espagueti','Tirabuzón','Culebrín','Sapito','Pepe','Gelatina','Cuchi','Bicho','Mondongo','Serpentín','Cachivache'];
 /* Tamaños a escala de Worms W.M.D: allí el gusano mide 30 px y el lienzo máximo es 8192×4096; aquí el
@@ -1403,7 +1405,7 @@ function robar(w,o){
 }
 /* golpe cuerpo a cuerpo de las armas propias */
 function golpeProp(w,id,alc,dm,vx,vy,extra){
- const ga=aimAngle(w),fx=w.x+Math.cos(ga)*12,fy=w.y-8+Math.sin(ga)*12;let dio=false;
+ const ga=aimAngle(w),fx=w.x+Math.cos(ga)*12*EX,fy=w.y-8*EX+Math.sin(ga)*12*EX;let dio=false;
  for(const o of world.worms){if(o===w||o.hp<=0)continue;
   if(distCuerpo(o,fx,fy)<alc){dio=true;hurt(o,dm);o.vx=w.f*vx*AJ.empujeGlobal;o.vy=-vy*AJ.empujeGlobal;o.air=true;o.knock=1;if(o.rope)o.rope=null;if(extra)extra(o);robar(w,o)}}
  golpeAnim(w,'emp',id);
@@ -5884,7 +5886,7 @@ function addGirder(cx,cy,ang,len){
  for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const u=x*c+y*s,v=-x*s+y*c;if(Math.abs(u)<=len/2&&Math.abs(v)<=th/2){const px=ox+x,py=oy+y;if(px>=0&&px<W&&py>=0&&py<H)mask[py*W+px]=1}}
  tctx.save();tctx.translate(cx,cy);tctx.rotate(ang);tctx.fillStyle='#8a94a6';tctx.fillRect(-len/2,-th/2,len,th);tctx.strokeStyle='#454d5c';tctx.lineWidth=1;tctx.strokeRect(-len/2,-th/2,len,th);tctx.fillStyle='#5b6474';for(let i=-len/2+6;i<len/2-3;i+=12)tctx.fillRect(i,-1,3,2);tctx.restore();
 }
-function girderBlocks(cx,cy,ang,len){const c=Math.cos(ang),s=Math.sin(ang);for(const w of world.worms){if(w.hp<=0)continue;const dx=w.x-cx,dy=w.y-MID-cy,u=dx*c+dy*s,v=-dx*s+dy*c;if(Math.abs(u)<=len/2+8&&Math.abs(v)<=16)return true}return false}
+function girderBlocks(cx,cy,ang,len){const c=Math.cos(ang),s=Math.sin(ang);for(const w of world.worms){if(w.hp<=0)continue;const dx=w.x-cx,dy=w.y-MID-cy,u=dx*c+dy*s,v=-dx*s+dy*c;if(Math.abs(u)<=len/2+8*EX&&Math.abs(v)<=16*EX)return true}return false}
 
 /* ================= MUNDO ================= */
 let world={worms:[],crates:[],mines:[],barrels:[],fires:[],projs:[],wind:0,waterY:830};
@@ -5917,15 +5919,18 @@ function distCuerpo(w,x,y){
  const cy=clamp(y,w.y+CUERPO.a,w.y+CUERPO.b);
  return Math.max(0,Math.hypot(x-w.x,y-cy)-CUERPO.r*(w.esp==='raton'?.6:1));
 }
-function bodyHit(x,y){for(let i=0;i<BP.length;i++){if(solid(x+BP[i][0],y+BP[i][1]))return true}return false}
+/* la oveja y los demás animalitos que caminan solos usan un cuerpo aparte: no crecen con el personaje */
+const BPCH=BP.map(q=>[q[0]/EX,q[1]/EX]),PASO=Math.round(12*EX);let BPA=BP;
+function bodyHit(x,y){for(let i=0;i<BPA.length;i++){if(solid(x+BPA[i][0],y+BPA[i][1]))return true}return false}
 function grounded(b){return solid(b.x-5,b.y+1)||solid(b.x+5,b.y+1)||solid(b.x,b.y+1)||solid(b.x-2.5,b.y+1)||solid(b.x+2.5,b.y+1)}
 function walkStep(b,dir){
  const nx=b.x+dir;if(MAPA.cerrado&&(nx<8||nx>W-8))return false;   /* en los mapas abiertos se puede salir por el borde (y caer al agua) */
  let ny=b.y,ok=false;
- for(let u=0;u<=12;u++){if(!bodyHit(nx,b.y-u)){ny=b.y-u;ok=true;break}}
+ const pa=BPA===BP?PASO:12;
+ for(let u=0;u<=pa;u++){if(!bodyHit(nx,b.y-u)){ny=b.y-u;ok=true;break}}
  if(!ok)return false;
  b.x=nx;b.y=ny;
- let d=0;while(d<12&&!grounded(b)){b.y++;d++}
+ let d=0;while(d<pa&&!grounded(b)){b.y++;d++}
  if(!grounded(b)){b.air=true;b.vy=0}
  return true;
 }
@@ -5997,7 +6002,7 @@ function stepWorm(w,dt){
   stepBody(w,dt);return}   /* el soplete lleva al gusano */
  if(w.kami){
   const hit=world.worms.some(o=>o!==w&&o.hp>0&&Math.hypot(o.x-w.x,o.y-w.y)<12);
-  if(hit||(!w.air&&w.kamiT>.12)){w.kami=0;explode(w.x,w.y-8,PT.kz);w.hp=0;w.dying=1;return}
+  if(hit||(!w.air&&w.kamiT>.12)){w.kami=0;explode(w.x,w.y-8*EX,PT.kz);w.hp=0;w.dying=1;return}
   w.kamiT=(w.kamiT||0)+dt;
   if(Math.random()<.7)pt(w.x,w.y-8,rnd(-40,40),rnd(-30,60),.4,'#ff8a3c',3,0);
  }
@@ -6178,7 +6183,7 @@ function stepProjs(dt){
  for(const p of world.projs){
   if(p.dead)continue;
   const T=PT[p.type];p.age+=dt;if(p.cool>0)p.cool-=dt;if(p.age>14/PK&&p.type!=='sh'){p.dead=true;continue}
-  if(p.type==='sh'||p.cam){p.age-=dt;stepSheep(p,dt);continue}
+  if(p.type==='sh'||p.cam){p.age-=dt;BPA=BPCH;try{stepSheep(p,dt)}finally{BPA=BP}continue}
   if(p.type==='bam'&&(p.vy>0||p.age>1.6/PK)){detonate(p);continue}
   if(T.g)p.vy+=GRAV*T.g*PSLOW*PSLOW*dt;
   if(T.w)p.vx+=world.wind*26*PSLOW*PSLOW*dt*(p.vf||1);   /* el viento se tiene que notar */
@@ -6250,7 +6255,7 @@ function stepProjs(dt){
 function stepMines(dt){
  for(let i=world.mines.length-1;i>=0;i--){
   const m=world.mines[i];
-  const va=m.air,vy0=m.vy||0;stepBody(m,dt);if(va&&!m.air&&vy0>70)sndRed('mis',m.x,m.y);
+  const va=m.air,vy0=m.vy||0;BPA=BPCH;stepBody(m,dt);BPA=BP;if(va&&!m.air&&vy0>70)sndRed('mis',m.x,m.y);
   if(m.y>world.waterY){world.mines.splice(i,1);continue}
   const a0=m.arm||0;m.arm=a0-dt;
   if(a0>0&&m.arm<=0&&!m.oc)sndRed('mar',m.x,m.y);   /* se arma (la trampa del zorro no suena: es secreta) */
@@ -6265,7 +6270,7 @@ function stepMines(dt){
 function stepBarrels(dt){
  for(let i=world.barrels.length-1;i>=0;i--){
   const b=world.barrels[i];
-  stepBody(b,dt);
+  BPA=BPCH;stepBody(b,dt);BPA=BP;
   if(b.y>world.waterY+10){world.barrels.splice(i,1);continue}
   if(b.boomT!==undefined){b.boomT-=dt;if(b.boomT<=0){world.barrels.splice(i,1);msg('💥 ¡Barril explosivo!');explode(b.x,b.y-6,PT.br);
    spawnFire(b.x,b.y-6,12,3);
@@ -6321,7 +6326,7 @@ function spawnBees(x,y){
  if(world.fires.length>140)world.fires.shift();
 }
 function poisonNear(x,y,r,turns){
- for(const w of world.worms){if(w.hp<=0)continue;if(distCuerpo(w,x,y)<r){w.ps=Math.max(w.ps||0,turns);floats.push({x:w.x,y:w.y-36,txt:'☠',t:0,col:'#9cf06a'})}}
+ for(const w of world.worms){if(w.hp<=0)continue;if(distCuerpo(w,x,y)<r){w.ps=Math.max(w.ps||0,turns);floats.push({x:w.x,y:w.y-36*EX,txt:'☠',t:0,col:'#9cf06a'})}}
 }
 function stepFires(dt){
  for(let i=world.fires.length-1;i>=0;i--){
@@ -6334,7 +6339,7 @@ function stepFires(dt){
      if(w.hp<=0||f.bg<=0)continue;
      if(distCuerpo(w,f.x,f.y)<BEER){
       const dm=Math.min(BEDMG,f.bg);hurt(w,dm);f.bg-=dm;snd('hit');
-      floats.push({x:w.x,y:w.y-34,txt:'🐝',t:0,col:'#ffd24a'});
+      floats.push({x:w.x,y:w.y-34*EX,txt:'🐝',t:0,col:'#ffd24a'});
      }
     }
     if(f.bg<=0){world.fires.splice(i,1);continue}
@@ -6349,7 +6354,7 @@ function stepFires(dt){
    for(const w of world.worms){
     if(w.hp<=0)continue;
     if(Math.abs(w.x-f.x)<(f.k==='g'?32:15)&&w.y>f.y-(f.k==='g'?54:26)&&w.y<f.y+(f.k==='g'?20:12)){
-     if(f.k==='g'){if((w.ps||0)<2){w.ps=2;floats.push({x:w.x,y:w.y-36,txt:'☠',t:0,col:'#9cf06a'})}}
+     if(f.k==='g'){if((w.ps||0)<2){w.ps=2;floats.push({x:w.x,y:w.y-36*EX,txt:'☠',t:0,col:'#9cf06a'})}}
      else{
       hurt(w,4,1);snd('hit');
       if(G&&!(G.vozF&&G.vozF[w.id])){G.vozF=G.vozF||{};G.vozF[w.id]=1;vozQuizas(.8,'FireDamage',w.x,w.y,1.1,true)}
@@ -6658,23 +6663,23 @@ function doFire0(){
  switch(wp){
   case 'mor':{useAmmo(slot,wp);const fu=(w.hb&&w.hb.fu)||0;if(golpeProp(w,wp,20,40+fu,270,180)&&fu){w.hb=Object.assign({},w.hb,{fu:0});msg('🐶 ¡Mordida furiosa! +'+fu+' de daño')}endAct();break}
   case 'pat':{useAmmo(slot,wp);golpeProp(w,wp,20,15,855,234);endAct();break}
-  case 'spn':{useAmmo(slot,wp);sndRed('sgf',w.x,w.y);golpeProp(w,wp,18,20,180,108,o=>{sndRed('sgi',o.x,o.y);o.ps=Math.max(o.ps||0,3);floats.push({x:o.x,y:o.y-36,txt:'☠',t:0,col:'#9cf06a'})});endAct();break}
+  case 'spn':{useAmmo(slot,wp);sndRed('sgf',w.x,w.y);golpeProp(w,wp,18,20,180,108,o=>{sndRed('sgi',o.x,o.y);o.ps=Math.max(o.ps||0,3);floats.push({x:o.x,y:o.y-36*EX,txt:'☠',t:0,col:'#9cf06a'})});endAct();break}
   case 'zar':{useAmmo(slot,wp);golpeProp(w,wp,22,40,378,198);endAct();break}
   case 'tra':{useAmmo(slot,wp);world.mines.push({id:'m'+(++pid),x:w.x+w.f*8,y:w.y-4,vx:0,vy:0,air:true,arm:2.4,trig:false,safe:true,f:1,oc:w.t+1});toastAyuda('🦊 Trampa puesta: los rivales no la ven');endAct();break}
-  case 'bas':case 'alc':{useAmmo(slot,wp);const sp=80+pwr*720;spawnP(wp,cx+ca*10,cy+sa*10,ca*sp,sa*sp,{fuse:G.fuse});sndLanzar(w.x,w.y);endAct();break}
-  case 'bam':{useAmmo(slot,wp);const sp=120+pwr*700;spawnP('bam',cx+ca*10,cy+sa*10,ca*sp,sa*sp);sndLanzar(w.x,w.y);endAct();break}
+  case 'bas':case 'alc':{useAmmo(slot,wp);const sp=80+pwr*720*POT;spawnP(wp,cx+ca*10,cy+sa*10,ca*sp,sa*sp,{fuse:G.fuse});sndLanzar(w.x,w.y);endAct();break}
+  case 'bam':{useAmmo(slot,wp);const sp=120+pwr*700*POT;spawnP('bam',cx+ca*10,cy+sa*10,ca*sp,sa*sp);sndLanzar(w.x,w.y);endAct();break}
   case 'ovi':case 'rcu':{useAmmo(slot,wp);const ov=wp==='ovi';spawnP(wp,w.x+w.f*10,w.y-2,0,0,{f:w.f,air:false,fuse:ov?7:8,safe:true,cam:1,vel:ov?150:70,ot:w.t});
    toast((ov?'🧶':'🐭')+' Explota al tocar a un rival · FUEGO lo revienta');G.phase='fired';G.timer=Math.min(G.timer,ov?7:8);break}
   case 'bel':{if(needT())return;useAmmo(slot,wp);const tx=G.target.x;airRun(tx,w.f,2);for(let i=0;i<5;i++)G.spawnQ.push({at:G.time+AIRT+i*.15,type:'bel',x:tx-60+i*30,y:-80,vx:rnd(-10,10),vy:380});msg('🌰 ¡Lluvia de bellotas!');endAct();break}
   case 'pic':{if(needT())return;useAmmo(slot,wp);G.spawnQ.push({at:G.time+.35,type:'pic',x:G.target.x,y:-100,vx:0,vy:950});msg('🦉 ¡Picado!');endAct();break}
   case 'len':{useAmmo(slot,wp);sndRed('lmf',w.x,w.y);lengua(w,ang);endAct();break}
   case 'bol':{if(w.air&&!grounded(w)){toast('Necesitas estar en el suelo para la bola');return}useAmmo(slot,wp);w.bola=3;w.bolaD={};snd('jp');G.phase='fired';G.timer=Math.min(G.timer,5);break}
-  case 'bz':{useAmmo(slot,wp);const sp=130+pwr*820;spawnP('bz',cx+ca*14,cy+sa*14,ca*sp,sa*sp);sndDisparoBz(w.x,w.y);endAct();break}
+  case 'bz':{useAmmo(slot,wp);const sp=130+pwr*820*POT;spawnP('bz',cx+ca*14,cy+sa*14,ca*sp,sa*sp);sndDisparoBz(w.x,w.y);endAct();break}
   case 'hm':{if(needT())return;useAmmo(slot,wp);const sp=150+pwr*560;spawnP('hm',cx+ca*14,cy+sa*14,ca*sp,sa*sp,{tx:G.target.x,ty:G.target.y});if(!sfx('hmf',.8,1,w.x,w.y))sndDisparoBz(w.x,w.y);endAct();break}
-  case 'gr':case 'cl':case 'bn':case 'hg':case 'gg':case 'sy':case 'sb':case 'pn':{useAmmo(slot,wp);const sp=80+pwr*720;
+  case 'gr':case 'cl':case 'bn':case 'hg':case 'gg':case 'sy':case 'sb':case 'pn':{useAmmo(slot,wp);const sp=80+pwr*720*POT;
    const fz=(wp==='bn'||wp==='sb')?2.5:(wp==='hg'||wp==='pn')?3:G.fuse;
    spawnP(wp,cx+ca*10,cy+sa*10,ca*sp,sa*sp,{fuse:fz});sndLanzar(w.x,w.y);if(wp==='sb')sndRed('sbf',w.x,w.y);endAct();break}
-  case 'mv':{useAmmo(slot,wp);const sp=110+pwr*700;spawnP('mv',cx+ca*12,cy+sa*12,ca*sp,sa*sp);sndLanzar(w.x,w.y);endAct();break}
+  case 'mv':{useAmmo(slot,wp);const sp=110+pwr*700*POT;spawnP('mv',cx+ca*12,cy+sa*12,ca*sp,sa*sp);sndLanzar(w.x,w.y);endAct();break}
   case 'bb':{if(needT())return;useAmmo(slot,wp);const tx=G.target.x;airRun(tx,w.f,0);
    G.spawnQ.push({at:G.time+AIRT,type:'bb',x:tx,y:-90,vx:0,vy:560});msg('🛢️ ¡Perforabúnkeres!');endAct();break}
   case 'sg':{if(G.fcd>0)return;if(!G.shots)useAmmo(slot,wp);shootRay(w,ang+rnd(-.03,.03),25,9,0,0,1);sndEscopeta(w.x,w.y);pushOp({k:'y',x:Math.round(w.x),y:Math.round(w.y)});G.shots++;G.fcd=.55;if(G.shots>=2)endAct();break}
@@ -6682,9 +6687,9 @@ function doFire0(){
   case 'pt':{if(G.fcd>0)return;if(!G.shots)useAmmo(slot,wp);shootRay(w,ang+rnd(-.03,.03),10,7);G.shots++;G.fcd=.3;if(G.shots>=3)endAct();break}
   case 'uz':{useAmmo(slot,wp);for(let i=0;i<25;i++)G.rayQ.push({at:G.time+i*.045,dmg:2,r:4,kb:80,mudo:1,acum:1});sndUzi(w.x,w.y);pushOp({k:'z',x:Math.round(w.x),y:Math.round(w.y)});endAct();break}
   case 'sn':{useAmmo(slot,wp);sndRed('snf',w.x,w.y);shootRay(w,ang,50,9,9000,0,0,'sni');   /* el rifle no tiene límite de alcance */endAct();break}
-  case 'sa':{useAmmo(slot,wp);const sp=200+pwr*600;for(let i=0;i<4;i++)G.spawnQ.push({at:G.time+i*.18,type:'bz',pt:'sa',x:cx+ca*14,y:cy+sa*14,vx:ca*sp*(1+i*.04),vy:sa*sp*(1+i*.04)-30+i*22});sndDisparoBz(w.x,w.y);endAct();break}
-  case 'mo':{useAmmo(slot,wp);const sp=160+pwr*660;spawnP('mo',cx+ca*12,cy+sa*12,ca*sp,sa*sp);snd('th');endAct();break}
-  case 'mol':{useAmmo(slot,wp);const sp=100+pwr*620;spawnP('mol',cx+ca*12,cy+sa*12,ca*sp,sa*sp);sndLanzar(w.x,w.y);endAct();break}
+  case 'sa':{useAmmo(slot,wp);const sp=200+pwr*600*POT;for(let i=0;i<4;i++)G.spawnQ.push({at:G.time+i*.18,type:'bz',pt:'sa',x:cx+ca*14,y:cy+sa*14,vx:ca*sp*(1+i*.04),vy:sa*sp*(1+i*.04)-30+i*22});sndDisparoBz(w.x,w.y);endAct();break}
+  case 'mo':{useAmmo(slot,wp);const sp=160+pwr*660*POT;spawnP('mo',cx+ca*12,cy+sa*12,ca*sp,sa*sp);snd('th');endAct();break}
+  case 'mol':{useAmmo(slot,wp);const sp=100+pwr*620*POT;spawnP('mol',cx+ca*12,cy+sa*12,ca*sp,sa*sp);sndLanzar(w.x,w.y);endAct();break}
   case 'na':{if(needT())return;useAmmo(slot,wp);const tx=G.target.x;airRun(tx,w.f,1);for(let i=0;i<9;i++)G.spawnQ.push({at:G.time+AIRT+i*.09,type:'mol',x:tx-56+i*14,y:-80,vx:w.f*8,vy:360});endAct();break}
   case 'mi':{if(needT())return;useAmmo(slot,wp);const tx=G.target.x;airRun(tx,w.f,2);for(let i=0;i<7;i++)G.spawnQ.push({at:G.time+AIRT+i*.12,type:'minedrop',x:tx-45+i*15,y:-80,vx:0,vy:300});endAct();break}
   case 'bl':{
@@ -6705,34 +6710,34 @@ function doFire0(){
   case 'dy':{useAmmo(slot,wp);sndRed('dyp',w.x,w.y);setTimeout(()=>sndRed('dyi',w.x,w.y),140);spawnP('dy',w.x+ca*8,w.y-6+sa*6,ca*140,sa*140-50,{fuse:5});endAct();break}
   case 'pd':{useAmmo(slot,wp);sndRed('dyp',w.x,w.y);setTimeout(()=>sndRed('dyi',w.x,w.y),140);spawnP('pd',w.x+ca*8,w.y-6+sa*6,ca*140,sa*140-50,{fuse:5});endAct();break}
   case 'mn':{useAmmo(slot,wp);world.mines.push({id:'m'+(++pid),x:w.x+ca*8,y:w.y-4,vx:ca*120,vy:sa*120-50,air:true,arm:2.4,trig:false,safe:true,f:1});sndRed('mth',w.x,w.y);endAct();break}
-  case 'hl':{useAmmo(slot,wp);w.hp=Math.min(w.hp+35,250);w.dhpT=w.hp;w.ps=0;floats.push({x:w.x,y:w.y-26,txt:'+35',t:0,col:'#6aff8a'});snd('bl');G.phase='fired';G.timer=Math.min(G.timer,2.5);break}
+  case 'hl':{useAmmo(slot,wp);w.hp=Math.min(w.hp+35,250);w.dhpT=w.hp;w.ps=0;floats.push({x:w.x,y:w.y-26*EX,txt:'+35',t:0,col:'#6aff8a'});snd('bl');G.phase='fired';G.timer=Math.min(G.timer,2.5);break}
   case 'sh':{useAmmo(slot,wp);sndRed('sht',w.x,w.y);spawnP('sh',w.x+w.f*10,w.y-2,0,0,{f:w.f,air:false,fuse:8,safe:true});toastAyuda('🐑 SALTO la hace saltar · FUEGO la revienta');G.phase='fired';G.timer=Math.min(G.timer,8);break}
   case 'as':{if(needT())return;useAmmo(slot,wp);const tx=G.target.x;airRun(tx,w.f,0);for(let i=0;i<5;i++)G.spawnQ.push({at:G.time+AIRT+i*.12,type:'as',x:tx-88+i*44,y:-80,vx:w.f*10,vy:380});endAct();break}
   case 'og':{if(needT())return;useAmmo(slot,wp);airRun(G.target.x,w.f,1);G.spawnQ.push({at:G.time+AIRT,type:'og',x:G.target.x,y:-80,vx:0,vy:110});msg('💀 ¡Bomba O.M.G.!');sndRed('omi',G.target.x,G.target.y);endAct();break}
   case 'dn':{if(needT())return;useAmmo(slot,wp);airRun(G.target.x,w.f,0);G.spawnQ.push({at:G.time+AIRT,type:'dn',x:G.target.x,y:-80,vx:0,vy:500});sndBurro(G.target.x,G.target.y);pushOp({k:'b',x:Math.round(G.target.x),y:Math.round(G.target.y)});endAct();break}
   case 'ar':{useAmmo(slot,wp);sndRed('ars',w.x,w.y);for(let i=0;i<26;i++)G.spawnQ.push({at:G.time+i*.22,type:'mt',x:rnd(40,W-40),y:-80,vx:rnd(-140,-60),vy:rnd(350,550)});msg('☄️ ¡ARMAGEDÓN!');endAct();break}
   case 'fp':case 'mp':{   /* gancho hacia arriba: el rival sale disparado hacia arriba (y un poco hacia atrás) y el que pega sube con el puño */
-   const mega=wp==='mp';useAmmo(slot,wp);const fx=w.x+w.f*12,fy=w.y-8;let dio=false;
+   const mega=wp==='mp';useAmmo(slot,wp);const fx=w.x+w.f*12*EX,fy=w.y-8*EX;let dio=false;
    for(const o of world.worms){if(o===w||o.hp<=0)continue;const g=mega?AJ.megaPuno:AJ.gancho;if(distCuerpo(o,fx,fy)<g.alcance){dio=true;hurt(o,g.dano);robar(w,o);
     o.vx=w.f*g.empuje*AJ.empujeGlobal;o.vy=-g.sube*AJ.empujeGlobal;o.air=true;o.knock=1}}
    golpeAnim(w,mega?'mega':'up');w.air=true;w.vy=(mega?-470:-400)*SJ;w.vx=w.f*(mega?170:150);w.safe=true;   /* sube y avanza con el puño */
    if(dio){shake=Math.max(shake,mega?14:8);hitStop=Math.max(hitStop,mega?.14:.07);pushOp({k:'x',x:Math.round(fx),y:Math.round(fy)});fxPuff(fx,fy)}
    snd('hit');endAct();break}
   case 'pf':{   /* puño de fuego: puñetazo en llamas hacia delante; el rival arde donde cae */
-   useAmmo(slot,wp);sndRed('pft',w.x,w.y);const fx=w.x+ca*12,fy=w.y-8+sa*12;let dio=false;
+   useAmmo(slot,wp);sndRed('pft',w.x,w.y);const fx=w.x+ca*12*EX,fy=w.y-8*EX+sa*12*EX;let dio=false;
    for(const o of world.worms){if(o===w||o.hp<=0)continue;const g=AJ.punoFuego;if(distCuerpo(o,fx,fy)<g.alcance){dio=true;hurt(o,g.dano);robar(w,o);o.vx=w.f*g.empuje*AJ.empujeGlobal;o.vy=-g.sube*AJ.empujeGlobal;o.air=true;o.knock=1;o.fuegoCae=g.fuegos}}
    golpeAnim(w,'fuego');
    if(dio){shake=Math.max(shake,9);hitStop=Math.max(hitStop,.08);pushOp({k:'x',x:Math.round(fx),y:Math.round(fy)});fxPuff(fx,fy);sndRed('pfi',fx,fy)}
    for(let i=0;i<8;i++)pt(fx,fy,w.f*rnd(60,220),rnd(-80,40),rnd(.2,.5),['#ff7a1a','#ffd23c','#fff1a0'][irnd(0,2)],rnd(2,4),0,0,2);
    snd('hit');endAct();break}
   case 'bt':case 'fbt':{   /* batazo: barrido del bate; el ardiente prende fuego donde cae el rival */
-   const ard=wp==='fbt';useAmmo(slot,wp);const fx=w.x+ca*15,fy=w.y-MID+sa*15;let dio=false;
+   const ard=wp==='fbt';useAmmo(slot,wp);const fx=w.x+ca*15*EX,fy=w.y-MID+sa*15*EX;let dio=false;
    for(const o of world.worms){if(o===w||o.hp<=0)continue;const g=ard?AJ.bateArdiente:AJ.bate;if(distCuerpo(o,fx,fy)<g.alcance){dio=true;hurt(o,g.dano);robar(w,o);const v=g.empuje*AJ.empujeGlobal;
     o.vx=ca*v;o.vy=sa*v-g.sube*AJ.empujeGlobal;o.air=true;o.knock=1;if(ard)o.fuegoCae=g.fuegos}}
    golpeAnim(w,'bate',wp);
    if(dio){shake=Math.max(shake,10);hitStop=Math.max(hitStop,.08);pushOp({k:'x',x:Math.round(fx),y:Math.round(fy)});fxPuff(fx,fy);sndRed('bti',fx,fy);if(Math.random()<.5)setTimeout(()=>sndRed('bth',fx,fy),250)}
    snd('hit');endAct();break}
-  case 'pr':{const fx=w.x+w.f*11,fy=w.y-8;
+  case 'pr':{const fx=w.x+w.f*11*EX,fy=w.y-8*EX;
    for(const o of world.worms){if(o===w||o.hp<=0)continue;const g=AJ.picana;if(distCuerpo(o,fx,fy)<g.alcance){hurt(o,g.dano);robar(w,o);o.vx=w.f*g.empuje*AJ.empujeGlobal;o.vy=-g.sube*AJ.empujeGlobal;o.air=true;o.knock=1;sndRed('pri',fx,fy)}}
    pushOp({k:'x',x:Math.round(fx),y:Math.round(fy)});fxPuff(fx,fy);snd('hit');endAct();break}
   case 'kz':{useAmmo(slot,wp);w.kami=1;w.safe=false;w.air=true;w.vx=ca*620;w.vy=sa*620-60;w.rope=null;w.jet=false;msg('💀 ¡'+w.n+' se lanza al kamikaze!');sndRed('kzk',w.x,w.y);G.phase='fired';G.timer=Math.min(G.timer,6);break}
@@ -6771,11 +6776,11 @@ function checkDeaths(){
 function resolveWorm(w){
  if(w.dead)return;
  w.dead=true;w.dying=0;w.hp=0;w.dhp=0;w.rope=null;w.jet=false;
- floats.push({x:w.x,y:w.y-22,txt:'👻',t:0,col:'#fff'});
+ floats.push({x:w.x,y:w.y-22*EX,txt:'👻',t:0,col:'#fff'});
  if(G&&!G.fin&&st.teams[G.w.t]){const K=st.teams[G.w.t];if(w.t!==G.w.t){K.kills=(K.kills||0)+1;G.killsT=(G.killsT||0)+1;if(G.killsT===2)voz('Domination',G.w.x,G.w.y,1.9,true)}else K.own=(K.own||0)+1}
  const tn=st.teams[w.t]?st.teams[w.t].n:'',drowned=w.y>=world.waterY;
  if(drowned){pushOp({k:'w',x:Math.round(w.x),y:Math.round(world.waterY),g:1});fxSplash(w.x,world.waterY,1);sndRed('sbu',w.x,world.waterY);msg(w.n+' ('+tn+') se ahogó 💦')}
- else{explode(w.x,w.y-8,PT.wd);msg(w.n+' ('+tn+') fue eliminado 💀')}
+ else{explode(w.x,w.y-8*EX,PT.wd);msg(w.n+' ('+tn+') fue eliminado 💀')}
 }
 /* mata de verdad a todos los que se quedaron a 0 · devuelve cuántos cayeron */
 function resolveDeaths(){
@@ -6801,12 +6806,12 @@ function hayTerreno(x,y){
    de 60° hacia delante), derritiendo el terreno que tiene delante. Quema a
    quien se cruce (hasta 30 por víctima), desactiva las minas sin que
    exploten y arrastra las cajas para recogerlas. */
-const SOPT=AJ.soplete.dura,SOPV=78,SOPA=30,SOPR=AJ.soplete.alcance;
+const SOPT=AJ.soplete.dura,SOPV=78,SOPA=30,SOPR=Math.round(AJ.soplete.alcance*EX);
 function torchStep(w,dt){
  const T=G.torch;
  if(G.phase==='wait'||w.hp<=0){G.torch=null;w.air=true;return}
  const a=aimAngle(w),ca=Math.cos(a),sa=Math.sin(a);
- const hx=w.x+ca*9,hy=w.y-11+sa*9;
+ const hx=w.x+ca*9*EX,hy=w.y-11*EX+sa*9*EX;
  T.cd-=dt;
  if(T.cd<=0){
   T.cd=.06;
@@ -6839,8 +6844,8 @@ function drillStep(w,dt){
  if(G.phase==='wait'){G.drill=null;return}
  let a=aimAngle(w),ca=Math.cos(a),sa=Math.sin(a);
  if(sa<0){sa=0;ca=w.f}                       /* nunca hacia arriba */
- const L=13;
- const hx=Math.round(w.x+ca*L),hy=Math.round(w.y-9+sa*L);
+ const L=13*EX,RT=Math.round(17*EX);
+ const hx=Math.round(w.x+ca*L),hy=Math.round(w.y-9*EX+sa*L);
  /* lo que se ha movido desde que empezó: al llegar al tope se acaba */
  if(D.px===undefined){D.px=w.x;D.py=w.y;D.dist=0}
  D.dist+=Math.hypot(w.x-D.px,w.y-D.py);D.px=w.x;D.py=w.y;
@@ -6848,7 +6853,7 @@ function drillStep(w,dt){
  if(D.cd<=0){
   D.cd=.05;
   if(hayTerreno(hx,hy)){
-   carve(hx,hy,17,'q');pushOp({k:'e',x:hx,y:hy,r:17,q:1});
+   carve(hx,hy,RT,'q');pushOp({k:'e',x:hx,y:hy,r:RT,q:1});
    D.left-=.05;D.n=(D.n||0)+1;
    if(D.n%5===0){fxPuff(hx,hy);if(G.sndT<=0){G.sndT=.12;snd('hit')}}
   }
@@ -6893,7 +6898,7 @@ function controlWorm(w,dt){
 function pickups(w){
  for(let i=world.crates.length-1;i>=0;i--){
   const c=world.crates[i];
-  if(Math.abs(c.x-w.x)<18&&Math.abs(c.y-(w.y-8))<24){
+  if(Math.abs(c.x-w.x)<18*EX&&Math.abs(c.y-(w.y-8*EX))<24*EX){
    world.crates.splice(i,1);const t=st.teams[w.t];if(!t.a)t.a={};
    if(c.k==='h'){w.hp+=c.q;w.dhpT=w.hp;w.ps=0;msg(w.n+' recogió botiquín +'+c.q+' ❤️');vozQuizas(.8,'HealthCrate',w.x,w.y,1.1,true)}
    else{t.a[c.c]=(t.a[c.c]||0)+c.q;scrAdd(w.t,2);t.box=(t.box||0)+1;msg(w.n+' recogió '+WP[c.c].i+' '+WP[c.c].n+' ×'+c.q);vozQuizas(.75,'Crate',w.x,w.y,1.1,true)}
@@ -7453,10 +7458,10 @@ function*botPiensa(w){
  /* cuerpo a cuerpo */
  for(const f of[-1,1]){
   for(const[id,g]of[['fbt',AJ.bateArdiente],['bt',AJ.bate]]){if(!botTiene(w,id))continue;
-   for(const a of[5,25,45]){const an=f>0?-a*Math.PI/180:Math.PI+a*Math.PI/180;let s=0;for(const o of world.worms){if(o===w||o.hp<=0)continue;if(distCuerpo(o,w.x+Math.cos(an)*15,w.y-MID+Math.sin(an)*15)<g.alcance-2)s+=(botAmigo(w,o)?-1.5:1)*(Math.min(o.hp,g.dano)+22+(o.hp<=g.dano?35:0))}
+   for(const a of[5,25,45]){const an=f>0?-a*Math.PI/180:Math.PI+a*Math.PI/180;let s=0;for(const o of world.worms){if(o===w||o.hp<=0)continue;if(distCuerpo(o,w.x+Math.cos(an)*15*EX,w.y-MID+Math.sin(an)*15*EX)<g.alcance-2)s+=(botAmigo(w,o)?-1.5:1)*(Math.min(o.hp,g.dano)+22+(o.hp<=g.dano?35:0))}
     if(s>0)pon(s,{id,f,aim:a})}}
   for(const[id,g]of[['mp',AJ.megaPuno],['pf',AJ.punoFuego],['fp',AJ.gancho]]){if(!botTiene(w,id))continue;
-   let s=0;for(const o of world.worms){if(o===w||o.hp<=0)continue;if(distCuerpo(o,w.x+f*12,w.y-8)<g.alcance-2)s+=(botAmigo(w,o)?-1.5:1)*(Math.min(o.hp,g.dano)+16+(o.hp<=g.dano?35:0))}
+   let s=0;for(const o of world.worms){if(o===w||o.hp<=0)continue;if(distCuerpo(o,w.x+f*12*EX,w.y-8*EX)<g.alcance-2)s+=(botAmigo(w,o)?-1.5:1)*(Math.min(o.hp,g.dano)+16+(o.hp<=g.dano?35:0))}
    if(s>0)pon(s,{id,f,aim:0})}}
  /* armas de fuego directas */
  for(const[id,dm]of[['ts',60],['sg',50],['sn',50],['uz',40]]){if(!botTiene(w,id))continue;
@@ -7468,12 +7473,12 @@ function*botPiensa(w){
  for(const[id,off,b,k,tp,fz]of L)for(const f of[-1,1])for(let a=-40;a<=85;a+=5){
   yield;
   const an=f>0?-a*Math.PI/180:Math.PI+a*Math.PI/180,ca=Math.cos(an),sa=Math.sin(an);
-  for(let p=.2;p<=1.001;p+=.08){const sp=b+p*k,r=botVuelo(tp,cx+ca*off,cy+sa*off,ca*sp,sa*sp,w,fz);if(!r)continue;
+  for(let p=.2;p<=1.001;p+=.08){const sp=b+p*k*POT,r=botVuelo(tp,cx+ca*off,cy+sa*off,ca*sp,sa*sp,w,fz);if(!r)continue;
    let s=botPuntos(w,r.x,r.y,PT[tp]);if(id==='cl')s*=.8;if(id==='hg'||id==='bn')s-=10;if(id==='bz')s+=2;
    if(s>(best?best.sc-6:0))pon(s,{id,f,aim:a,p:Math.min(1,p),fz})}}
  /* afina el mejor tiro */
  if(best&&best.p!==undefined){const q=L.find(x=>x[0]===best.id),b0=best;
-  for(let da=-4;da<=4;da+=1){yield;for(let dp=-.06;dp<=.061;dp+=.02){const a=b0.aim+da,p=clamp(b0.p+dp,.08,1);if(Math.abs(a)>88)continue;const an=b0.f>0?-a*Math.PI/180:Math.PI+a*Math.PI/180,sp=q[2]+p*q[3],r=botVuelo(q[4],cx+Math.cos(an)*q[1],cy+Math.sin(an)*q[1],Math.cos(an)*sp,Math.sin(an)*sp,w,q[5]);if(!r)continue;const s=botPuntos(w,r.x,r.y,PT[q[4]]);if(s>best.sc)best=Object.assign({},b0,{sc:s,aim:a,p})}}}
+  for(let da=-4;da<=4;da+=1){yield;for(let dp=-.06;dp<=.061;dp+=.02){const a=b0.aim+da,p=clamp(b0.p+dp,.08,1);if(Math.abs(a)>88)continue;const an=b0.f>0?-a*Math.PI/180:Math.PI+a*Math.PI/180,sp=q[2]+p*q[3]*POT,r=botVuelo(q[4],cx+Math.cos(an)*q[1],cy+Math.sin(an)*q[1],Math.cos(an)*sp,Math.sin(an)*sp,w,q[5]);if(!r)continue;const s=botPuntos(w,r.x,r.y,PT[q[4]]);if(s>best.sc)best=Object.assign({},b0,{sc:s,aim:a,p})}}}
  /* ataque aéreo: rivales a cielo abierto */
  if(botTiene(w,'as')&&muchos)for(const o of riv){if(techoY(o.x)>=0)continue;let y=0;while(y<o.y-24&&!solid(o.x,y))y+=4;if(y<o.y-26)continue;
   let s=0;for(let i=-2;i<=2;i++)s=Math.max(s,botPuntos(w,o.x+i*44,o.y,PT.as));pon(s-8,{id:'as',f:o.x>=w.x?1:-1,tx:o.x,ty:o.y})}
@@ -7504,12 +7509,12 @@ function botPaso(dt){
   const j=paso.value,corto=G.timer<14||B.vez>=4||B.sinPaso;
   if(j&&(j.sc>=(corto?6:26))){
    /* puntería humana: se equivoca un poco, y más cuanto más lejos */
-   const e=Math.random()<.35?.25:1;j.aim=clamp((j.aim||0)+(Math.random()+Math.random()-1)*3.2*e,-88,88);if(j.p!==undefined)j.p=clamp(j.p+(Math.random()+Math.random()-1)*.035*e,.08,1);
+   const e=Math.random()<.35?.25:1;j.aim=clamp((j.aim||0)+(Math.random()+Math.random()-1)*3.2*e,-88,88);if(j.p!==undefined)j.p=clamp(j.p+(Math.random()+Math.random()-1)*.035/POT*e,.08,1);
    B.j=j;pasa('apunta');return}
   if(corto){
    /* sin tiro posible: se abre paso con una bazuca hacia el rival si no se hace daño */
    const o=world.worms.filter(q=>q.hp>0&&!botAmigo(w,q)).sort((a,b)=>Math.abs(a.x-w.x)-Math.abs(b.x-w.x))[0];
-   if(o&&botTiene(w,'bz')){const f=o.x>=w.x?1:-1;for(const a of[0,15,-15,35,55,70]){const an=f>0?-a*Math.PI/180:Math.PI+a*Math.PI/180,sp=130+.9*820,r=botVuelo('bz',w.x+Math.cos(an)*14,w.y-MID+Math.sin(an)*14,Math.cos(an)*sp,Math.sin(an)*sp,w);
+   if(o&&botTiene(w,'bz')){const f=o.x>=w.x?1:-1;for(const a of[0,15,-15,35,55,70]){const an=f>0?-a*Math.PI/180:Math.PI+a*Math.PI/180,sp=130+.9*820*POT,r=botVuelo('bz',w.x+Math.cos(an)*14,w.y-MID+Math.sin(an)*14,Math.cos(an)*sp,Math.sin(an)*sp,w);
      if(!r||botPuntos(w,r.x,r.y,PT.bz)>=0){B.j={id:'bz',f,aim:a,p:.9};pasa('apunta');return}}}
    pasa('nada');return}
   /* acercarse al rival más próximo (o a una caja que quede de camino) */
@@ -7973,7 +7978,7 @@ function lvAplicar(v){
   const aire0=w.air,vy0=w.vys||0;
   if(a[2]<w.hp&&w.hp>0)w.flash=.26;
   const rdead=!!(a[5]&128);
-  if(rdead&&!w.dead)floats.push({x:w.x,y:w.y-22,txt:'👻',t:0,col:'#fff'});
+  if(rdead&&!w.dead)floats.push({x:w.x,y:w.y-22*EX,txt:'👻',t:0,col:'#fff'});
   w.dead=rdead;w.dying=(!rdead&&a[2]<=0)?1:0;
   w.hp=a[2];w.dhp=(a[8]===undefined?a[2]:a[8]);w.tx=a[0];w.ty=a[1];w.f=a[3];w.aim=a[4];w.vxs=a[6]||0;w.vys=a[7]||0;w.at=performance.now();
   const fl=a[5],eraAire=aire0,vyAnt=vy0;
@@ -10416,7 +10421,7 @@ function drawWorm(w,t,active,wp){
  ctx.restore();
 }
 function drawGrave(w){
- ctx.save();ctx.translate(w.x,w.y);
+ ctx.save();ctx.translate(w.x,w.y);ctx.scale(EX,EX);
  ctx.fillStyle='#b8bfc6';ctx.strokeStyle='#3c4148';ctx.lineWidth=1.3;
  ctx.beginPath();ctx.moveTo(-6.5,0);ctx.lineTo(-6.5,-11);ctx.quadraticCurveTo(-6.5,-17,0,-17);ctx.quadraticCurveTo(6.5,-17,6.5,-11);ctx.lineTo(6.5,0);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle=PCOL[w.t]||'#fff';ctx.fillRect(-6.5,-4.6,13,3.2);ctx.strokeRect(-6.5,-4.6,13,3.2);
@@ -10887,7 +10892,7 @@ function draw(t,dt){
   w._dhpV=w.dhp;
   if(w.np||oculto(w.x,w.y-MID))continue;
   if(w.curaFx>0)dibCura(w,t,dt);
-  if(w.rope){ctx.strokeStyle='#e8d8a8';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(w.x,w.y-9);ctx.lineTo(w.rope.ax,w.rope.ay);ctx.stroke();ctx.fillStyle='#888';ctx.beginPath();ctx.arc(w.rope.ax,w.rope.ay,2.5,0,6.2832);ctx.fill()}
+  if(w.rope){ctx.strokeStyle='#e8d8a8';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(w.x,w.y-9*EX);ctx.lineTo(w.rope.ax,w.rope.ay);ctx.stroke();ctx.fillStyle='#888';ctx.beginPath();ctx.arc(w.rope.ax,w.rope.ay,2.5,0,6.2832);ctx.fill()}
   ctx.save();ctx.translate(w.x,w.y);ctx.scale(ESC,ESC);ctx.translate(-w.x,-w.y);drawWorm(w,t,w===aw&&!st.over,wp);ctx.restore();extrasHab(w,t);
   if(w.flash>0){   /* fogonazo blanco del golpe */
    const k=w.flash/.26;
@@ -11235,7 +11240,7 @@ function camUpdate(dt){
  /* avisos: envejecen; y miramos daño y muertes de todos (vale igual para quien mira) */
  for(let i=avisos.length-1;i>=0;i--){avisos[i].t+=dt;if(avisos[i].t>2.4)avisos.splice(i,1)}
  for(const w of world.worms){
-  if(w._hpA!==undefined&&w.hp<w._hpA-.5)camEvento(w.x,w.y-24,'−'+Math.round(w._hpA-w.hp),'#ff6b6b');
+  if(w._hpA!==undefined&&w.hp<w._hpA-.5)camEvento(w.x,w.y-24*EX,'−'+Math.round(w._hpA-w.hp),'#ff6b6b');
   w._hpA=w.hp;
   if(w._muertoC===false&&w.dead)camMuerte={x:w.x,y:w.y,t:now};
   w._muertoC=!!w.dead;
@@ -12034,11 +12039,11 @@ function dibPropio(g,T,p,t){
 /* encima del personaje: la bola del hámster y la furia del perro */
 function extrasHab(w,t){
  if(w.hp<=0)return;
- if(w.bola>0){ctx.save();ctx.translate(w.x,w.y-9);ctx.rotate((w.x||0)/9*(w.f||1));ctx.globalAlpha=.55;ctx.fillStyle='rgba(190,230,255,.5)';ctx.beginPath();ctx.arc(0,0,13,0,6.283);ctx.fill();
+ if(w.bola>0){ctx.save();ctx.translate(w.x,w.y-9*EX);ctx.scale(EX,EX);ctx.rotate((w.x||0)/9/EX*(w.f||1));ctx.globalAlpha=.55;ctx.fillStyle='rgba(190,230,255,.5)';ctx.beginPath();ctx.arc(0,0,13,0,6.283);ctx.fill();
   ctx.globalAlpha=.9;ctx.strokeStyle='#e8f6ff';ctx.lineWidth=1.6;ctx.stroke();ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(13,0);ctx.moveTo(0,-13);ctx.lineTo(0,13);ctx.strokeStyle='rgba(255,255,255,.45)';ctx.stroke();ctx.restore()}
  const fu=w.hb&&w.hb.fu;
  if(fu&&w.esp==='perro'){ctx.save();ctx.font='900 7px "Arial Black",sans-serif';ctx.textAlign='center';ctx.lineWidth=2.4;ctx.strokeStyle='#3a1006';ctx.fillStyle=fu>=30?'#ff5d2a':'#ffb03c';
-  const y=w.y-34-Math.sin(t*6)*1;ctx.strokeText('🔥+'+fu,w.x,y);ctx.fillText('🔥+'+fu,w.x,y);ctx.restore()}
+  const y=w.y-34*EX-Math.sin(t*6)*1;ctx.strokeText('🔥+'+fu,w.x,y);ctx.fillText('🔥+'+fu,w.x,y);ctx.restore()}
 }
 /* ficha de la habilidad en el selector de personaje */
 function pintaHab(){
