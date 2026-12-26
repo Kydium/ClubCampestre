@@ -15,6 +15,8 @@ for n,e in dict(ra1=.5,ra2=.48,ra4=.5,ra5=.42,ra7=.46,ra8=.46,rb1=.52,rb2=.46,rb
 import os
 if not os.path.exists('p/refugio_ok.png'): a=cv2.imread('p/refugio.png',-1);b=cv2.imread('p/refugio_in.png',-1);cv2.imwrite('p/refugio_in.png',cv2.resize(b,(a.shape[1],a.shape[0]),interpolation=cv2.INTER_AREA));cv2.imwrite('p/refugio_ok.png',a)
 P['refugio_in']=[.47,'x',[]]
+# sin enterrados ni rocas sueltas: el relieve lo hace la propia tierra
+P={k:v for k,v in P.items() if v[1] not in 'dr'}
 it=[]
 for n,(e,t,z) in P.items():
     I=cv2.imread(f'p/{n}.png',-1).astype(np.float32); h,w=I.shape[:2]; a=I[...,3]/255; C=I[...,:3]

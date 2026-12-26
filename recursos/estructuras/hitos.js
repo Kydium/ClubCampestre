@@ -6,7 +6,7 @@
    [x,y,ancho,alto,silueta,tipo,hombroIzq,hombroDer,zonas construidas]
    tipo: s cerro · i isla · o suelto · d asoma (sólo dibujo) */
 const HITO=@DATOS@;
-const HITO_N={s:[3,4,6],i:[1,2,3],o:[3,5,7],d:[3,4,6],r:[8,13,19]};   /* cuántos por tamaño de mapa: chico, mediano, grande */
+const HITO_N={s:[3,4,6],i:[1,2,3],o:[3,5,7],d:[0,0,0],r:[0,0,0]};   /* cuántos por tamaño de mapa: chico, mediano, grande */
 let HIT=[];
 function ponHitos(seed,yaS){   /* yaS: los que ya puso el generador por trozos */
  HIT=yaS||[];const rng=mulberry32((seed^0x3c6ef372)|0),tam=tamMapa(),R=(a,b)=>a+rng()*(b-a),ag=H-70-CALIDAD.agua,X0=MAPA.cerrado?50:CALIDAD.lado+40;
